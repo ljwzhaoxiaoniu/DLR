@@ -1,0 +1,9 @@
+{
+  "name": "dataagentbench",
+  "yamlDir": "sources/configs/DLR",
+  "consensusDir": "sources/consensus",
+  "sop": "sources/sop.md",
+  "sopBase": "sources/sop_base.md",
+  "fixturesDir": "fixtures",
+  "excludeTools": ["execute_sql"]
+}

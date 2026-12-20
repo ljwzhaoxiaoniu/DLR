@@ -1,0 +1,20 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "tracks may contain duplicate rows for the same real-world track with different track_id and minor title/artist/album/year variations; resolve entities on those attributes before aggregating sales.",
+    "source_qids": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "Title decoration depends on source_id, so normalise before grouping: source 2 titles are 'Artist - Title' (artist column is NULL; strip the prefix before ' - '); source 3 titles are 'Title - Album' (album column is NULL; strip the suffix after ' - '); source 4 titles carry a numeric prefix like '006-Title' (strip the leading digits and hyphen); sources 1 and 5 may append a parenthetical or ' - Album' suffix. After stripping, compare case-insensitively and ignore punctuation, then group all track_ids with the same core title (and compatible artist) into one real-world song. Sum revenue_usd over every sale row of every track_id in the cluster, all countries and stores; the top single track_id is usually NOT the top song.",
+    "source_qids": [
+      1,
+      2,
+      3
+    ]
+  }
+]

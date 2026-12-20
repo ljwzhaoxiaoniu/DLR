@@ -1,0 +1,31 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "languages.language_description may list several languages per repository; the primary/main language is the one with the largest relative byte count. Two readings must not be mixed: (a) 'repositories that use Shell' / 'repositories that do not use Python' apply to the whole list, so a repo qualifies if the language appears anywhere in language_description, even as a secondary language; (b) 'repositories whose main language is not Python' uses only the primary language (largest byte count). A repository with no row in languages has no known main language: when the question asks about 'main language', restrict the population to repos that have a languages row (join on repo_name); do not include repos absent from languages. Missing language information is NOT evidence of 'not Python' — exclude such repos even when they have a large commit count.",
+    "source_qids": [
+      1,
+      4
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "contents.id joins files.id, but the match is sparse: many contents blobs (including the most-copied ones) have no row in files. When the question says a file is 'uniquely determined by its ID in the files table' (or otherwise requires the files-table ID), filter contents.id IN (SELECT id FROM files) BEFORE ranking by copy count. Ranking contents alone can pick a blob with a higher copy count that is absent from files and therefore ineligible.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "For README copyright questions the denominator is COUNT(*) of files f JOIN contents c ON f.id = c.id WHERE f.path LIKE '%README.md%', restricted to non-Python repos (via languages); the numerator is those joined rows with lower(c.content) LIKE '%copyright%'. Do not use the total files count or contents count as the denominator; the joined rows are the population. Do not use contents.sample_path as a substitute for files.path: a contents-only README filter (about 204 rows) is not the files population. Sanity check: the files-join-contents README population is sparse (single-digit rows); a denominator in the hundreds means you filtered contents or files alone and used the wrong table. README.md files are rows in files.path (nested paths match with path LIKE '%README.md%'); their text is contents.content, joined by files.id = contents.id. To test copyright, join files to contents and check lower(contents.content) LIKE '%copyright%'. contents.content is a real column even when a BinderException about a missing repo_name column lists only the candidate bindings for that name.",
+    "source_qids": [
+      1
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "A prefix test stated in natural language (e.g. a commit message that 'does not begin with merge, update, or test') is case-insensitive unless the question explicitly says case-sensitive. Resolve the repository population first (e.g. repos using Shell via languages.language_description and licensed apache-2.0 via licenses.license), then restrict commits.repo_name to those repos.",
+    "source_qids": [
+      3
+    ]
+  }
+]

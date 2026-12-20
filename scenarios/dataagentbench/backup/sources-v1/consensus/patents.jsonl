@@ -1,0 +1,49 @@
+[
+  {
+    "kid": 3,
+    "knowledge": "CPC codes in the cpc field are full symbols such as C01B33/00. To aggregate at a CPC level, truncate each code to that level's prefix and join to cpc_definition.symbol where level matches: level 5 subclass = first 4 characters (e.g. A22B, A61G); level 4 class = first 3 characters (e.g. A61, A22). The group code you return must be the truncated prefix at the requested level, never the full symbol: a level-5 answer is A22B, not A01B49. Take the CPC title from cpc_definition.titleFull joined on symbol; do not fuzzy-match patent titles.",
+    "source_qids": [
+      1,
+      2
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "The cpc column is a JSON-array string whose elements carry a code and a first flag. A patent's primary classification is the element with first=true (SQL json_extract(value,'$.first')=1; Python json.loads yields is True). Explode primary CPC only, and count each patent once per group (dedupe on (patent, group)); not every truncated prefix exists as a cpc_definition symbol, so intersect the group set with the symbol set at the requested level.",
+    "source_qids": [
+      1,
+      2
+    ]
+  },
+  {
+    "kid": 5,
+    "knowledge": "filing_date and grant_date are natural-language dates (e.g. 'March 15th, 2020'), not date types. Extract the year with a regex (19|20)\\d{2} after pulling the distinct strings; do not call YEAR()/strftime directly. Filing year and grant year are different axes: a question that scopes the patent set by grant date may still plot the series by filing year.",
+    "source_qids": [
+      1,
+      2
+    ]
+  },
+  {
+    "kid": 6,
+    "knowledge": "Patents_info is one free-text sentence embedding assignee, country, application number (CC-NNNNNNNNNN-K) and publication number (CC-NNNNNNNN-K) under many label variants. 'In country X' is not a bare LIKE: extract ALL country tokens with regex \\b([A-Z]{2})-\\d and require the token set to equal the target, because mixed-country records exist in the same sentence. Citation elements carry both publication_number and application_number of the cited document; match both channels.",
+    "source_qids": [
+      2,
+      3
+    ]
+  },
+  {
+    "kid": 8,
+    "knowledge": "When a question scopes the patent set by grant date and country (e.g. 'patents granted in the second half of 2019 in Germany'), build the EMA filing series from that filtered set only — the same rows that pass the grant-date and country filters — not from all patents or all patents of that country. The technology areas are the distinct primary CPC groups at the requested level among the filtered set; return ALL of them with their EMA-best year. 'Highest EMA' means report the year of the maximum EMA, not rank groups and cut to a top-N; do not add a top-N limit the question did not state.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 7,
+    "knowledge": "An exponential moving average (EMA) question means: for each CPC group build the annual filing-count series from that group's first filing year through the latest year in the data, zero-filling years with no filings; seed the EMA at the first year's count (EMA_first = count(first year), not 0 and not a fixed anchor such as 1900); then EMA_t = alpha*count_t + (1-alpha)*EMA_{t-1}. 'Best year' = the year with the maximum EMA. Select or report groups by that best year. Starting the series at a fixed early year or seeding with 0 shifts the argmax and changes which groups qualify.",
+    "source_qids": [
+      1,
+      2
+    ]
+  }
+]

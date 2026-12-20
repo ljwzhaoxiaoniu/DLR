@@ -1,0 +1,62 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "Lead qualification uses four BANT factors: Budget, Authority, Need, Timeline. Judge each factor from the voice-call transcripts and related knowledge articles, and return only the factors that fail.",
+    "source_qids": [
+      1
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "Knowledge articles are company policy. To judge whether a quote, product configuration, or case handling complies, read the relevant knowledge article text and compare it to the record; return the Id of the article that is violated.",
+    "source_qids": [
+      2,
+      6,
+      7
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "Opportunity stages are Qualification, Discovery, Quote, Negotiation, Closed. The stage must reflect the tasks actually performed on the opportunity; compare task subjects/descriptions to the stage meaning.",
+    "source_qids": [
+      3
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "Sales cycle: an opportunity is 'closed' when its Contract.CompanySignedDate is set. Turnaround from opening to closing = Contract.CompanySignedDate - Opportunity.CreatedDate; the window anchors on CompanySignedDate, not Opportunity.CloseDate or CreatedDate. Only opportunities with a real ContractID__c (not the string 'None') have a closing date.",
+    "source_qids": [
+      12
+    ]
+  },
+  {
+    "kid": 5,
+    "knowledge": "Sales amount questions use products_orders.Order (SQLite) and products_orders.OrderItem (SQLite), NOT sales_pipeline.Opportunity/QuoteLineItem. Sales amount = SUM over order lines of OrderItem.Quantity x OrderItem.UnitPrice; the owning agent is Order.OwnerId. 'Top sales figures' means the largest total amount, not the most orders or the largest single order. Quantity and UnitPrice are stored as text - cast before arithmetic.",
+    "source_qids": [
+      13
+    ]
+  },
+  {
+    "kid": 6,
+    "knowledge": "Case ownership history: casehistory__c rows with field__c='Owner Assignment' record assignments. oldvalue__c='None' is the first assignment; oldvalue__c=agentId marks a transfer-out; newvalue__c is the receiving agent. Transfer count is attributed to the transferring agent (oldvalue), never the receiver. 'Handled > 0 cases' means the agent appears as newvalue in at least one Owner Assignment row (first assignment or transfer-in), not the current Case.ownerid.",
+    "source_qids": [
+      8,
+      10
+    ]
+  },
+  {
+    "kid": 7,
+    "knowledge": "Case handle time = Case.closeddate - Case.createddate, computed only for never-transferred cases (exactly one Owner Assignment row). Transferred cases still count toward the case count but contribute no duration sample. State = core_crm.Account.ShippingState via Case.accountid -> Account.Id (normalize the '#' prefix before joining).",
+    "source_qids": [
+      9,
+      10
+    ]
+  },
+  {
+    "kid": 55,
+    "knowledge": "A 'past N months' window is anchored on the question's Today's date: window = [today minus N months, today], inclusive at both ends; group events by calendar month and count per month. Do not substitute a calendar year, the current month only, or a fiscal period. For 'a month where the count significantly exceeds the others', compare all monthly counts in the window and pick the dominant month; report the month name and the counts that support it.",
+    "source_qids": [
+      4
+    ]
+  }
+]

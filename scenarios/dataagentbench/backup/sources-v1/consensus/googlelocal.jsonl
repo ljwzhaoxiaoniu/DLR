@@ -1,0 +1,16 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "A business's average rating is the pooled mean over its review rows: AVG(review.rating) over the reviews joined by gmap_id. business_description.num_of_reviews is all-time metadata and does NOT equal the number of review rows; never use it as the denominator or as the rating. When the question asks for businesses whose average rating is at least a threshold, enumerate EVERY qualifying business and report its name with the pooled average; do not stop at a top-N, and do not drop a business because it has few reviews. A business whose pooled average equals or exceeds the threshold qualifies.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "There is no category column: the business type is inferred from description template wording. When the question names a business type (e.g. 'massage therapy businesses'), derive the candidate set from the description text and verify completeness against an independent count; a single keyword match can miss listings whose description phrases the type differently. The state column is operating status (open/closed), not a US state; a US state is embedded in the description text.",
+    "source_qids": [
+      2
+    ]
+  }
+]

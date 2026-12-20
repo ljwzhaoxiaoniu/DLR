@@ -1,0 +1,27 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "An article has no category column. Its category (World, Sports, Business, Science-Technology) must be inferred from the meaning of its title and description; do not look for a category field.",
+    "source_qids": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "Business and Science-Technology overlap on technology companies. Classify by the article's primary subject: product, device, software, research, science, space, or telecom/technology regulation is Science-Technology; a company's earnings, revenue, share price, profit, layoffs, merger/acquisition deal, or legal settlement is Business, even when the company is a tech firm. Assign exactly one category per article.",
+    "source_qids": [
+      2,
+      3
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "The category is inferable and must never be refused. If the question asks for a category-based count or average, classify the articles and compute the number; do not answer that the category is not queryable because no category column exists.",
+    "source_qids": [
+      3
+    ]
+  }
+]

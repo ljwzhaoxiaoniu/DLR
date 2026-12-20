@@ -1,0 +1,116 @@
+mapping_type: dlr-v2
+version: '1.0'
+scenario_name: dlr_dataagentbench_deps_dev_v1
+description: Software package metadata and the GitHub projects that publish them — packageinfo in SQLite, project/package mappings in DuckDB.
+
+source:
+  system: deps_dev_v1
+  docs: query_DEPS_DEV_V1/db_description.txt
+
+databases:
+  package_database: sqlite:///DataAgentBench-main/query_DEPS_DEV_V1/query_dataset/package_query.db
+  project_database: duckdb:///DataAgentBench-main/query_DEPS_DEV_V1/query_dataset/project_query.db
+
+logical_entities:
+- logical_entity_id: LOGICAL.deps_dev_v1.Package
+  biz_name: Package
+  description: 'A software package version in an ecosystem (NPM, Maven, ...). Identity is (System, Name, Version); metadata includes licenses, links, advisories, hashes and upstream release time.'
+  consensus_refs:
+  - {namespace: deps_dev_v1, scope: le}
+  capabilities:
+  - name: read_package
+    kind: read
+    anchor: {param: Name, role: primary}
+    guard: read-only
+    source: db_description
+  physical_entities:
+  - physical_entity_id: PHYSICAL.deps_dev_v1.Package.record
+    kind: table
+    physical_table_id: package_database.packageinfo
+    physical_table_name: packageinfo
+    A: {cardinality: '1:1', key: Name}
+    R: null
+    S: 'one row per package version; only the columns needed for this scenario are projected. VersionInfo is a JSON-like string carrying "IsRelease": true (with a space) and $.Ordinal; Licenses is a JSON-like array. Name is the package name as published and may contain nested-dependency segments with ">" (e.g. @scope/pkg>1.2.3>dep); treat the whole string as the Name, do not split it or filter by shape. Latest release version per Name = IsRelease=true with the MAX Ordinal; UpstreamPublishedAt is a decoy for "latest" (it drops NULL timestamps).'
+    C:
+    - {column: package_database.packageinfo.System, biz_name: System, description: 'package ecosystem (e.g., NPM, Maven)', public: true}
+    - {column: package_database.packageinfo.Name, biz_name: Name, description: 'package name; may carry nested-dependency segments joined by ">"', observed: {type: TEXT, format_families: 2, formats: ['@scope/pkg', 'pkg>ver>dep'], nulls: 0, distinct: 16614}, public: true}
+    - {column: package_database.packageinfo.Version, biz_name: Version, description: 'version string of the package', public: true}
+    - {column: package_database.packageinfo.Licenses, biz_name: Licenses, description: 'license(s), stored as a JSON-like array', public: true}
+    - {column: package_database.packageinfo.VersionInfo, biz_name: VersionInfo, description: 'JSON-like release metadata (IsRelease, Ordinal)', public: true}
+    - {column: package_database.packageinfo.UpstreamPublishedAt, biz_name: UpstreamPublishedAt, description: 'Unix timestamp (ms) of upstream release', public: true}
+
+- logical_entity_id: LOGICAL.deps_dev_v1.Project
+  biz_name: Project
+  description: 'A GitHub project (owner/repo) with descriptive information, licenses, homepage and OSSFuzz status.'
+  consensus_refs:
+  - {namespace: deps_dev_v1, scope: le}
+  capabilities:
+  - name: read_project
+    kind: read
+    anchor: {param: ProjectName, role: primary}
+    guard: read-only
+    source: db_description
+  physical_entities:
+  - physical_entity_id: PHYSICAL.deps_dev_v1.Project.record
+    kind: table
+    physical_table_id: project_database.project_info
+    physical_table_name: project_info
+    A: {cardinality: '1:1', key: ProjectName}
+    R: null
+    S: >-
+      one row per project; project_info has NO id/name column. The project name (owner/repo) is the first
+      owner/repo token in Project_Information, after a variable prefix ("The project X ...", "The GitHub
+      project X ...", "The project named X ...", "The project is hosted ... under the name X"). Pre-process
+      the join key in SQL: rtrim(regexp_extract(Project_Information, '([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)', 1), '.,')
+      AS ProjectName_parsed, then join project_packageversion.ProjectName = ProjectName_parsed (covers 768/770
+      rows; the rest are one org-only description and one stale name). Do NOT use LIKE '%' || ProjectName || '%':
+      leaflet/leaflet is a substring of leaflet/leaflet.fullscreen and double-matches. Project_Information is
+      free text and states stars/forks in variable phrasings: "N stars", "a stars count of N", "a total of N
+      stars", "N forks", "forked N times"; parse the number adjacent to the metric word in either direction.
+    C:
+    - {column: project_database.project_info.Project_Information, biz_name: ProjectInformation, description: 'textual description of the project; starts with the project name (owner/repo) and states GitHub stars/forks in variable phrasings (before or after the word stars/forks)', observed: {type: TEXT, format_families: 5, formats: ['N stars', 'a stars count of N', 'a total of N stars', 'N forks', 'forked N times'], nulls: 0, distinct: 770}, public: true}
+
+- logical_entity_id: LOGICAL.deps_dev_v1.ProjectPackageVersion
+  biz_name: ProjectPackageVersion
+  description: 'Mapping between a GitHub project and the package versions it publishes. Carries System/Name/Version plus ProjectName and relation provenance.'
+  consensus_refs:
+  - {namespace: deps_dev_v1, scope: le}
+  capabilities:
+  - name: read_project_package_versions
+    kind: read
+    anchor: {param: ProjectName, role: primary}
+    guard: read-only
+    source: db_description
+  physical_entities:
+  - physical_entity_id: PHYSICAL.deps_dev_v1.ProjectPackageVersion.record
+    kind: table
+    physical_table_id: project_database.project_packageversion
+    physical_table_name: project_packageversion
+    A: {cardinality: '1:N', key: ProjectName}
+    R: null
+    S: 'one row per project-package-version relation; ProjectName is owner/repo. For a plain (System,Name,Version) -> ProjectName lookup, do NOT filter RelationType / RelationProvenance / ProjectType: the mapping is many-to-one and filtering silently drops valid projects. Filter only when the question explicitly asks for the source repository.'
+    C:
+    - {column: project_database.project_packageversion.System, biz_name: System, description: 'package ecosystem', public: true}
+    - {column: project_database.project_packageversion.Name, biz_name: Name, description: 'package name; may carry nested-dependency segments joined by ">"', observed: {type: TEXT, format_families: 2, formats: ['@scope/pkg', 'pkg>ver>dep'], nulls: 0, distinct: 16614}, public: true}
+    - {column: project_database.project_packageversion.Version, biz_name: Version, description: 'package version string', observed: {type: TEXT, format_families: 1, formats: ['semver-like'], nulls: 0, distinct: 33548}, public: true}
+    - {column: project_database.project_packageversion.ProjectName, biz_name: ProjectName, description: 'repository path in owner/repo format', observed: {type: TEXT, format_families: 1, formats: ['owner/repo'], nulls: 0, distinct: 8381}, public: true}
+
+pas_relations:
+- relation_id: LOGICAL.deps_dev_v1.ProjectPackageVersion_TO_LOGICAL.deps_dev_v1.Package
+  relation_name: VersionOfPackage
+  P:
+    forward: {verb: is a version of, cardinality: '1:1'}
+    reverse: {verb: has project versions, cardinality: '1:N'}
+  A: Name
+  S: 'join on (System, Name, Version) between project_packageversion and packageinfo; then take ProjectName to project_info.'
+- relation_id: LOGICAL.deps_dev_v1.ProjectPackageVersion_TO_LOGICAL.deps_dev_v1.Project
+  relation_name: PublishedByProject
+  P:
+    forward: {verb: is published by, cardinality: '1:1'}
+    reverse: {verb: publishes, cardinality: '1:N'}
+  A: ProjectName
+  S: >-
+    project_packageversion.ProjectName identifies the project; project_info has no key column, so parse the
+    first owner/repo token from Project_Information with rtrim(regexp_extract(Project_Information,
+    '([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)', 1), '.,') and join on equality to ProjectName — not a LIKE substring
+    match (leaflet/leaflet is a substring of leaflet/leaflet.fullscreen).

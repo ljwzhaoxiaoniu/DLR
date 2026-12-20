@@ -1,0 +1,46 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "project_info.Project_Information is free text containing the project name plus GitHub stars and fork counts. The metric number appears in variable phrasings - 'N stars', 'a stars count of N', 'a total of N stars', 'N forks', 'forked N times'. Parse it with a token rule, not a single regex: split on whitespace, find the token starting with 'star'; if the IMMEDIATELY preceding token is numeric use it ('38715 stars'), otherwise take the first numeric token AFTER 'stars' ('a remarkable stars count of 94931'). Pitfall: do NOT scan several tokens backward - in 'an open issues count of 5937, a remarkable stars count of 94931' a 3-token backward scan wrongly returns 5937 (the issue count) and drops microsoft/typescript from the ranking. Avoid backslash regexes through JSON/MCP (escaping doubles them, DuckDB then sees literal '\\s' and matches nothing). Verification: after ranking, if an obviously large repo is absent from the top-N, the parser picked the wrong number - fix it, do not accept the short list. project_info has no name/key column: the project name is the first owner/repo token in Project_Information, after a variable prefix ('The project X ...', 'The GitHub project X ...', 'The project named X ...', 'The project is hosted ... under the name X'). Pre-process the join key in SQL instead of matching dynamically: rtrim(regexp_extract(Project_Information, '([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)', 1), '.,') AS ProjectName_parsed, then join project_packageversion.ProjectName = ProjectName_parsed. This covers 768/770 rows (the rest: one org-only description, one stale name). Do NOT use LIKE '%' || ProjectName || '%': 'leaflet/leaflet' is a substring of 'leaflet/leaflet.fullscreen' and double-matches.",
+    "source_qids": [
+      1,
+      2
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "For a package, the latest release version is the version with IsRelease=true that has the maximum Ordinal inside VersionInfo JSON (json_extract(VersionInfo,'$.Ordinal')). UpstreamPublishedAt is a decoy for 'latest': it drops packages with NULL timestamps and is not the release ordering. Apply the release gate first, then compare Ordinals.",
+    "source_qids": [
+      1
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "POPULATION RULE (hard): the top-N is computed over ALL distinct Name values, including '>' artifact names. Excluding '>' names is a wrong population and will fail; if your top-N contains no '>' Name, you filtered the population. packageinfo.Name stores dependency-path artifact names that contain '>' (shape @scope/pkg>x.y.z>dep) as ordinary distinct Name values. When a question says 'distinct package', these are part of the population: do not filter Names by shape, and emit each Name exactly as stored (never strip the '>...' suffix). Stars/forks come from the project mapped by (System,Name,Version) -> project_packageversion.ProjectName; a single project (e.g. microsoft/typescript) can be reached by several Names, including artifact Names. Rank the distinct Names by their mapped project's star count, but report the exact Name that was ranked - do not substitute the clean project name or dedupe by project. Concrete recipe: (1) latest = SELECT Name, Version FROM packageinfo WHERE System='NPM' AND VersionInfo LIKE '%\\\"IsRelease\\\": true%' QUALIFY ROW_NUMBER() OVER (PARTITION BY Name ORDER BY CAST(json_extract(VersionInfo,'$.Ordinal') AS INTEGER) DESC)=1; (2) map = SELECT DISTINCT System, Name, Version, ProjectName FROM project_packageversion; (3) JOIN latest to map on (System,Name,Version), then to parsed project stars; (4) ORDER BY stars DESC and take the top 5 rows of the joined Name list - two different Names mapping to the same project are two separate rows and both may be in the top 5.",
+    "source_qids": [
+      1
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "A question that says 'project license' MUST read project_info.Licenses; packageinfo.Licenses is the package-level pool and will miss projects whose package license is not MIT (a project can be MIT while its NPM package metadata lists another license). Do not filter the package side for a project-license question. Licenses exists on BOTH sides with the same name but different pools: project_info.Licenses is the project-level license, packageinfo.Licenses is the package-level license. A question that says 'project license' must read the project side; the package side yields a different candidate set. Licenses is a JSON-array text, so match the quoted token (e.g. '%\"MIT\"%') rather than a bare substring.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 5,
+    "knowledge": "'Marked as release' is an existential qualifier over a project's package versions: a project qualifies if at least one of its (Name,Version) entries has VersionInfo IsRelease=true. It is not a project attribute and not 'the latest version must be a release'. Combine it with any other project-level condition (e.g. license) as a conjunction.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 6,
+    "knowledge": "VersionInfo is JSON text whose release flag is stored with a space: '\"IsRelease\": true' (the no-space variant matches zero rows), and the version ordinal is '$.Ordinal' (integer). Engines differ: SQLite has no chr(); do not port DuckDB SQL (chr/regexp_extract/TRY_CAST) to SQLite - write per-engine SQL.",
+    "source_qids": [
+      1,
+      2
+    ]
+  }
+]

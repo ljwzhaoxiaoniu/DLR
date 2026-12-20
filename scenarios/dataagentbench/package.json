@@ -1,0 +1,23 @@
+{
+  "name": "tsm-scenario-dataagentbench",
+  "version": "0.1.0",
+  "description": "TSM scenario package: DataAgentBench (DAB) — multi-database agentic data-question benchmark; L1 DLR-v2 modeling YAML (12 datasets, SQLite/DuckDB/PostgreSQL/MongoDB), L2 domain consensus, L3 base rulebook, AGENTS.md operating layer. Consumed by tsm-core-dlr (TSM_SCENARIO=tsm-scenario-dataagentbench).",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ljwzhaoxiaoniu/DLR.git",
+    "directory": "scenarios/dataagentbench"
+  },
+  "engines": {
+    "node": ">=23.4.0"
+  },
+  "files": [
+    "tsm-scenario.json",
+    "AGENTS.md",
+    "sources/configs/DLR",
+    "sources/consensus",
+    "sources/sop_base.md",
+    "LICENSE"
+  ]
+}

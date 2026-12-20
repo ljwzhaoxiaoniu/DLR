@@ -1,0 +1,44 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "A company is financially troubled if its Financial Status is deficient, delinquent, or both (including the combined codes).",
+    "source_qids": [
+      3
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "An up day has close greater than open; a down day has close lower than open.",
+    "source_qids": [
+      4
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "Intraday price range is (High - Low) / Low; a day exceeds 20 percent when High is greater than 1.2 times Low.",
+    "source_qids": [
+      5
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "Cross-ticker scan: build the candidate symbol list from stockinfo, then INTERSECT it with the actual table names from `SHOW TABLES` in stocktrade_database — not every stockinfo symbol has a price table, and querying a missing table aborts the whole UNION ALL batch. Quote each table name. Split the surviving list into batches of ~100 symbols and issue each batch DIRECTLY as a query_db call whose SQL is one UNION ALL over that batch's tables (each branch selects the symbol as a literal column plus the aggregate), filtering the year in a WHERE clause. Do NOT build the giant SQL string in execute_python and try to submit it — a single UNION ALL over 1,000+ tables is too large to pass as a tool argument and returns empty. Do NOT fall back to one-symbol-per-query after a batch error; drop the missing symbols and re-run the batch. Run exactly ceil(N/100) batch queries, then assert the union of returned symbols equals the full candidate list before aggregating.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 5,
+    "knowledge": "Exchange codes: stockinfo.\"Listing Exchange\" is 'P' for NYSE ARCA, 'N' for NYSE, 'A' for NYSE MKT, 'Z' for BATS, 'V' for IEXG, 'Q' for NASDAQ Global Select. 'Listed on NYSE Arca' means Listing Exchange = 'P' (not 'N'). ETF means ETF = 'Y'. Candidate symbols come from stockinfo with those filters; intersect the candidate list with the actual per-ticker tables from SHOW TABLES, scan every candidate in chunks (~100 tables per query), and assert that the number of distinct symbols scanned equals the candidate count before aggregating. 'Reached above X at any point during a year' means MAX(\"Adj Close\") > X over that year's rows; count distinct symbols, not rows.",
+    "source_qids": [
+      2
+    ]
+  },
+  {
+    "kid": 6,
+    "knowledge": "When a question asks for the top stocks among those that 'had more up days than down days' and does not name a separate ranking metric, rank by the net margin (up days minus down days). Ranking by the raw up-day count is a different measure and can reorder the list; the stated condition is about the margin, so the margin is the ranking key. Compute up/down per ticker over the stated year from Close vs Open, keep only tickers with net > 0, then take the top N by net.",
+    "source_qids": [
+      4
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "books_info.book_id and review.purchase_id refer to the same book entities under different names, and the values do NOT match exactly: book_id is stored as 'bookid_<N>' and purchase_id as 'purchaseid_<N>'. Join them by the numeric suffix (strip the 'bookid_'/'purchaseid_' prefix and compare the integer N, e.g. bookid_7 <-> purchaseid_7), as the official hint's 'fuzzy join' requires. An exact string equality join returns zero rows.",
+    "source_qids": [
+      1,
+      2,
+      3
+    ]
+  }
+]
+

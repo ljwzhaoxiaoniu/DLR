@@ -1,0 +1,31 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "The state is embedded in the business description text; extract it from there rather than looking for a state column.",
+    "source_qids": [
+      2,
+      5
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "review.date stores three formats in the same column: 'YYYY-MM-DD HH:MM:SS', 'DD Mon YYYY, HH:MM', and 'Month DD, YYYY at HH:MM AM/PM'. Parse all three (try each format, keep the first that succeeds); a parser that handles only one format silently drops the other rows and changes both the review count and the average. Verify: after filtering a date window, the parsed-row count should be close to the total review count, not a small fraction.",
+    "source_qids": [
+      6
+    ]
+  },
+  {
+    "kid": 3,
+    "knowledge": "A business can belong to several categories (the description lists several comma-separated tokens), so when counting businesses per category, count each distinct business once in every category it lists. 'Number of businesses' = COUNT of distinct business_id, not COUNT of review rows and not business.review_count. Match category names case-insensitively: a canonical category can appear lowercase mid-sentence, so a capitalized-only match silently drops businesses and changes the count.",
+    "source_qids": [
+      4
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "'Average rating' of a set of businesses means the pooled mean over the review rows of those businesses: AVG(review.rating) over all reviews whose business_ref maps to the set, not the unweighted mean of each business's own average rating. The two differ when businesses have different review counts. Join review.business_ref to business.business_id after normalizing the businessref_ <-> businessid_ prefix.",
+    "source_qids": [
+      4
+    ]
+  }
+]

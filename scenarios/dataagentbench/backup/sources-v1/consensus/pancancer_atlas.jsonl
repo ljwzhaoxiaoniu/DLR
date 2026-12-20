@@ -1,0 +1,40 @@
+[
+  {
+    "kid": 1,
+    "knowledge": "Average log10-transformed expression is the mean of log10(normalized_count + 1) across samples.",
+    "source_qids": [
+      1
+    ]
+  },
+  {
+    "kid": 2,
+    "knowledge": "Chi-square statistic: chi2 = sum over cells of (Oij - Eij)^2 / Eij, where Eij = (row_total * col_total) / grand_total. Use the full contingency table defined by the question; do not drop rows or columns with small marginal totals unless the question states a threshold.",
+    "source_qids": [
+      3
+    ]
+  },
+  {
+    "kid": 4,
+    "knowledge": "clinical_info has no ParticipantBarcode column. Join clinical patients to Mutation_Data / RNASeq_Expression by extracting the TCGA barcode (TCGA-xx-xxxx) from Patient_description, not by patient_id. Cancer type, gender and vital status are also free text in Patient_description; 'alive' means the description states the vital status is Alive.",
+    "source_qids": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "kid": 5,
+    "knowledge": "clinical_info carries TWO histology columns with different granularity: icd_o_3_histology is the ICD-O morphology code (format NNNN/N) and histological_type is the free-text name. One name can map to several codes, so grouping by name and by code produce different group sets. Profile the name->code mapping first, then group by the column the deliverable names: a numeric/code deliverable keys on icd_o_3_histology, a name deliverable keys on histological_type.",
+    "source_qids": [
+      1,
+      2
+    ]
+  },
+  {
+    "kid": 6,
+    "knowledge": "histological_type values include placeholder-style labels (e.g. 'Mixed Histology (please specify)', irregular spacing, parenthetical qualifiers). When a question asks to report type names, copy the cell value byte for byte; never normalize, shorten, or 'clean' it - a paraphrased label fails the exact/fuzzy match.",
+    "source_qids": [
+      2
+    ]
+  }
+]
