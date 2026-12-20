@@ -18,7 +18,7 @@ A checkout ships **five npm packages** — the semantic service, the dsh bundle,
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | Scenario package — BIRD mini-dev (11 databases / 500 questions): three-level sources + exam paper + graded results. **500/500 judged correct** (426 matching gold exactly + 74 dataset-defect rulings carried by L3 clauses) |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | Scenario package — Cloud-OpsBench (Kubernetes RCA, 754 cases): three-level sources + the upstream-scorer adapter + graded results. **JRA 753/754 (99.87%)** across all 754 cases |
 | `scenarios/bizagentbench/` · in-repo (npm not yet published) | Scenario package — BizAgentBench (payment operations, 50 long-horizon cases): three-level sources + the DLR retrieval bridge + graded results. **strict 44/50 (88%)** |
-| `scenarios/dataagentbench/` · in-repo (npm not yet published) | Scenario package — DataAgentBench (multi-database data analysis, 12 datasets / 54 queries / 5 runs): three-level sources + the WSL/Docker data-plane harness + base/tuned submission packages. **base macro 0.8052 · tuned macro 0.9792** |
+| `scenarios/dataagentbench/` · in-repo (npm not yet published) | Scenario package — DataAgentBench (multi-database data analysis, 12 datasets / 54 queries / 5 runs): three-level sources + the WSL/Docker data-plane harness + untuned/tuned submission packages. **untuned macro 0.8052 · tuned macro 0.9792** |
 | *Bring your own* | The scenario layer is **pluggable** — point `TSM_SCENARIO` at any package carrying its own three-level sources (and optionally an exam paper). See [docs/04-application.md](docs/04-application.md) for the scenario-switch checklist |
 
 <a id="benchmarks"></a>
@@ -72,12 +72,16 @@ Four external benchmarks, all run end-to-end under this architecture (every case
 
 **DataAgentBench — multi-database data analysis · 12 datasets · 54 queries · 5 runs (270 trials)** · scenario [`dataagentbench`](scenarios/dataagentbench/)
 
+![DataAgentBench — untuned (base + hints) vs tuned (untuned + sop.md): per-dataset Pass@1](assets/charts/dataagentbench.svg)
+
+*Untuned vs tuned controlled comparison: same model (DeepSeek-V4.1-Flash), same dsh harness, same data plane, byte-identical L1/L2/sop_base; the only knowledge change is `sop.md` (54 per-question notes). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate; bars show the per-dataset rates over 5 runs (untuned 0.8052 → tuned 0.9792).*
+
 | Run | Result | Notes |
 |---|---|---|
-| Base (untuned prompt, hints) | **macro Pass@1 0.8052** · raw 224/270 (0.8296) | static L1/L2 semantic layer + generic `sop_base`; no per-question notes; 5 runs (r1–r5), every trial reported |
-| Tuned (base + `sop.md`) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | base plus 54 per-question L3 notes (`sop.md`); all 5 rounds 0.9792; only `agnews:3` fails (by 0.3%) |
+| Untuned (base + hints) | **macro Pass@1 0.8052** · raw 224/270 (0.8296) | static L1/L2 semantic layer + generic `sop_base`; no per-question notes; 5 runs (r1–r5), every trial reported |
+| Tuned (untuned + `sop.md`) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | untuned + 54 per-question L3 notes (`sop.md`); all 5 rounds 0.9792; only `agnews:3` fails (by 0.3%) |
 
-*A controlled pair: same model (DeepSeek-V4.1-Flash), same dsh harness, same data plane, byte-identical L1/L2/sop_base; the only knowledge change is `sop.md` (54 per-question notes). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate. Leaderboard submissions: base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180). Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/).*
+*Leaderboard submissions: untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180). Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/).*
 
 Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench submissions: [base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
@@ -199,7 +203,7 @@ A **scenario** is one complete TSM: content lives in `scenarios/<name>/` and is 
 
 Also in the package: `eval/questions.jsonl` (the exam paper — one line per question: `{question, expected, source}`; answer keys come from the L3 clause for the 74 defect-ruled questions, gold otherwise), `results/<run>/` (graded runs), `fixtures/` (truth sets for the verify suite), `DETAIL.md` + `DETAIL/<db>.md` (ledger).
 
-Scenarios in the box — **`birdminidev`**: BIRD mini-dev, 11 databases / 500 questions, all run and judged — **500/500** (✅ 426 + 🔁 74 dataset-defect rulings; zero errors); token median ≈ 55.9k per question (mean 73.3k), ~6 steps / 10 tool calls. **`cloudopsbench`**: Cloud-OpsBench — 754 Kubernetes RCA cases — **JRA 753/754 (99.87%)**. **`bizagentbench`**: BizAgentBench — 50 payment-operations cases — **strict 44/50 (88%)**. **`dataagentbench`**: DataAgentBench — 12 multi-database datasets / 54 queries / 5 runs — **base macro 0.8052 · tuned macro 0.9792** (layered L3: generic `sop_base` + per-question `sop.md`). Ledgers: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench submissions](scenarios/dataagentbench/submission/).
+Scenarios in the box — **`birdminidev`**: BIRD mini-dev, 11 databases / 500 questions, all run and judged — **500/500** (✅ 426 + 🔁 74 dataset-defect rulings; zero errors); token median ≈ 55.9k per question (mean 73.3k), ~6 steps / 10 tool calls. **`cloudopsbench`**: Cloud-OpsBench — 754 Kubernetes RCA cases — **JRA 753/754 (99.87%)**. **`bizagentbench`**: BizAgentBench — 50 payment-operations cases — **strict 44/50 (88%)**. **`dataagentbench`**: DataAgentBench — 12 multi-database datasets / 54 queries / 5 runs — **untuned macro 0.8052 · tuned macro 0.9792** (layered L3: generic `sop_base` + per-question `sop.md`). Ledgers: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench submissions](scenarios/dataagentbench/submission/).
 
 Switching scenarios: point the service at another package (`TSM_SCENARIO=<path>`), rebuild, and follow the checklist in [docs/04-application.md](docs/04-application.md).
 
