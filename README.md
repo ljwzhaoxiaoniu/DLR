@@ -72,16 +72,24 @@ Four external benchmarks, all run end-to-end under this architecture (every case
 
 **DataAgentBench — multi-database data analysis · 12 datasets · 54 queries · 5 runs (270 trials)** · scenario [`dataagentbench`](scenarios/dataagentbench/)
 
-![DataAgentBench — untuned (base + hints) vs tuned (untuned + sop.md): per-dataset Pass@1](assets/charts/dataagentbench.svg)
+**Untuned leaderboard** — our untuned submission vs published untuned submissions:
 
-*Untuned vs tuned controlled comparison: same model (DeepSeek-V4.1-Flash), same dsh harness, same data plane, byte-identical L1/L2/sop_base; the only knowledge change is `sop.md` (54 per-question notes). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate; bars show the per-dataset rates over 5 runs (untuned 0.8052 → tuned 0.9792).*
+![DataAgentBench — untuned leaderboard: ours vs published untuned submissions](assets/charts/dataagentbench-untuned.svg)
+
+*Untuned comparison (no tuned prompt, hints used, 5 runs; DAB macro Pass@1): ours **80.5%** (224/270 raw) vs the published untuned submissions in the reference set — QwenPaw-Data/Opus-5.5 (#137) 90.3%, PromptQL/Fable-5.2 (#146) 89.0%, AIDBS-DataAgent/Opus-5.5 (#121) 88.2%, PromptQL/GPT-6.2-Astra (#146) 86.5%, MindsHub Cowork/Opus-5.5 (#136) 86.3%, DataGallery/Qwen3.8-Max (#120) 79.3%. Baselines are mostly frontier models (and a same-tier Qwen3.8-Max) — a magnitude reference, not a same-model ablation.*
+
+**Tuned leaderboard** — our tuned submission vs published tuned submissions:
+
+![DataAgentBench — tuned leaderboard: ours vs published tuned submissions](assets/charts/dataagentbench-tuned.svg)
+
+*Tuned comparison (tuned prompt, hints used, 5 runs; DAB macro Pass@1): ours **97.9%** (265/270 raw) vs the published tuned submissions in the reference set — DataGallery + semantic layer/Qwen3.8-Max (#122) 99.2%, Phoenix-CLI v9/Opus-5.5 (#134) 97.5%, Scout v2/GLM-5.2 (#128) 96.7%, Camber/Opus-5 high effort (#111) 95.4%, Permute EQ/Opus-5 (#95) 94.7%. Same caveat: stronger-model baselines; magnitude reference.*
 
 | Run | Result | Notes |
 |---|---|---|
 | Untuned (base + hints) | **macro Pass@1 0.8052** · raw 224/270 (0.8296) | static L1/L2 semantic layer + generic `sop_base`; no per-question notes; 5 runs (r1–r5), every trial reported |
 | Tuned (untuned + `sop.md`) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | untuned + 54 per-question L3 notes (`sop.md`); all 5 rounds 0.9792; only `agnews:3` fails (by 0.3%) |
 
-*Leaderboard submissions: untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180). Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/).*
+*The two arms are also a controlled pair: same model (DeepSeek-V4.1-Flash), same dsh harness, same data plane, byte-identical L1/L2/sop_base; the only knowledge change is `sop.md` (54 per-question notes; untuned 0.8052 → tuned 0.9792). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate. Leaderboard submissions: untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180). Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/).*
 
 Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench submissions: [base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 

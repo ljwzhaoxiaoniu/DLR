@@ -72,16 +72,24 @@
 
 **DataAgentBench —— 多库数据分析 · 12 数据集 · 54 题 · 5 轮（270 trials）** · 场景包 [`dataagentbench`](scenarios/dataagentbench/)
 
-![DataAgentBench —— untuned（base + hints）vs tuned（untuned + sop.md）：各数据集 Pass@1](assets/charts/dataagentbench.svg)
+**Untuned 榜单** —— 我方 untuned 提交 vs 公开 untuned 提交（参照组）：
 
-*Untuned vs tuned 受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）；柱为 5 轮的各数据集通过率（untuned 0.8052 → tuned 0.9792）。*
+![DataAgentBench —— untuned 榜单：我方 vs 公开 untuned 提交](assets/charts/dataagentbench-untuned.svg)
+
+*Untuned 对比（无 tuned prompt、使用 hints、5 轮；DAB macro Pass@1）：我方 **80.5%**（raw 224/270）vs 参照组公开 untuned 提交 —— QwenPaw-Data/Opus-5.5 (#137) 90.3%、PromptQL/Fable-5.2 (#146) 89.0%、AIDBS-DataAgent/Opus-5.5 (#121) 88.2%、PromptQL/GPT-6.2-Astra (#146) 86.5%、MindsHub Cowork/Opus-5.5 (#136) 86.3%、DataGallery/Qwen3.8-Max (#120) 79.3%。基线多为前沿模型（另含同档 Qwen3.8-Max）——量级参照，不是同模型消融。*
+
+**Tuned 榜单** —— 我方 tuned 提交 vs 公开 tuned 提交（参照组）：
+
+![DataAgentBench —— tuned 榜单：我方 vs 公开 tuned 提交](assets/charts/dataagentbench-tuned.svg)
+
+*Tuned 对比（tuned prompt、使用 hints、5 轮；DAB macro Pass@1）：我方 **97.9%**（raw 265/270）vs 参照组公开 tuned 提交 —— DataGallery + semantic layer/Qwen3.8-Max (#122) 99.2%、Phoenix-CLI v9/Opus-5.5 (#134) 97.5%、Scout v2/GLM-5.2 (#128) 96.7%、Camber/Opus-5 高 effort (#111) 95.4%、Permute EQ/Opus-5 (#95) 94.7%。同为更强模型基线，量级参照。*
 
 | 跑批 | 结果 | 备注 |
 |---|---|---|
 | Untuned（base + hints） | **macro Pass@1 0.8052** · raw 224/270（0.8296） | 静态 L1/L2 语义层 + 通用 `sop_base`；无题级注记；5 轮（r1–r5）全量如实提交 |
 | Tuned（untuned + `sop.md`） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | untuned 之上加 54 条题级 L3 注记（`sop.md`）；5 轮全部 0.9792；仅 `agnews:3` 差 0.3% |
 
-*榜单提交：untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
+*两臂同时也是一组受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记；untuned 0.8052 → tuned 0.9792）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。榜单提交：untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
 
 台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench 提交包：[base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
