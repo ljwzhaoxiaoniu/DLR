@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-[![BIRD mini-dev · 500/500](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_correct-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.8052 / tuned 0.9792](https://img.shields.io/badge/DataAgentBench-base_0.8052_%7C_tuned_0.9792-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
+[![BIRD mini-dev · 500/500 (100%)](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_(100%25)-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · tuned 0.9792 (97.9%)](https://img.shields.io/badge/DataAgentBench-tuned_0.9792_(97.9%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
 
 **DLR (Decoupled Logic Representation)** is an original **data-source-level** semantic modeling paradigm: a two-layer model (**LE** logical entities / **PE** physical views) plus two mechanisms (**ARCS** projection anchoring, **PAS** semantic routing). It decouples the logical concept layer from the physical data layer so an LLM agent can land natural-language questions on relational databases reliably. See [docs/03-design.md](docs/03-design.md).
 
