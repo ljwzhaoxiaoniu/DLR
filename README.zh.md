@@ -8,17 +8,17 @@
 
 项目跑在**三级语义建模（TSM）**框架下——**L1 `dlr`**（数据源级）/ **L2 `consensus`**（领域共识级）/ **L3 `sop`**（业务逻辑级）；一条知识进哪一级，**准入判据即治理线**。详见 [docs/02-concept.zh.md](docs/02-concept.zh.md)。同一套 `dlr-v2` 统一建模模板覆盖下面全部四个场景（表型与状态型物理实体）。
 
-一份检出 = **五个 npm 包**（语义服务 · dsh bundle · 考试系统 · 两个开箱即用的场景包）+ **两个仓库内场景包**（BizAgentBench 与 DataAgentBench，尚未发布 npm）+ 一层可插拔的场景机制：
+一份检出 = **七个 npm 包**（语义服务 · dsh bundle · 考试系统 · 四个开箱即用的场景包）+ 一层可插拔的场景机制：
 
 | 部分 · npm 包 | 是什么 |
 |---|---|
-| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | 语义服务（TypeScript）：LanceDB 向量 + 图后端（内存图或 Neo4j）+ ONNX 编码器，经 streamable-http 暴露 **7 个 MCP 工具**（`dlr`；`dlr-state` 场景为 3 个） |
+| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | 语义服务（TypeScript）：LanceDB 向量 + 图后端（内存图或 Neo4j）+ ONNX 编码器，经 streamable-http 暴露 **7 个 MCP 工具**（`dlr`；`dlr-v2` 为 8 个，含 `get_pas_relation`；`dlr-state` 场景为 3 个） |
 | `DSH-based Agent Service/dsh-tsm-agent/` · [`dsh-tsm-agent`](https://www.npmjs.com/package/dsh-tsm-agent) | **dsh bundle**：MCP 语义网关 + 场景无关的范式技能 + TSM 状态浮层 + agent 规则（启动器在 `DSH-based Agent Service/` 下） |
 | `DSH-based Agent Service/dsh-tsm-eval/` · [`dsh-tsm-eval`](https://www.npmjs.com/package/dsh-tsm-eval) | **考试系统**：把场景的考卷经 dsh headless 跑一遍、`tsm grade` 采分、产出可回放报告（结果 + 过程 + 会话日志取证） |
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | 场景包 —— Cloud-OpsBench（K8s 根因诊断，754 例）：三层源 + 上游评分器适配 + 跑批结果。全量 754 例 **JRA 753/754（99.87%）** |
-| `scenarios/bizagentbench/` · 仓库内（npm 未发布） | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 44/50（88%）** |
-| `scenarios/dataagentbench/` · 仓库内（npm 未发布） | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题 / 5 轮）：三层源 + WSL/Docker 数据面 harness + untuned/tuned 提交包。**untuned macro 0.8052 · tuned macro 0.9792** |
+| `scenarios/bizagentbench/` · [`tsm-scenario-bizagentbench`](https://www.npmjs.com/package/tsm-scenario-bizagentbench) | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 44/50（88%）** |
+| `scenarios/dataagentbench/` · [`tsm-scenario-dataagentbench`](https://www.npmjs.com/package/tsm-scenario-dataagentbench) | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题 / 5 轮）：三层源 + WSL/Docker 数据面 harness + untuned/tuned 提交包。**untuned macro 0.8052 · tuned macro 0.9792** |
 | *自带场景* | 场景层**可插拔** —— 把 `TSM_SCENARIO` 指向任意自带三层源（可选考卷）的场景包即可。换场景 checklist 见 [docs/04-application.zh.md](docs/04-application.zh.md) |
 
 <a id="benchmarks"></a>
@@ -89,7 +89,7 @@
 | Untuned（base + hints） | **macro Pass@1 0.8052** · raw 224/270（0.8296） | 静态 L1/L2 语义层 + 通用 `sop_base`；无题级注记；5 轮（r1–r5）全量如实提交 |
 | Tuned（untuned + `sop.md`） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | untuned 之上加 54 条题级 L3 注记（`sop.md`）；5 轮全部 0.9792；仅 `agnews:3` 差 0.3% |
 
-*两臂同时也是一组受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记；untuned 0.8052 → tuned 0.9792）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。榜单提交：untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
+*两臂同时也是一组受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记；untuned 0.8052 → tuned 0.9792）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。榜单提交（审核中）：untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
 
 台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench 提交包：[base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 

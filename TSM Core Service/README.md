@@ -3,7 +3,7 @@
 English | [中文](README.zh.md)
 
 The 2.0 line's TSM service: a TypeScript implementation of **Neo4j (graph) + LanceDB (vectors/consensus) + ONNX (encoder)**,
-contract = the MCP tool surface (**7 tools for `dlr` / 3 for `dlr-state`**, see below; L2/L3 tool names differ from the Python line). Built for pluginization (no Python, no sidecar).
+contract = the MCP tool surface (**7 tools for `dlr` / 8 for `dlr-v2` incl. `get_pas_relation` / 3 for `dlr-state`**, see below; L2/L3 tool names differ from the Python line). Built for pluginization (no Python, no sidecar).
 
 > Three-level semantic modeling (TSM): **L1 = `dlr`** (semantic graph) ｜ **L2 = `consensus`** (Domain Consensus = the kind of **non-workflow** knowledge a scenario needs on top of the L1 schema: terms / conventions / background — no detail rows) ｜ **L3 = `sop`** (question-level playbooks).
 > Admission: non-workflow → consensus; question-level playbooks → sop. Note: "evidence" is a BIRD dataset field name — **not** a paradigm term.
@@ -18,17 +18,17 @@ src/
 ├── store/lance.ts               # LanceDB access layer (entities=L1 semantics / consensus=L2)
 ├── graph/{physicalSchema,queries,types,loadNeo4j}.ts  # SQLite type scan / Neo4j queries / YAML→Neo4j
 ├── queries/{semanticQuery,searchConsensus,searchSop,peMapping,fullDataInfo,executeSql}.ts
-│     + {unwind,sqlWorker}.ts     # the 7 tools' implementations; unwind=row-level PE expansion (ARCS.R), sqlWorker=execute_sql subprocess runner
+│     + {unwind,sqlWorker,pasRelation,stateModelQuery}.ts  # tool implementations (dlr 7 / dlr-v2 8 / dlr-state 3); unwind=row-level PE expansion (ARCS.R), sqlWorker=execute_sql subprocess runner
 ├── build/{buildLance,buildConsensus}.ts         # build the vector table / the consensus table
 ├── mcp/server.ts                # MCP server (stdio + streamable-http, stateful)
 └── verify/                      # regression suite (self-proof vs fixtures + MCP precheck)
 scripts/fetch-model.sh           # pull the ONNX model from hf-mirror (reproducible on a fresh machine)
 ```
 
-**A scenario** = one complete TSM's content, at `scenarios/<name>/` in the repo (currently `birdminidev` and `cloudopsbench`):
+**A scenario** = one complete TSM's content, at `scenarios/<name>/` in the repo (currently `birdminidev`, `cloudopsbench`, `bizagentbench` and `dataagentbench`):
 `sources/configs/DLR/*.yaml` (L1 sources) + `sources/consensus/*.jsonl` (L2 sources) + `sources/sop.md` (L3 source)
 + `fixtures/*.json` (reference truths). Switch: `TSM_SCENARIO=<path> npx tsx …`.
-(The COB scenario uses the single-file `dlr-state` shape: `boutique.yaml` / `trainticket.yaml`, no databases/attributes.)
+(Shapes: `dlr` — BIRD; `dlr-v2` — unified table/state template, e.g. DataAgentBench; `dlr-state` — object/observation-face shape, e.g. Cloud-OpsBench and BizAgentBench, single-file per system with no databases/attributes.)
 
 ## One-time setup
 

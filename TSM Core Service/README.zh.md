@@ -3,7 +3,7 @@
 [English](README.md) | 中文
 
 2.0 线的 TSM 服务：**Neo4j（图）+ LanceDB（向量/共识）+ ONNX（编码器）** 的 TypeScript 实现，
-契约 = MCP 工具面（**`dlr` 7 个 / `dlr-state` 3 个**，见下；L2/L3 工具名与 Python 线不同）。用于插件化（无 Python、无 sidecar）。
+契约 = MCP 工具面（**`dlr` 7 个 / `dlr-v2` 8 个（含 `get_pas_relation`）/ `dlr-state` 3 个**，见下；L2/L3 工具名与 Python 线不同）。用于插件化（无 Python、无 sidecar）。
 
 > 三级语义建模（TSM）：**L1 = `dlr`**（语义图谱）｜**L2 = `consensus`**（Domain Consensus = 场景所需的、
 > 基于 L1 schema 的一类**非 workflow** 知识：术语/口径/背景，非明细）｜**L3 = `sop`**（题级流程/打法）。
@@ -19,17 +19,17 @@ src/
 ├── store/lance.ts               # LanceDB 访问层（entities=L1 语义 / consensus=L2 领域共识）
 ├── graph/{physicalSchema,queries,types,loadNeo4j}.ts  # SQLite 类型扫描 / Neo4j 查询 / YAML→Neo4j
 ├── queries/{semanticQuery,searchConsensus,searchSop,peMapping,fullDataInfo,executeSql}.ts
-│     + {unwind,sqlWorker}.ts     # 7 个工具的实现；unwind=行级 PE 展开（ARCS.R），sqlWorker=execute_sql 子进程执行器
+│     + {unwind,sqlWorker,pasRelation,stateModelQuery}.ts  # 工具实现（dlr 7 / dlr-v2 8 / dlr-state 3）；unwind=行级 PE 展开（ARCS.R），sqlWorker=execute_sql 子进程执行器
 ├── build/{buildLance,buildConsensus}.ts         # 构建向量表 / 领域共识表
 ├── mcp/server.ts                # MCP server（stdio + streamable-http，stateful）
 └── verify/                      # 回归套件（对 fixtures 自证 + MCP 预检）
 scripts/fetch-model.sh           # 从 hf-mirror 拉 ONNX 模型（新机器可复现）
 ```
 
-**场景（scenario）** = 一套完整 TSM 的内容，在仓库 `scenarios/<name>/`（现有 `birdminidev` 与 `cloudopsbench`）：
+**场景（scenario）** = 一套完整 TSM 的内容，在仓库 `scenarios/<name>/`（现有 `birdminidev`、`cloudopsbench`、`bizagentbench` 与 `dataagentbench`）：
 `sources/configs/DLR/*.yaml`（L1 建模源）+ `sources/consensus/*.jsonl`（L2 源）+ `sources/sop.md`（L3 源）
 + `fixtures/*.json`（对照真值）。切换场景：`TSM_SCENARIO=<路径> npx tsx …`。
-（COB 场景为 `mapping_type: dlr-state` 的单文件形态：`boutique.yaml` / `trainticket.yaml`，无 databases/attributes。）
+（形态：`dlr`——BIRD；`dlr-v2`——统一 table/state 模板，如 DataAgentBench；`dlr-state`——对象/观测面形态，如 Cloud-OpsBench 与 BizAgentBench，一系统一份单文件、无 databases/attributes。）
 
 ## 一次性准备
 
