@@ -88,6 +88,8 @@ TSM_SCENARIO=tsm-scenario-cloudopsbench npx tsx src/build/buildConsensus.ts --st
 ```bash
 bash "DSH-based Agent Service/dsh_cob/scripts/start_backend.sh"                   # 语义后端 :28796（幂等）
 bash "DSH-based Agent Service/dsh_cob/run_one.sh" <system> <category> <case_id>   # 单题 → results/<轮次>/
+# 判分（二选一，同一适配器）：统一入口 tsm grade / 直接调 grade.sh
+TSM_SCENARIO=scenarios/cloudopsbench node "TSM Core Service/bin/tsm.mjs" grade --run "scenarios/cloudopsbench/results/<轮次目录>"
 bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/results --match "<glob>"  # 判分 → questions.csv + summary.md
 node scenarios/cloudopsbench/eval/stats.mjs         # 重建 STATS.md / DETAIL.md / DETAIL/<家族>.md
 ```

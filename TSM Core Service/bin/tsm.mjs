@@ -51,7 +51,7 @@ const usage = () => {
   tsm fetch-model [<dir>]                           拉取 ONNX 模型（默认解析后的 MODEL_DIR）
   tsm viz    [--open] [--db <库名>]                 生成自包含的 DLR 图谱页（开发态）
   tsm coverage [--db <库名>] [--out <file>]         建模覆盖度对账（数据集原生语义 ↔ L1/L2/L3）
-  tsm grade    --run <目录>                         跑批结果判定与汇总（run_batch.sh 的产物）
+  tsm grade    --run <目录>                         跑批结果判定与汇总（按场景：BIRD 内置 gold 判定｜COB 委托 eval/grade.sh 上游 scorer）
   tsm stats    [--no-sync] [--open]                 综合统计（图/文字）+ 明细文档 DETAIL.md + 同步 README
   tsm scenario                                      当前生效场景的解析结果（来源/目录/数据集/输出）`);
 };
@@ -120,7 +120,7 @@ switch (cmd) {
   }
 
   case "grade": {
-    // 开发态：跑批结果判定与汇总（run_batch.sh 的产物目录）
+    // 开发态：跑批结果判定与汇总（按场景分派：内置 dlr gold 判定 / 场景清单声明的评分适配器）
     code = await runTs("dev/grade.ts", rest);
     break;
   }

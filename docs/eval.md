@@ -61,6 +61,8 @@ cd "TSM Core Service" && node bin/tsm.mjs grade --run "<that dir>"   # → quest
 
 (With an installed scenario package, runs and reports land under `TSM_OUT_DIR` — a user data dir by default — never inside the scenario package itself.)
 
+**`tsm grade` dispatches by scenario**: `tsm-scenario.json` may declare `"grade": "<script relative path>"` — when present, grading delegates to the scenario's scoring adapter (COB: `eval/grade.sh`, the upstream scorer); when absent and the shape is `dlr` (BIRD), it runs the built-in three-tier judge below (`dev/gradeBird.ts`); other shapes without an adapter fail loudly (no BIRD calibers applied). The command surface is uniform: `tsm grade --run <dir>`.
+
 > `dsh-tsm-eval` (`DSH-based Agent Service/dsh-tsm-eval/`) now packages this whole chain into one command — `dsh-eval all` runs, scores and reports; **the calibers below are unchanged** (it shells out to `tsm grade` and embeds its rows verbatim).
 
 **Three tiers of judging** (`src/dev/judge.ts` · `src/dev/results.ts`):
@@ -71,17 +73,19 @@ cd "TSM Core Service" && node bin/tsm.mjs grade --run "<that dir>"   # → quest
 | ② Result-set comparison (**rescues false negatives only**) | when gold judged non-PASS, compare the agent's candidate SQL row set with gold's (as-is / LIMIT-stripped / common-column projection) | A safety net for list questions; credits the **generating logic**, not the wording |
 | ③ SOP ruling (the verdict) | rule by the L3 clause's `Expected` / dataset-defect tag | Answer matches the clause but differs from gold → 🔁 **reversal**; clause caliber equals gold and it matches → ✅ correct (**not** a reversal); neither → ❌ |
 
-**COB batch runs (external benchmark, not `tsm grade`)**:
+**COB batch runs (external benchmark; `tsm grade` delegates to `eval/grade.sh` for the upstream scorer)**:
 
 ```bash
 bash "DSH-based Agent Service/dsh_cob/scripts/start_backend.sh"                   # semantic backend :28796 (idempotent)
 bash "DSH-based Agent Service/dsh_cob/run_one.sh" <system> <category> <case_id>   # one case (e.g. boutique runtime 1)
+# scoring (either entry point, same adapter): uniform tsm grade / direct grade.sh
+TSM_SCENARIO=scenarios/cloudopsbench node "TSM Core Service/bin/tsm.mjs" grade --run "scenarios/cloudopsbench/results/<round dir>"
 bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/results --match "<glob>"
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
 - 2 lanes × 4 cases per batch (memory constraint); **420 rounds** archived; result **coverage 754/754 · JRA 753/754 (99.87%)**; process scores MC 0.996 / EOC 0.980 / ECR 0.981.
-- The judging caliber = the **upstream scorer** (CA/FA/JRA + MC/EOC/ECR/EE), not the three tiers of `tsm grade` above; `stats.mjs` deduplicates across rounds and takes the latest.
+- The judging caliber = the **upstream scorer** (CA/FA/JRA + MC/EOC/ECR/EE), not BIRD's three-tier gold/SOP calibers (the COB manifest declares `"grade": "eval/grade.sh"`, and `tsm grade` delegates to that same adapter); `stats.mjs` deduplicates across rounds and takes the latest.
 
 **Discipline (migration period)**:
 

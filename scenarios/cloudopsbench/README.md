@@ -88,6 +88,8 @@ TSM_SCENARIO=tsm-scenario-cloudopsbench npx tsx src/build/buildConsensus.ts --st
 ```bash
 bash "DSH-based Agent Service/dsh_cob/scripts/start_backend.sh"                   # semantic backend :28796 (idempotent)
 bash "DSH-based Agent Service/dsh_cob/run_one.sh" <system> <category> <case_id>   # one case → results/<round>/
+# scoring (either entry point, same adapter): uniform tsm grade / direct grade.sh
+TSM_SCENARIO=scenarios/cloudopsbench node "TSM Core Service/bin/tsm.mjs" grade --run "scenarios/cloudopsbench/results/<round dir>"
 bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/results --match "<glob>"  # score → questions.csv + summary.md
 node scenarios/cloudopsbench/eval/stats.mjs         # rebuild STATS.md / DETAIL.md / DETAIL/<family>.md
 ```

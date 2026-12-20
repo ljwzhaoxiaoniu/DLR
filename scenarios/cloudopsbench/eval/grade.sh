@@ -4,6 +4,7 @@
 # 用法:
 #   bash grade.sh <run_dir> [<run_dir>...] [--out <dir>]
 #   bash grade.sh --runs-root <dir> [--match "<glob>"]   # 批跑后一次评分
+#   bash grade.sh --run <round_dir>                      # tsm grade 委托入口（含 raw/*/meta.yml 的轮次目录，或单例 run 目录）
 #
 # 产物（<out>/，默认 = 第一个 run 的同级 score_<stamp>/）:
 #   traces/                convert.mjs 的 reference 轨迹（含 manifest.json）
@@ -22,14 +23,29 @@ MODEL="${COB_MODEL:-dsh-tsm}"
 
 RUN_DIRS=()
 OUT=""
+OUT_EXPLICIT=0
 RUNS_ROOT=""
 MATCH=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --out) OUT="$2"; shift ;;
+    --out) OUT="$2"; OUT_EXPLICIT=1; shift ;;
     --runs-root) RUNS_ROOT="$2"; shift ;;
     --match) MATCH="$2"; shift ;;
     --model) MODEL="$2"; shift ;;
+    --run)
+      RD="$2"; shift
+      if [ -d "$RD/raw" ]; then
+        for d in "$RD"/raw/*/; do
+          [ -d "$d" ] && [ -f "$d/meta.yml" ] && RUN_DIRS+=("${d%/}")
+        done
+        [ "$OUT_EXPLICIT" -eq 0 ] && OUT="$RD"
+      elif [ -f "$RD/meta.yml" ]; then
+        RUN_DIRS+=("$RD")
+        [ "$OUT_EXPLICIT" -eq 0 ] && OUT="$RD"
+      else
+        echo "[ERR] --run 需要轮次目录（含 raw/*/meta.yml）或单例 run 目录（meta.yml）: $RD" >&2
+        exit 2
+      fi ;;
     *) RUN_DIRS+=("$1") ;;
   esac
   shift

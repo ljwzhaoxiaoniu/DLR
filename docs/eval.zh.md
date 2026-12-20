@@ -61,6 +61,8 @@ cd "TSM Core Service" && node bin/tsm.mjs grade --run "<上一步目录>"   # �
 
 （场景包装在仓库外时，跑批产物落 `TSM_OUT_DIR`——默认用户数据目录——**永不写进场景包**。）
 
+**`tsm grade` 按场景分派**：`tsm-scenario.json` 可声明 `"grade": "<脚本相对路径>"`——声明了则委托场景评分适配器（COB：`eval/grade.sh`，走上游 scorer）；未声明且形态为 `dlr`（BIRD）则走下面的内置三层判据（`dev/gradeBird.ts`）；其他形态未声明适配器会明确报错（不套 BIRD 判据）。命令面统一为 `tsm grade --run <目录>`。
+
 > `dsh-tsm-eval`（`DSH-based Agent Service/dsh-tsm-eval/`）已把这条链收进一条命令——`dsh-eval all` 跑题、采分、出报告一条龙；**下述判据不变**（它子进程调用 `tsm grade`，并原样嵌入其行）。
 
 **判定的三层**（`src/dev/judge.ts` · `src/dev/results.ts`）：
@@ -71,17 +73,19 @@ cd "TSM Core Service" && node bin/tsm.mjs grade --run "<上一步目录>"   # �
 | ② 结果集比对（**只救假阴性**） | gold 判非 PASS 时，拿 agent 候选 SQL 与 gold SQL 比行集（原样 / 去 LIMIT / 共同列投影） | 列表题的安全网；只认"生成逻辑"，不认"结论表述" |
 | ③ SOP 裁定（评定） | 按 L3 节的 `Expected` / 数据集问题标签裁定 | 合节口径而 gold 不同 → 🔁 翻盘；节口径与 gold 同值命中 → ✅ 正确（**不记翻盘**）；两者都不合 → ❌ |
 
-**COB 批跑（外部基准，不走 `tsm grade`）**：
+**COB 批跑（外部基准；`tsm grade` 委托 `eval/grade.sh` 走上游 scorer）**：
 
 ```bash
 bash "DSH-based Agent Service/dsh_cob/scripts/start_backend.sh"                   # 语义后端 :28796（幂等）
 bash "DSH-based Agent Service/dsh_cob/run_one.sh" <system> <category> <case_id>   # 单例（如 boutique runtime 1）
+# 判分（二选一，同一适配器）：统一入口 tsm grade / 直接调 grade.sh
+TSM_SCENARIO=scenarios/cloudopsbench node "TSM Core Service/bin/tsm.mjs" grade --run "scenarios/cloudopsbench/results/<轮次目录>"
 bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/results --match "<glob>"
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
 - 2 路 × 4 题/批（内存约束）；全量留档 **420 轮**；结果 **覆盖 754/754 · JRA 753/754（99.87%）**；流程分 MC 0.996 / EOC 0.980 / ECR 0.981。
-- 判分口径 = **上游 scorer**（CA/FA/JRA + MC/EOC/ECR/EE），不是上面 `tsm grade` 的三层；`stats.mjs` 跨轮去重取最新。
+- 判分口径 = **上游 scorer**（CA/FA/JRA + MC/EOC/ECR/EE），不是 BIRD 那套三层 gold/SOP 判据（COB 清单声明 `"grade": "eval/grade.sh"`，`tsm grade` 委托同一适配器）；`stats.mjs` 跨轮去重取最新。
 
 **纪律**（迁移期）：
 

@@ -143,7 +143,7 @@ A `dlr-state` scenario exposes only 3 tools (`state_model_query` + the two searc
 - Paths and data dirs (all env-overridable; launchers read `<service>/.env` first, system env wins): `TSM_DATA_DIR` (store/cache/viz; default `<service>/.store` in-repo, `~/.tsm` when installed), `TSM_DATASET_DIR` (default = repo root; point it at the parent when the dataset lives outside, e.g. a sibling `Dataset/`), `TSM_SCENARIO` (path or package name), `TSM_OUT_DIR` (scenario write target), `TSM_MODEL_DIR`, `TSM_STORE_DIR`, `TSM_CACHE_DIR`, `TSM_MCP_URL`, `TSM_PORT` (MCP server port, default 28795), `TSM_GRAPH_BACKEND`.
 - Temporary artifacts go to `tmp_scripts/` or are deleted on the spot.
 - **Batch + grading**: `run_batch.sh --qids ... --jobs 4` → `tsm grade --run <dir>`; the three-tier verdicts, reversal policy and migration-period discipline (**4 questions per batch**, at most two passes per question, always re-run after writing a clause, full re-judge after policy changes) are in [eval.md](eval.md) §5.
-- **COB does not grade through `tsm grade`**: use `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs` (the upstream scorer's caliber), see [eval.md](eval.md) §5 "COB batch runs".
+- **COB grading also goes through `tsm grade` (scenario delegation)**: `scenarios/cloudopsbench/tsm-scenario.json` declares `"grade": "eval/grade.sh"`, so `tsm grade --run <round dir>` delegates to the upstream-scorer adapter; the direct equivalent is `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs`, see [eval.md](eval.md) §5 "COB batch runs".
 
 ## 8. From zero: the npm walkthrough
 

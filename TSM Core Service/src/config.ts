@@ -78,6 +78,8 @@ const SCENARIO_MANIFEST = (() => {
       fixturesDir?: string;
       /** 场景形态的工具面裁剪（如 DAB 去掉 execute_sql） */
       excludeTools?: string[];
+      /** 场景自有评分适配器（相对场景目录；tsm grade 委托它，如 COB 的 eval/grade.sh） */
+      grade?: string;
     };
   } catch {
     return null;
@@ -99,6 +101,8 @@ export const SOP_BASE_SOURCE = SCENARIO_MANIFEST?.sopBase
 export const EXCLUDE_TOOLS: string[] = Array.isArray(SCENARIO_MANIFEST?.excludeTools)
   ? SCENARIO_MANIFEST.excludeTools
   : [];
+/** 场景评分适配器（声明则 tsm grade 委托它；未声明走内置 dlr/BIRD gold 判定） */
+export const GRADE_ADAPTER = SCENARIO_MANIFEST?.grade ? path.resolve(SCENARIO, SCENARIO_MANIFEST.grade) : "";
 /** 对照真值（verify 套件用，已固化入库） */
 export const FIXTURES_DIR = path.join(SCENARIO, SCENARIO_MANIFEST?.fixturesDir ?? "fixtures");
 
