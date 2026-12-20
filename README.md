@@ -46,7 +46,7 @@ Four external benchmarks, all run end-to-end under this architecture (every case
 
 ![Cloud-OpsBench — the full bare-model field across all six metrics](assets/charts/cloudopsbench-six-field.svg)
 
-*Six-metric comparison: on every metric, ours sits above the best of the benchmark's 10 published bare models — CA +17.0, FA +24.6, JRA +27.4, MC +28.8, EOC +32.1, ECR +59.9 percentage points (the strongest baseline for each metric is named on its bar). The matrix below is the full field, model by model. Baselines: the benchmark report's per-system tables, weighted over Online Boutique (550) + Train-Ticket (204); ours: the full 754-case run. Baselines are bare models without TSM/DLR and the base model differs (V4-Flash vs V4.1-Flash), so this is a magnitude reference, not a same-model ablation.*
+*Six-metric comparison: on every metric, ours sits above the best of the benchmark's 10 published bare models — CA +17.0, FA +24.6, JRA +27.4, MC +28.8, EOC +32.1, ECR +59.9 percentage points (the strongest baseline for each metric is named on its bar). The matrix above is the full field, model by model. Baselines: the benchmark report's per-system tables, weighted over Online Boutique (550) + Train-Ticket (204); ours: the full 754-case run. Baselines are bare models without TSM/DLR and the base model differs (V4-Flash vs V4.1-Flash), so this is a magnitude reference, not a same-model ablation.*
 
 | Run | Result | Notes |
 |---|---|---|
