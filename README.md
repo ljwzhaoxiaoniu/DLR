@@ -48,10 +48,6 @@ Four external benchmarks, all run end-to-end under this architecture (every case
 
 *Six-metric comparison: on every metric, ours sits above the best of the benchmark's 10 published bare models — CA +17.0, FA +24.6, JRA +27.4, MC +28.8, EOC +32.1, ECR +59.9 percentage points (the strongest baseline for each metric is named on its bar). The matrix below is the full field, model by model. Baselines: the benchmark report's per-system tables, weighted over Online Boutique (550) + Train-Ticket (204); ours: the full 754-case run. Baselines are bare models without TSM/DLR and the base model differs (V4-Flash vs V4.1-Flash), so this is a magnitude reference, not a same-model ablation.*
 
-![Cloud-OpsBench — six-metric result](assets/charts/cloudopsbench-six-metrics.svg)
-
-![Cloud-OpsBench — all-six coverage by family](assets/charts/cloudopsbench-families.svg)
-
 | Run | Result | Notes |
 |---|---|---|
 | All 754 cases (100%) | **JRA 753/754 (99.87%)** ✅ · evidence chains fully closed: 740/754 (98.1%) · all six metrics full: 722/754 (95.8%) | process means MC 0.996 / EOC 0.980 · invalid actions 0.8% |

@@ -48,10 +48,6 @@
 
 *六项指标逐项对照：六项全部高于基准 10 个公开裸模型中的最好成绩——CA +17.0、FA +24.6、JRA +27.4、MC +28.8、EOC +32.1、ECR +59.9 个百分点（各指标最强基线标在对应柱旁）。下方矩阵是完整对照，逐模型列出。基线：基准报告分系统表按 Online Boutique（550）+ Train-Ticket（204）加权；我方：754 全量。基线均为无 TSM/DLR 的裸模型，且基座不同（V4-Flash vs V4.1-Flash），仅作量级参照，不是同模型消融。*
 
-![Cloud-OpsBench —— 六项指标](assets/charts/cloudopsbench-six-metrics.svg)
-
-![Cloud-OpsBench —— 按家族的六项链覆盖](assets/charts/cloudopsbench-families.svg)
-
 | 跑批 | 结果 | 备注 |
 |---|---|---|
 | 全量 754/754 例（100%） | **JRA 753/754（99.87%）** ✅ · 证据链全闭 740/754（98.1%） · 六项链全满 722/754（95.8%） | 流程分均值 MC 0.996 / EOC 0.980 · 无效动作 0.8% |
