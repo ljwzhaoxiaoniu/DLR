@@ -2,13 +2,13 @@
 
 [English](README.md) | 中文
 
-[![BIRD mini-dev · 500/500](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_correct-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
+[![BIRD mini-dev · 500/500](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_correct-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.8052 / tuned 0.9792](https://img.shields.io/badge/DataAgentBench-base_0.8052_%7C_tuned_0.9792-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
 
 **DLR（Decoupled Logic Representation）** 是本项目原创的**数据源级**语义建模范式：**LE / PE** 双层模型 + **ARCS**（投影锚定）与 **PAS**（语义路由）两个机制，把逻辑概念层与物理数据层解耦，让 LLM agent 可靠地把自然语言问题落到关系数据库上。详见 [docs/03-design.zh.md](docs/03-design.zh.md)。
 
-项目跑在**三级语义建模（TSM）**框架下——**L1 `dlr`**（数据源级）/ **L2 `consensus`**（领域共识级）/ **L3 `sop`**（业务逻辑级）；一条知识进哪一级，**准入判据即治理线**。详见 [docs/02-concept.zh.md](docs/02-concept.zh.md)。
+项目跑在**三级语义建模（TSM）**框架下——**L1 `dlr`**（数据源级）/ **L2 `consensus`**（领域共识级）/ **L3 `sop`**（业务逻辑级）；一条知识进哪一级，**准入判据即治理线**。详见 [docs/02-concept.zh.md](docs/02-concept.zh.md)。同一套 `dlr-v2` 统一建模模板覆盖下面全部四个场景（表型与状态型物理实体）。
 
-一份检出 = **五个 npm 包**（语义服务 · dsh bundle · 考试系统 · 两个开箱即用的场景包）+ **一个仓库内场景包**（bizagentbench，尚未发布 npm）+ 一层可插拔的场景机制：
+一份检出 = **五个 npm 包**（语义服务 · dsh bundle · 考试系统 · 两个开箱即用的场景包）+ **两个仓库内场景包**（BizAgentBench 与 DataAgentBench，尚未发布 npm）+ 一层可插拔的场景机制：
 
 | 部分 · npm 包 | 是什么 |
 |---|---|
@@ -18,12 +18,13 @@
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | 场景包 —— Cloud-OpsBench（K8s 根因诊断，754 例）：三层源 + 上游评分器适配 + 跑批结果。全量 754 例 **JRA 753/754（99.87%）** |
 | `scenarios/bizagentbench/` · 仓库内（npm 未发布） | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 44/50（88%）** |
+| `scenarios/dataagentbench/` · 仓库内（npm 未发布） | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题 / 5 轮）：三层源 + WSL/Docker 数据面 harness + base/tuned 提交包。**base macro 0.8052 · tuned macro 0.9792** |
 | *自带场景* | 场景层**可插拔** —— 把 `TSM_SCENARIO` 指向任意自带三层源（可选考卷）的场景包即可。换场景 checklist 见 [docs/04-application.zh.md](docs/04-application.zh.md) |
 
 <a id="benchmarks"></a>
 ## 基准成绩
 
-三个外部基准，都是端到端跑完的（每个案例都可在台账中查证）：
+四个外部基准，都是端到端跑完的（每个案例都可在台账中查证）：
 
 **BIRD mini-dev —— NL2SQL · 11 库 · 500 题** · 场景包 [`birdminidev`](scenarios/birdminidev/)
 
@@ -73,7 +74,16 @@
 | 全 50 题 | **strict 44/50（88%）**——G 44 · P 48 · F 49 · IF 4% | 每题最佳有效轮 · L3 经 `dlr_search_sop` 交付 |
 | 对照——公开基线（3 轮均值、裸模型） | 最强 strict 64.0（Claude Opus 5）· 同基座 DeepSeek-V4.1-Flash 43.3 | 基准自家评分器，无人工翻盘 |
 
-台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md)
+**DataAgentBench —— 多库数据分析 · 12 数据集 · 54 题 · 5 轮（270 trials）** · 场景包 [`dataagentbench`](scenarios/dataagentbench/)
+
+| 跑批 | 结果 | 备注 |
+|---|---|---|
+| Base（untuned prompt + hints） | **macro Pass@1 0.8052** · raw 224/270（0.8296） | 静态 L1/L2 语义层 + 通用 `sop_base`；无题级注记；5 轮（r1–r5）全量如实提交 |
+| Tuned（base + `sop.md`） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | base 之上加 54 条题级 L3 注记（`sop.md`）；5 轮全部 0.9792；仅 `agnews:3` 差 0.3% |
+
+*受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。榜单提交：base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
+
+台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench 提交包：[base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
 ## 目录
 
@@ -140,6 +150,18 @@ node bin/tsm.mjs grade --run "<批次目录>"    # 判定 → questions.csv + su
 node bin/tsm.mjs stats                      # → results/STATS.md + 台账 DETAIL.md
 ```
 
+### DataAgentBench 场景（WSL 数据面）
+
+DataAgentBench 数据集检出放在仓库外（`TSM_DATASET_DIR/DataAgentBench`）。在 WSL（装好 `psycopg2` / `pymongo` / `duckdb` 的 Python 环境）里先用 `scenarios/dataagentbench/eval/preload_dbs.py` 导入 sanctioned 的 PostgreSQL/MongoDB 存储，然后：
+
+```bash
+bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"              # base store :28798（幂等）
+bash "DSH-based Agent Service/dsh_dab/run_one.sh" bookreview 1               # 单题（自动预检）
+# tuned 臂：DAB_STORE_DIR="TSM Core Service/.store/lance/dataagentbench-v1" TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
+```
+
+WSL 数据面需要沙箱镜像 `python-data:3.12`（tuned 的 agnews:3 SOP 配方另需 `scikit-learn==1.10.0` / `scipy==1.18.1`）。详见 [`scenarios/dataagentbench/eval/`](scenarios/dataagentbench/eval/) 与 `DSH-based Agent Service/dsh_dab/`。
+
 ### 重建语义资产（改源之后）
 
 ```bash
@@ -181,7 +203,7 @@ TSM Core Service（TypeScript）：LanceDB（向量）+ ONNX 编码器（进程�
 
 包内还有：`eval/questions.jsonl`（考卷——一行一题 `{question, expected, source}`；74 处缺陷裁定题的答案键取 L3 节口径，其余取 gold）、`results/<轮次>/`（跑批留档）、`fixtures/`（verify 套件对照真值）、`DETAIL.md` + `DETAIL/<库>.md`（台账）。
 
-现有场景三个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md)。
+现有场景四个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。**`dataagentbench`**：DataAgentBench —— 12 个多库数据集 / 54 题 / 5 轮，**base macro 0.8052 · tuned macro 0.9792**（分层 L3：通用 `sop_base` + 题级 `sop.md`）。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench 提交包](scenarios/dataagentbench/submission/)。
 
 换场景：把服务指向另一个包（`TSM_SCENARIO=<路径>`）、重建，按 [docs/04-application.zh.md](docs/04-application.zh.md) 的 checklist 走。
 
@@ -193,7 +215,7 @@ TSM Core Service（TypeScript）：LanceDB（向量）+ ONNX 编码器（进程�
 ```
 DLR Proj/                          # 分支 2.0
 ├── docs/                          # 叙事四篇（01–04）+ 操作三篇（run / eval / roadmap）+ README 索引
-├── scenarios/                     # 场景包：birdminidev · cloudopsbench · bizagentbench（sources/ + eval/ + results/）
+├── scenarios/                     # 场景包：birdminidev · cloudopsbench · bizagentbench · dataagentbench（sources/ + eval/ + results/ + submission/）
 ├── TSM Core Service/              # 语义服务（TS）：LanceDB + Neo4j + MCP server
 ├── DSH-based Agent Service/       # dsh 接入：bundle（dsh-tsm-agent）/ 考试系统（dsh-tsm-eval）/ 启动器 / agent 规则
 ├── archive/                       # 历史（v2/v3 归档、旧文档与分享页）——只读

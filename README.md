@@ -2,13 +2,13 @@
 
 English | [中文](README.zh.md)
 
-[![BIRD mini-dev · 500/500](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_correct-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
+[![BIRD mini-dev · 500/500](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_correct-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.8052 / tuned 0.9792](https://img.shields.io/badge/DataAgentBench-base_0.8052_%7C_tuned_0.9792-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
 
 **DLR (Decoupled Logic Representation)** is an original **data-source-level** semantic modeling paradigm: a two-layer model (**LE** logical entities / **PE** physical views) plus two mechanisms (**ARCS** projection anchoring, **PAS** semantic routing). It decouples the logical concept layer from the physical data layer so an LLM agent can land natural-language questions on relational databases reliably. See [docs/03-design.md](docs/03-design.md).
 
-The project runs DLR inside the **Three-Level Semantic Modeling (TSM)** framework — **L1 `dlr`** (data-source level) / **L2 `consensus`** (domain-consensus level) / **L3 `sop`** (business-logic level). The admission criteria for a piece of knowledge are the governance line. See [docs/02-concept.md](docs/02-concept.md).
+The project runs DLR inside the **Three-Level Semantic Modeling (TSM)** framework — **L1 `dlr`** (data-source level) / **L2 `consensus`** (domain-consensus level) / **L3 `sop`** (business-logic level). The admission criteria for a piece of knowledge are the governance line. See [docs/02-concept.md](docs/02-concept.md). One unified `dlr-v2` modeling template covers all four scenarios below (table and state physical entities).
 
-A checkout ships **five npm packages** — the semantic service, the dsh bundle, the exam system, and two ready-to-run scenario packages — plus an **in-repo BizAgentBench scenario package** (not yet on npm), on top of a pluggable scenario layer:
+A checkout ships **five npm packages** — the semantic service, the dsh bundle, the exam system, and two ready-to-run scenario packages — plus **two in-repo scenario packages** (BizAgentBench and DataAgentBench, not yet on npm), on top of a pluggable scenario layer:
 
 | Part · npm | What it is |
 |---|---|
@@ -18,12 +18,13 @@ A checkout ships **five npm packages** — the semantic service, the dsh bundle,
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | Scenario package — BIRD mini-dev (11 databases / 500 questions): three-level sources + exam paper + graded results. **500/500 judged correct** (426 matching gold exactly + 74 dataset-defect rulings carried by L3 clauses) |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | Scenario package — Cloud-OpsBench (Kubernetes RCA, 754 cases): three-level sources + the upstream-scorer adapter + graded results. **JRA 753/754 (99.87%)** across all 754 cases |
 | `scenarios/bizagentbench/` · in-repo (npm not yet published) | Scenario package — BizAgentBench (payment operations, 50 long-horizon cases): three-level sources + the DLR retrieval bridge + graded results. **strict 44/50 (88%)** |
+| `scenarios/dataagentbench/` · in-repo (npm not yet published) | Scenario package — DataAgentBench (multi-database data analysis, 12 datasets / 54 queries / 5 runs): three-level sources + the WSL/Docker data-plane harness + base/tuned submission packages. **base macro 0.8052 · tuned macro 0.9792** |
 | *Bring your own* | The scenario layer is **pluggable** — point `TSM_SCENARIO` at any package carrying its own three-level sources (and optionally an exam paper). See [docs/04-application.md](docs/04-application.md) for the scenario-switch checklist |
 
 <a id="benchmarks"></a>
 ## Benchmarks
 
-Three external benchmarks, all run end-to-end under this architecture (every case auditable in the ledgers):
+Four external benchmarks, all run end-to-end under this architecture (every case auditable in the ledgers):
 
 **BIRD mini-dev — NL2SQL · 11 databases · 500 questions** · scenario [`birdminidev`](scenarios/birdminidev/)
 
@@ -73,7 +74,16 @@ Three external benchmarks, all run end-to-end under this architecture (every cas
 | All 50 cases | **strict 44/50 (88%)** — G 44 · P 48 · F 49 · IF 4% | best valid run per case · L3 delivered by `dlr_search_sop` |
 | Reference — published baselines (3-round means, bare models) | best strict 64.0 (Claude Opus 5) · same base model DeepSeek-V4.1-Flash 43.3 | the report's own scorer; no manual rulings |
 
-Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md)
+**DataAgentBench — multi-database data analysis · 12 datasets · 54 queries · 5 runs (270 trials)** · scenario [`dataagentbench`](scenarios/dataagentbench/)
+
+| Run | Result | Notes |
+|---|---|---|
+| Base (untuned prompt, hints) | **macro Pass@1 0.8052** · raw 224/270 (0.8296) | static L1/L2 semantic layer + generic `sop_base`; no per-question notes; 5 runs (r1–r5), every trial reported |
+| Tuned (base + `sop.md`) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | base plus 54 per-question L3 notes (`sop.md`); all 5 rounds 0.9792; only `agnews:3` fails (by 0.3%) |
+
+*A controlled pair: same model (DeepSeek-V4.1-Flash), same dsh harness, same data plane, byte-identical L1/L2/sop_base; the only knowledge change is `sop.md` (54 per-question notes). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate. Leaderboard submissions: base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180). Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/).*
+
+Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench submissions: [base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
 ## Table of Contents
 
@@ -140,6 +150,18 @@ node bin/tsm.mjs grade --run "<run dir>"    # verdicts → questions.csv + summa
 node bin/tsm.mjs stats                      # → results/STATS.md + the DETAIL.md ledger
 ```
 
+### DataAgentBench scenario (WSL data plane)
+
+The DataAgentBench dataset checkout lives outside the repository (`TSM_DATASET_DIR/DataAgentBench`). In WSL (Python env with `psycopg2`, `pymongo`, `duckdb`), load the sanctioned PostgreSQL/MongoDB stores with `scenarios/dataagentbench/eval/preload_dbs.py`, then:
+
+```bash
+bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"              # base store :28798 (idempotent)
+bash "DSH-based Agent Service/dsh_dab/run_one.sh" bookreview 1               # single query (auto precheck)
+# tuned arm: DAB_STORE_DIR="TSM Core Service/.store/lance/dataagentbench-v1" TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
+```
+
+The WSL data plane needs the sandbox image `python-data:3.12` (plus `scikit-learn==1.10.0` / `scipy==1.18.1` for the tuned agnews:3 SOP recipe). See [`scenarios/dataagentbench/eval/`](scenarios/dataagentbench/eval/) and `DSH-based Agent Service/dsh_dab/`.
+
 ### Rebuild semantic assets (after editing sources)
 
 ```bash
@@ -181,7 +203,7 @@ A **scenario** is one complete TSM: content lives in `scenarios/<name>/` and is 
 
 Also in the package: `eval/questions.jsonl` (the exam paper — one line per question: `{question, expected, source}`; answer keys come from the L3 clause for the 74 defect-ruled questions, gold otherwise), `results/<run>/` (graded runs), `fixtures/` (truth sets for the verify suite), `DETAIL.md` + `DETAIL/<db>.md` (ledger).
 
-Scenarios in the box — **`birdminidev`**: BIRD mini-dev, 11 databases / 500 questions, all run and judged — **500/500** (✅ 426 + 🔁 74 dataset-defect rulings; zero errors); token median ≈ 55.9k per question (mean 73.3k), ~6 steps / 10 tool calls. **`cloudopsbench`**: Cloud-OpsBench — 754 Kubernetes RCA cases — **JRA 753/754 (99.87%)**. **`bizagentbench`**: BizAgentBench — 50 payment-operations cases — **strict 44/50 (88%)**. Ledgers: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md).
+Scenarios in the box — **`birdminidev`**: BIRD mini-dev, 11 databases / 500 questions, all run and judged — **500/500** (✅ 426 + 🔁 74 dataset-defect rulings; zero errors); token median ≈ 55.9k per question (mean 73.3k), ~6 steps / 10 tool calls. **`cloudopsbench`**: Cloud-OpsBench — 754 Kubernetes RCA cases — **JRA 753/754 (99.87%)**. **`bizagentbench`**: BizAgentBench — 50 payment-operations cases — **strict 44/50 (88%)**. **`dataagentbench`**: DataAgentBench — 12 multi-database datasets / 54 queries / 5 runs — **base macro 0.8052 · tuned macro 0.9792** (layered L3: generic `sop_base` + per-question `sop.md`). Ledgers: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench submissions](scenarios/dataagentbench/submission/).
 
 Switching scenarios: point the service at another package (`TSM_SCENARIO=<path>`), rebuild, and follow the checklist in [docs/04-application.md](docs/04-application.md).
 
@@ -193,7 +215,7 @@ Switching scenarios: point the service at another package (`TSM_SCENARIO=<path>`
 ```
 DLR Proj/                          # branch 2.0
 ├── docs/                          # narrative 01–04 + operations (run / eval / roadmap) + README index
-├── scenarios/                     # scenario packages: birdminidev · cloudopsbench · bizagentbench (sources/ + eval/ + results/)
+├── scenarios/                     # scenario packages: birdminidev · cloudopsbench · bizagentbench · dataagentbench (sources/ + eval/ + results/ + submission/)
 ├── TSM Core Service/              # semantic service (TS): LanceDB + Neo4j + MCP server
 ├── DSH-based Agent Service/       # dsh integration: bundle (dsh-tsm-agent) / exam system (dsh-tsm-eval) / launchers / agent rules
 ├── archive/                       # history (v2/v3, old docs and share pages) — read-only
