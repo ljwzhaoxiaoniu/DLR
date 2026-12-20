@@ -32,12 +32,12 @@ dsh plugin --profile web add "<repo>/DSH-based Agent Service/dsh-tsm-agent"   # 
 # then select/enable the bundle — installing alone does not select it
 ```
 
-**Dependencies.** One hard dependency, two optional companions:
+**Dependencies.** One hard dependency, optional companions:
 
 | Package | Relation | Note |
 |---|---|---|
 | `tsm-core-dlr` | **Hard dependency** — declared in `dependencies`, so installing this bundle installs it too; the MCP row refuses activation while its service is not running | Ships native deps (~200 MB); the service itself must be started separately (below) |
-| `tsm-scenario-birdmini`, `tsm-scenario-cloudopsbench` | Optional | Scenario content the service serves; install whichever fits and set `TSM_SCENARIO=<package>` (or point it at your own scenario). The bundle itself is scenario-independent |
+| `tsm-scenario-birdmini`, `tsm-scenario-cloudopsbench`, `tsm-scenario-bizagentbench`, `tsm-scenario-dataagentbench` | Optional | Scenario content the service serves (`dlr` / `dlr-state` / `dlr-state` / `dlr-v2` shapes respectively); install whichever fits and set `TSM_SCENARIO=<package>` (or point it at your own scenario). The bundle itself is scenario-independent |
 | `dsh-tsm-eval` | Optional | Benchmark eval harness (run / judge / report); not needed for regular Q&A |
 
 Start the semantic backend first — the MCP row refuses activation when it cannot connect:
@@ -59,7 +59,11 @@ Rows the bundle contributes:
 | `dlr-status` | top-level | Web overlay: backend health + semantic-asset counts (browser half: `lib/client.js`, reads the service's `/status`) |
 | `preset-dlr` | agent preset | persona (semantic business assistant) · `AGENTS.md` instruction loader · filesystem skills · `skill` tool · compaction (group with `isolate`) |
 
-The tool surface behind the gateway (7 tools): `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`.
+The tool surface behind the gateway follows the scenario shape:
+
+- **`dlr`** (e.g. BIRD mini-dev) — 7 tools: `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
+- **`dlr-v2`** (unified template, e.g. DataAgentBench) — 8 tools: the 7 above plus `get_pas_relation` (a scenario's `excludeTools` may trim further, e.g. DataAgentBench excludes `execute_sql`)
+- **`dlr-state`** (e.g. Cloud-OpsBench / BizAgentBench) — 3 tools: `state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -72,12 +76,13 @@ The tool surface behind the gateway (7 tools): `dlr_semantic_query` · `dlr_sear
 <a id="model-experience"></a>
 ## Model Experience
 
-Tools register as `mcp__semantic-core__<tool>`:
+Tools register as `mcp__semantic-core__<tool>` (the `dlr` surface below; `dlr-v2` adds `get_pas_relation`, `dlr-state` swaps the surface to `state_model_query` + L2/L3):
 
 | Tool | Purpose |
 |---|---|
 | `dlr_semantic_query` | L1 recall: which business entities (LE) the question is about |
 | `get_pe_mapping` / `get_le_attrs` | second hop: physical view columns, ARCS, `database_url` |
+| `get_pas_relation` | (`dlr-v2` only) LE-to-LE PAS relation: direction/cardinality, join key (`on`), semantic hint |
 | `dlr_search_consensus` | L2 domain-consensus entries (terms → columns / values) |
 | `dlr_search_sop` | L3: retrieval of the per-question clause, if one exists |
 | `get_full_data_info` | drill-down to physical columns outside the modeled view |
@@ -98,4 +103,4 @@ Patch rows merge by `id`, and a `config` block replaces wholesale on override �
 
 `preset-dlr` reads its skills directory from `DLR_SKILLS_DIR`, which this bundle's node half sets at boot (derived from the package location, never a machine-specific path); launchers may override it. Keep the `dlr-status` row enabled if you rely on `preset-dlr`'s skill loading, or set the variable yourself.
 
-The repository carries the `dsh-plugin` GitHub topic for the DSH plugin directory (deepseek1024.com / 1024 Store); the directory lists the package via its static validation (`dsh.bundle.patch` + committed patch files), and the package is published on npm (`dsh-tsm-agent@0.2.1`). Install straight from npm: `dsh plugin --profile <p> add dsh-tsm-agent` (the directory page's auto-populated install command depends on an upstream crawler that is currently stalled).
+The repository carries the `dsh-plugin` GitHub topic for the DSH plugin directory (deepseek1024.com / 1024 Store); the directory lists the package via its static validation (`dsh.bundle.patch` + committed patch files), and the package is published on npm (`dsh-tsm-agent@0.2.5`). Install straight from npm: `dsh plugin --profile <p> add dsh-tsm-agent` (the directory page's auto-populated install command depends on an upstream crawler that is currently stalled).

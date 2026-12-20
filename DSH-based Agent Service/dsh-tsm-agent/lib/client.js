@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
      *  每轮**并发探全部候选**——每个活着的前端渲染一块（各带自己的「图谱 ↗」入口）；
      *  场景 → 实例 → 端口的对应由启动器决定：
      *    birdminidev :28795 / cloudopsbench :28796 /
-     *    bizagentbench :28797（v1 store，006/007）· :28798（v2 store，008 起）
+     *    bizagentbench :28797（v1 store，006/007）· :28798（v2 store，008 起）/ dataagentbench :28798
      *  宿主可注入 `globalThis.__TSM_STATUS_URLS__ = ["http://host:port/status", ...]` 覆盖默认值。 */
     const STATUS_CANDIDATES =
       globalThis.__TSM_STATUS_URLS__ && globalThis.__TSM_STATUS_URLS__.length

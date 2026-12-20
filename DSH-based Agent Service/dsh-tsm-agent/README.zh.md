@@ -32,12 +32,12 @@ dsh plugin --profile web add "<repo>/DSH-based Agent Service/dsh-tsm-agent"   # 
 # 然后启用 bundle——只装不选，不会生效
 ```
 
-**依赖分级。** 一个硬依赖、两个可选配套：
+**依赖分级。** 一个硬依赖、若干可选配套：
 
 | 包 | 关系 | 说明 |
 |---|---|---|
 | `tsm-core-dlr` | **硬依赖**——已声明在 `dependencies`，随本包自动安装；服务未运行时 MCP 行拒绝激活 | 含原生依赖约 200 MB；服务本体需单独启动（见下） |
-| `tsm-scenario-birdmini`、`tsm-scenario-cloudopsbench` | 可选 | 服务所提供的内容；装哪个用哪个，设 `TSM_SCENARIO=<包名>`（或指向自带场景）。bundle 本身与场景无关 |
+| `tsm-scenario-birdmini`、`tsm-scenario-cloudopsbench`、`tsm-scenario-bizagentbench`、`tsm-scenario-dataagentbench` | 可选 | 服务所提供的内容（分别对应 `dlr` / `dlr-state` / `dlr-state` / `dlr-v2` 形态）；装哪个用哪个，设 `TSM_SCENARIO=<包名>`（或指向自带场景）。bundle 本身与场景无关 |
 | `dsh-tsm-eval` | 可选 | 评测工具（跑 / 判 / 报）；日常问答不需要 |
 
 先起语义后端——连不上时 MCP 行会拒绝激活：
@@ -59,7 +59,11 @@ MCP 端点默认 `http://127.0.0.1:28795/mcp`，可用环境变量 `TSM_MCP_URL`
 | `dlr-status` | 顶层 | Web 浮层：后端健康 + 语义资产计数（浏览器半 = `lib/client.js`，读服务的 `/status`） |
 | `preset-dlr` | agent preset | persona（语义业务助手）· `AGENTS.md` 指令加载 · 文件系统技能 · `skill` 工具 · compaction（组带 `isolate`） |
 
-网关背后的工具面（7 个）：`dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`。
+网关背后的工具面随场景形态而定：
+
+- **`dlr`**（如 BIRD mini-dev）—— 7 个：`dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
+- **`dlr-v2`**（统一模板，如 DataAgentBench）—— 8 个：上述 7 个加 `get_pas_relation`（场景清单的 `excludeTools` 可再裁剪，如 DataAgentBench 去掉 `execute_sql`）
+- **`dlr-state`**（如 Cloud-OpsBench / BizAgentBench）—— 3 个：`state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
 
 <a id="实现说明"></a>
 ## 实现说明
@@ -72,12 +76,13 @@ MCP 端点默认 `http://127.0.0.1:28795/mcp`，可用环境变量 `TSM_MCP_URL`
 <a id="模型体验"></a>
 ## 模型体验
 
-工具注册为 `mcp__semantic-core__<tool>`：
+工具注册为 `mcp__semantic-core__<tool>`（下表为 `dlr` 形态；`dlr-v2` 另加 `get_pas_relation`，`dlr-state` 工具面为 `state_model_query` + L2/L3）：
 
 | 工具 | 用途 |
 |---|---|
 | `dlr_semantic_query` | L1 召回：问题涉及哪些业务实体（LE） |
 | `get_pe_mapping` / `get_le_attrs` | 第二跳：物理视图列、ARCS、`database_url` |
+| `get_pas_relation` | （仅 `dlr-v2`）LE→LE 的 PAS 关系：方向/基数、连接键（`on`）、语义注记 |
 | `dlr_search_consensus` | L2 领域共识条目（术语 → 列 / 值） |
 | `dlr_search_sop` | L3：按题检索口径节（有才返回） |
 | `get_full_data_info` | 下探视图之外的物理列 |
@@ -98,4 +103,4 @@ patch 行按 `id` 合并，覆写时 `config` 是**整块替换**——要保留
 
 `preset-dlr` 的技能目录取自 `DLR_SKILLS_DIR`，由本 bundle 的 node 半在 boot 期设置（按包位置推导，**不含机器相关路径**）；启动器可覆盖。如果你依赖 `preset-dlr` 的技能加载，请保持 `dlr-status` 行启用，或自行设置该变量。
 
-仓库带 `dsh-plugin` GitHub topic，供 DSH 插件目录（deepseek1024.com / 1024 Store）收录：目录按静态校验（`dsh.bundle.patch` + 补丁文件已提交）识别，包已发布上 npm（`dsh-tsm-agent@0.2.1`）。直接从 npm 安装：`dsh plugin --profile <p> add dsh-tsm-agent`（目录页自动填的安装命令依赖上游巡检任务，目前停摆）。
+仓库带 `dsh-plugin` GitHub topic，供 DSH 插件目录（deepseek1024.com / 1024 Store）收录：目录按静态校验（`dsh.bundle.patch` + 补丁文件已提交）识别，包已发布上 npm（`dsh-tsm-agent@0.2.5`）。直接从 npm 安装：`dsh plugin --profile <p> add dsh-tsm-agent`（目录页自动填的安装命令依赖上游巡检任务，目前停摆）。

@@ -15,7 +15,9 @@
 
 ## 工具面（本组合固定，无其他工具）
 
-MCP server 名为 `semantic-core`，DLR 范式下共注册 7 个工具：
+MCP server 名为 `semantic-core`。工具面随场景形态而定：`dlr` 形态 7 个（下表）；`dlr-v2` 形态另加 `get_pas_relation`（共 8 个，场景清单 `excludeTools` 可裁剪）；`dlr-state` 形态为 3 个（`state_model_query` / `dlr_search_consensus` / `dlr_search_sop`）。
+
+`dlr` 形态的工具表（7 个）：
 
 | 工具 | 用途 |
 |------|------|
@@ -23,6 +25,7 @@ MCP server 名为 `semantic-core`，DLR 范式下共注册 7 个工具：
 | `mcp__semantic-core__dlr_search_consensus` | L2 领域共识检索：问题用词 → 列/值映射 |
 | `mcp__semantic-core__dlr_search_sop` | L3 题级口径检索：按题返回命中节（口径/陷阱/Expected）；无命中=本题无节 |
 | `mcp__semantic-core__get_pe_mapping` | 第二跳：按 `pe_id` 取映射（`database_url`、**建模视图内的列**、arcs） |
+| `mcp__semantic-core__get_pas_relation` | 仅 `dlr-v2`：LE→LE 的 PAS 关系（方向/基数、连接键 `on`、语义注记）——跨 LE 不同名锚键 JOIN 的依据 |
 | `mcp__semantic-core__get_full_data_info` | **下探**：物理表全量列（数据集原始描述 + 每列 `in_modeled_view` 标注）——**仅当视图不足以回答时**用，用后必须按下方 **Modeling gap** 小节固定反馈 |
 | `mcp__semantic-core__get_le_attrs` | 逻辑实体属性 |
 | `mcp__semantic-core__execute_sql` | 执行只读 SQL（参数 `sql`、`database_url`） |
@@ -106,7 +109,7 @@ Final Answer + Evidence SQL + 标注来源（MCP 工具名 / RAG kid / 领域技
 
 ---
 
-**硬约束**：三级锚定 + SQL 闭环内可重试，3 轮内拿不到有效结果就承认失败。禁止探索闭环外的工具（本组合只挂了 7 个 MCP 工具 + 1 个 `skill` 工具）。
+**硬约束**：三级锚定 + SQL 闭环内可重试，3 轮内拿不到有效结果就承认失败。禁止探索闭环外的工具（本组合只挂了上述场景形态的 MCP 工具——`dlr` 7 个 / `dlr-v2` 8 个 / `dlr-state` 3 个——外加 1 个 `skill` 工具）。
 
 **L3 按需加载（两条触发路径）**：
 - **预防**：题面含百分比/比率/极值/排序/同名多版本等已知陷阱模式时，写 SQL 前用同题再调一次 `dlr_search_sop` 对照
