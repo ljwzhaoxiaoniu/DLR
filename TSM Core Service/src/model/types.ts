@@ -73,6 +73,18 @@ export interface DlrScenarioYaml {
   pas_relations?: DlrYamlPas[];
 }
 
+// dlr-v2 类型与统一解析辅助见 ./typesV2.ts（统一模板：同一 schema 容纳 table / state 两类 PE）
+export type {
+  V2Attribute,
+  V2PhysicalEntity,
+  V2LogicalEntity,
+  V2ScenarioYaml,
+  V2Capability,
+  V2ConsensusRef,
+  V2Lifecycle,
+  V2PeKind,
+} from "./typesV2.js";
+
 /** 向量行：与 Python vector_db.metadata 字段一一对应，并显式保留编码文本 */
 export interface VectorRow {
   id: string;

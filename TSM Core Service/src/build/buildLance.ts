@@ -15,6 +15,7 @@ import { parse } from "yaml";
 import { toVectorRows } from "../model/loadDlr.js";
 import { toStateVectorRows } from "../model/loadState.js";
 import type { DlrScenarioYaml, StateScenarioYaml, VectorRow } from "../model/types.js";
+import type { V2ScenarioYaml } from "../model/typesV2.js";
 
 import { YAML_DIR, STORE_DIR as DEFAULT_STORE, MODEL_DIR as DEFAULT_MODEL_DIR } from "../config.js";
 
@@ -47,8 +48,8 @@ for (const dbName of DBS) {
     console.warn(`  [skip] 无 YAML: ${dbName}`);
     continue;
   }
-  const sc = parse(fs.readFileSync(yamlPath, "utf8")) as DlrScenarioYaml | StateScenarioYaml;
-  const rs = sc.mapping_type === "dlr-state" ? toStateVectorRows(sc) : toVectorRows(sc);
+  const sc = parse(fs.readFileSync(yamlPath, "utf8")) as DlrScenarioYaml | V2ScenarioYaml | StateScenarioYaml;
+  const rs = sc.mapping_type === "dlr-state" ? toStateVectorRows(sc) : toVectorRows(sc, dbName);
   rows.push(...rs);
   console.log(`  ${dbName}: ${rs.length} 行`);
 }

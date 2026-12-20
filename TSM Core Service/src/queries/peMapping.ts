@@ -11,6 +11,9 @@ import type { GraphQueries } from "../graph/types.js";
 import { resolveSqlitePath } from "../graph/physicalSchema.js";
 import type { DlrArcR } from "../model/types.js";
 import { buildUnwindExpansion, type UnwindExpansion } from "./unwind.js";
+import { scenarioKind } from "../model/scenarioKind.js";
+import { loadV2Index } from "../model/loadV2.js";
+import { buildPeAnchor } from "./peAnchor.js";
 
 import { DATASET_ROOT, YAML_DIR } from "../config.js";
 
@@ -39,7 +42,17 @@ export function resolveDatabaseUrl(physicalTableId: string): string {
   return p ?? "";
 }
 
+/** dlr-v2：统一 PE 锚定信封（见 ./peAnchor.ts；不再返回老的三段式） */
+async function getPeMappingV2(graph: GraphQueries, peId: string) {
+  const entry = loadV2Index().byPeId.get(peId);
+  if (!entry) return { success: false as const, message: `物理实体不存在: ${peId}` };
+  const gEntity = await graph.getPhysicalEntityById(peId);
+  if (!gEntity) return { success: false as const, message: `物理实体不存在: ${peId}` };
+  return buildPeAnchor(entry);
+}
+
 export async function getPeMapping(graph: GraphQueries, peId: string) {
+  if (scenarioKind() === "dlr-v2") return getPeMappingV2(graph, peId);
   const entity = await graph.getPhysicalEntityById(peId);
   if (!entity) {
     return { success: false as const, message: `物理实体不存在: ${peId}` };

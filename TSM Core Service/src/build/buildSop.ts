@@ -17,7 +17,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as lancedb from "@lancedb/lancedb";
 import { TextEncoder } from "../embed/encoder.js";
-import { SOP_SOURCE, STORE_DIR as DEFAULT_STORE, MODEL_DIR as DEFAULT_MODEL_DIR } from "../config.js";
+import { SOP_SOURCE, SOP_BASE_SOURCE, STORE_DIR as DEFAULT_STORE, MODEL_DIR as DEFAULT_MODEL_DIR } from "../config.js";
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(name);
@@ -151,40 +151,73 @@ export function parseSop(md: string): SopRow[] {
 // ── 主流程（直接执行时；被 import 不跑）─────────────────────────────
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
-  const md = fs.readFileSync(SOP_SOURCE, "utf8");
-  const rows = parseSop(md);
-  const byDb = new Map<string, number>();
-  const bySys = new Map<string, number>();
-  for (const r of rows) {
-    byDb.set(r.db, (byDb.get(r.db) ?? 0) + 1);
-    bySys.set(r.system, (bySys.get(r.system) ?? 0) + 1);
+  // ── 1) tuned 臂：题级节（sources/sop.md；可能由场景生成器产出，缺失/为空则跳过）──
+  if (fs.existsSync(SOP_SOURCE)) {
+    const md = fs.readFileSync(SOP_SOURCE, "utf8");
+    const rows = parseSop(md);
+    if (rows.length > 0) {
+      const byDb = new Map<string, number>();
+      const bySys = new Map<string, number>();
+      for (const r of rows) {
+        byDb.set(r.db, (byDb.get(r.db) ?? 0) + 1);
+        bySys.set(r.system, (bySys.get(r.system) ?? 0) + 1);
+      }
+      console.log(
+        `[sop] ${path.basename(SOP_SOURCE)} → ${rows.length} 节：${[...byDb].map(([d, n]) => `${d}(${n})`).join(" ")}` +
+          ` · systems ${[...bySys].map(([s, n]) => `${s}(${n})`).join(" ")}`,
+      );
+
+      const encoder = await TextEncoder.load(MODEL_DIR);
+      const BATCH = 64;
+      const vectors: number[][] = [];
+      const t0 = Date.now();
+      // vector 只用标题：按题检索的匹配面就是题面（正文进 `text` 供展示，不进向量）
+      for (let i = 0; i < rows.length; i += BATCH)
+        vectors.push(...(await encoder.encode(rows.slice(i, i + BATCH).map((r) => r.title))));
+      console.log(`[sop] 编码完成 (${Date.now() - t0}ms, ${vectors[0]?.length ?? 0} 维)`);
+
+      fs.mkdirSync(STORE, { recursive: true });
+      const db = await lancedb.connect(STORE);
+      const data = rows.map((r, i) => ({
+        id: r.id,
+        db: r.db,
+        system: r.system,
+        title: r.title,
+        type: r.type,
+        expected: r.expected,
+        text: r.text,
+        vector: vectors[i],
+      }));
+      const tbl = await db.createTable(TABLE, data, { mode: "overwrite" });
+      await tbl.createIndex("text", { config: lancedb.Index.fts() });
+      console.log(`[sop] 写入完成：table \`${TABLE}\` ${rows.length} 行（overwrite）+ FTS`);
+    } else {
+      console.log(`[sop] ${path.basename(SOP_SOURCE)} 解析出 0 节 → 跳过 sop 表（不覆盖旧表）`);
+    }
+  } else {
+    console.log(`[sop] 无 ${path.basename(SOP_SOURCE)} → 跳过 sop 表（仅 base / 等待生成器产出）`);
   }
-  console.log(
-    `[sop] ${path.basename(SOP_SOURCE)} → ${rows.length} 节：${[...byDb].map(([d, n]) => `${d}(${n})`).join(" ")}` +
-      ` · systems ${[...bySys].map(([s, n]) => `${s}(${n})`).join(" ")}`,
-  );
 
-  const encoder = await TextEncoder.load(MODEL_DIR);
-  const BATCH = 64;
-  const vectors: number[][] = [];
-  const t0 = Date.now();
-  // vector 只用标题：按题检索的匹配面就是题面（正文进 `text` 供展示，不进向量）
-  for (let i = 0; i < rows.length; i += BATCH) vectors.push(...(await encoder.encode(rows.slice(i, i + BATCH).map((r) => r.title))));
-  console.log(`[sop] 编码完成 (${Date.now() - t0}ms, ${vectors[0]?.length ?? 0} 维)`);
-
-  fs.mkdirSync(STORE, { recursive: true });
-  const db = await lancedb.connect(STORE);
-  const data = rows.map((r, i) => ({
-    id: r.id,
-    db: r.db,
-    system: r.system,
-    title: r.title,
-    type: r.type,
-    expected: r.expected,
-    text: r.text,
-    vector: vectors[i],
-  }));
-  const tbl = await db.createTable(TABLE, data, { mode: "overwrite" });
-  await tbl.createIndex("text", { config: lancedb.Index.fts() });
-  console.log(`[sop] 写入完成：table \`${TABLE}\` ${rows.length} 行（overwrite）+ FTS`);
+  // ── 2) base 臂：整本通用规则书（sources/sop_base.md）→ table `sop_base`（单行全文；不检索）──
+  if (SOP_BASE_SOURCE && fs.existsSync(SOP_BASE_SOURCE)) {
+    const md = fs.readFileSync(SOP_BASE_SOURCE, "utf8");
+    if (md.trim()) {
+      fs.mkdirSync(STORE, { recursive: true });
+      const db = await lancedb.connect(STORE);
+      const data = [
+        {
+          id: "base",
+          kind: "base_rulebook",
+          title: "base rulebook",
+          text: md,
+        },
+      ];
+      await db.createTable("sop_base", data, { mode: "overwrite" });
+      console.log(`[sop-base] ${path.basename(SOP_BASE_SOURCE)} → 写入 table \`sop_base\` 1 行（${md.length} chars，overwrite）`);
+    } else {
+      console.log(`[sop-base] ${path.basename(SOP_BASE_SOURCE)} 为空 → 跳过`);
+    }
+  } else {
+    console.log("[sop-base] 未声明 sopBase（或文件不存在）→ 跳过 sop_base 表");
+  }
 }

@@ -73,7 +73,11 @@ const SCENARIO_MANIFEST = (() => {
       yamlDir?: string;
       consensusDir?: string;
       sop?: string;
+      /** L3 base rulebook（untuned / base 臂；如 DAB 的 sop_base.md） */
+      sopBase?: string;
       fixturesDir?: string;
+      /** 场景形态的工具面裁剪（如 DAB 去掉 execute_sql） */
+      excludeTools?: string[];
     };
   } catch {
     return null;
@@ -85,8 +89,16 @@ export const SCENARIO_NAME = SCENARIO_MANIFEST?.name ?? path.basename(SCENARIO);
 export const YAML_DIR = path.join(SCENARIO, SCENARIO_MANIFEST?.yamlDir ?? "sources/configs/DLR");
 /** L2 领域共识源（Domain Consensus：按库一个 jsonl，两种格式都支持） */
 export const CONSENSUS_DIR = path.join(SCENARIO, SCENARIO_MANIFEST?.consensusDir ?? "sources/consensus");
-/** L3 口径源（sync_sop.sh 的输入） */
+/** L3 口径源（tuned 臂：题级节的输入；DAB 等场景由生成器写到这里） */
 export const SOP_SOURCE = path.join(SCENARIO, SCENARIO_MANIFEST?.sop ?? "sources/sop.md");
+/** L3 base 规则书（base / untuned 臂；未声明则为空串） */
+export const SOP_BASE_SOURCE = SCENARIO_MANIFEST?.sopBase
+  ? path.join(SCENARIO, SCENARIO_MANIFEST.sopBase)
+  : "";
+/** 场景按清单裁掉的工具（MCP server 注册时跳过） */
+export const EXCLUDE_TOOLS: string[] = Array.isArray(SCENARIO_MANIFEST?.excludeTools)
+  ? SCENARIO_MANIFEST.excludeTools
+  : [];
 /** 对照真值（verify 套件用，已固化入库） */
 export const FIXTURES_DIR = path.join(SCENARIO, SCENARIO_MANIFEST?.fixturesDir ?? "fixtures");
 

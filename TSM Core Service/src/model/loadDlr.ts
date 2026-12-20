@@ -5,10 +5,22 @@
  *   - mapping/dlr.py            YAML → 模型（public 属性投影到 LE 面、PE name/description 口径）
  *   - service/build_service.py  _build_dlr_vector（写库顺序、db 归属：LE/PAS 用 preset 库名）
  *   - db/vector_db.py           insert_* 的文本公式与 metadata 字段
+ *
+ * 另含 `dlr-v2`（统一建模模板）分派：一数据集一份 YAML、多逻辑库/多 DBMS、同一 schema
+ * 容纳 table / state 两类 PE（见 ./typesV2.ts）；向量行的 `db` = dataset（YAML 文件名）作用域。
  */
 import * as fs from "node:fs";
 import { parse } from "yaml";
 import type { DlrScenarioYaml, VectorRow } from "./types.js";
+import type { V2PhysicalEntity, V2ScenarioYaml } from "./typesV2.js";
+import {
+  peAttrs,
+  peDisplayName,
+  peKind,
+  peTableId,
+  v2AttrName,
+  v2AttrRef,
+} from "./typesV2.js";
 
 const LOGICAL_PREFIX = "LOGICAL.";
 
@@ -23,12 +35,119 @@ function leName(id: string): string {
   return id.startsWith(LOGICAL_PREFIX) ? id.slice(LOGICAL_PREFIX.length) : id;
 }
 
-export function loadDlrScenario(path: string): DlrScenarioYaml {
-  return parse(fs.readFileSync(path, "utf8")) as DlrScenarioYaml;
+export function loadDlrScenario(path: string): DlrScenarioYaml | V2ScenarioYaml {
+  return parse(fs.readFileSync(path, "utf8")) as DlrScenarioYaml | V2ScenarioYaml;
 }
 
-/** 全部向量行（顺序对齐 Python 构建：LE → PE → PE 属性 → PAS） */
-export function toVectorRows(s: DlrScenarioYaml): VectorRow[] {
+function v2PeName(pe: V2PhysicalEntity): string {
+  if (peKind(pe) === "state" && !pe.physical_table_name) return peDisplayName(pe);
+  return peDisplayName(pe);
+}
+
+/** dlr-v2：全部向量行；dataset = YAML 文件名的场景单元名（db 作用域 / L2 namespace） */
+export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow[] {
+  const rows: VectorRow[] = [];
+  const scope = dataset || String(s.source && (s.source as Record<string, unknown>).system) || s.scenario_name || "";
+
+  // ── 1) LE：public 属性面（C 优先 / attributes 兜底，按 {le_id}.{name} 去重）+ 语义锚
+  for (const le of s.logical_entities ?? []) {
+    const seen = new Map<string, { name: string; description: string }>();
+    for (const pe of le.physical_entities ?? []) {
+      for (const a of peAttrs(pe)) {
+        if (a.public === false) continue;
+        const name = v2AttrName(a);
+        if (!name) continue;
+        const key = `${le.logical_entity_id}.${name}`;
+        if (!seen.has(key)) seen.set(key, { name, description: a.description ?? "" });
+      }
+    }
+    const pubText = [...seen.values()]
+      .filter((a) => a.description)
+      .map((a) => `${a.name} ${a.description}`)
+      .join(" ");
+    const capText = (le.capabilities ?? [])
+      .map((c) => `${c.name ?? ""} ${c.guard ?? ""}`.trim())
+      .filter(Boolean)
+      .join(" ");
+    const lifecycleText = (le.lifecycle?.states ?? []).join(" ");
+    const name = le.biz_name ?? "";
+    const desc = le.description ?? "";
+    rows.push({
+      id: le.logical_entity_id,
+      name,
+      type: "logical_entity",
+      description: desc,
+      db: scope,
+      text: `${name} ${desc} ${pubText} ${capText} ${lifecycleText}`.replace(/\s+/g, " ").trim(),
+    });
+  }
+
+  // ── 2) PE + 3) PE 属性（id 以 PE 为前缀，避免跨 dataset 的同名列碰撞）
+  for (const le of s.logical_entities ?? []) {
+    for (const pe of le.physical_entities ?? []) {
+      const peName = v2PeName(pe);
+      const peDesc = pe.S ?? "";
+      rows.push({
+        id: pe.physical_entity_id,
+        name: peName,
+        type: "entity",
+        description: peDesc,
+        db: scope,
+        text: `${peName} ${peKind(pe)} ${peTableId(pe)} ${peDesc}`.replace(/\s+/g, " ").trim(),
+      });
+      for (const a of peAttrs(pe)) {
+        const ref = v2AttrRef(a);
+        if (!ref) continue;
+        const name = v2AttrName(a);
+        const desc = a.description ?? "";
+        rows.push({
+          id: `${pe.physical_entity_id}#${ref}`,
+          name,
+          type: "attribute",
+          description: desc,
+          db: scope,
+          text: `${name} ${desc}`.replace(/\s+/g, " ").trim(),
+        });
+      }
+    }
+  }
+
+  // ── 4) PAS
+  for (const pas of s.pas_relations ?? []) {
+    const [fromRaw, toRaw] = pas.relation_id.split("_TO_");
+    const from = leName(fromRaw ?? "");
+    const to = leName(toRaw ?? "");
+    const p = pas.P ?? {};
+    const fwd = typeof p.forward === "object" ? p.forward : undefined;
+    const rev = typeof p.reverse === "object" ? p.reverse : undefined;
+    const parts: string[] = [];
+    if (fwd) parts.push(`1个${from}${fwd.verb ?? ""}${fwd.cardinality ?? ""}个${to}`);
+    if (rev) parts.push(`1个${to}${rev.verb ?? ""}${rev.cardinality ?? ""}个${from}`);
+    parts.push(`${from}和${to}通过${pas.A ?? ""}关联`);
+    if (pas.S) parts.push(pas.S);
+    const text = parts.join("；");
+    rows.push({
+      id: pas.relation_id,
+      name: pas.relation_name ?? "",
+      type: "pas_relation",
+      description: text,
+      db: scope,
+      text,
+      from_le_id: fromRaw,
+      to_le_id: toRaw,
+      A_attribute: pas.A ?? "",
+    });
+  }
+
+  return rows;
+}
+
+/** 全部向量行（v1 原样；v2 分派）；datasetName 仅 v2 使用（缺省时退回 YAML 的 source.system） */
+export function toVectorRows(s: DlrScenarioYaml | V2ScenarioYaml, datasetName = ""): VectorRow[] {
+  if ((s as V2ScenarioYaml).mapping_type === "dlr-v2") {
+    return toDlrV2VectorRows(s as V2ScenarioYaml, datasetName);
+  }
+  s = s as DlrScenarioYaml;
   const dbNames = Object.keys(s.databases ?? {});
   const presetDb = dbNames[0] ?? "";
   const rows: VectorRow[] = [];

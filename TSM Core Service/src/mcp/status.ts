@@ -9,7 +9,7 @@
  * 旧客户端兼容：`neo4j` 键保留——内存后端时 `enabled:false`（旧面板会画红灯，
  * 但不会报错；新版浮层改读 `graph`）。
  */
-import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR } from "../config.js";
+import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS } from "../config.js";
 import { scenarioKind } from "../model/scenarioKind.js";
 import type { LanceStore } from "../store/lance.js";
 import type { GraphHandle } from "../graph/types.js";
@@ -24,10 +24,20 @@ const TOOLS_DLR = [
   "get_le_attrs",
   "execute_sql",
 ];
+const TOOLS_DLR_V2 = [
+  "dlr_semantic_query",
+  "dlr_search_consensus",
+  "dlr_search_sop",
+  "get_pe_mapping",
+  "get_pas_relation",
+  "get_full_data_info",
+  "get_le_attrs",
+  "execute_sql",
+];
 const TOOLS_STATE = ["state_model_query", "dlr_search_consensus", "dlr_search_sop"];
 
-/** 向量表（L1 entities / L2 consensus / L3 sop 索引） */
-const VECTOR_TABLES = ["entities", "consensus", "sop"];
+/** 向量表（L1 entities / L2 consensus / L3 sop 索引 + base 规则书） */
+const VECTOR_TABLES = ["entities", "consensus", "sop", "sop_base"];
 
 const STARTED_AT = Date.now();
 
@@ -104,7 +114,11 @@ export async function buildStatus({ getStore, getGraph, httpBase }: StatusDeps) 
       viz_url: httpBase ? `${httpBase}/viz/dlr` : null,
     },
     scenario: { name: SCENARIO_NAME, dir: SCENARIO, source: SCENARIO_SOURCE },
-    tools: scenarioKind() === "dlr-state" ? TOOLS_STATE : TOOLS_DLR,
+    tools: (() => {
+      const kind = scenarioKind();
+      const base = kind === "dlr-state" ? TOOLS_STATE : kind === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR;
+      return base.filter((t) => !EXCLUDE_TOOLS.includes(t));
+    })(),
     graph,
     neo4j,
     lance,

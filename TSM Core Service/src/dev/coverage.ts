@@ -96,7 +96,7 @@ function coverageForDb(db: string): DbReport {
   L.push(`## ${db}`);
   L.push("");
   // 模型清单（LE / PE 表映射 / PAS）——对照 03-design 的抽象结果
-  const lesAll = (sc.logical_entities ?? []) as Record<string, unknown>[];
+  const lesAll = (sc.logical_entities ?? []) as unknown as Record<string, unknown>[];
   L.push(
     `模型清单：**LE ${lesAll.length}**（` +
       lesAll
@@ -115,7 +115,7 @@ function coverageForDb(db: string): DbReport {
 
   // L1 索引：表 → [{le, pe}]（**一表可多 PE**：如 football 的 Match 既有常规 PE，也有 R=unwind 的行级 PE）
   const peByTable = new Map<string, { le: Record<string, unknown>; pe: Record<string, unknown> }[]>();
-  for (const le of (sc.logical_entities ?? []) as Record<string, unknown>[]) {
+  for (const le of (sc.logical_entities ?? []) as unknown as Record<string, unknown>[]) {
     for (const pe of (le.physical_entities ?? []) as Record<string, unknown>[]) {
       const t = String(pe.physical_table_name ?? String(pe.physical_table_id).split(".").pop());
       const arr = peByTable.get(t) ?? [];
@@ -233,7 +233,7 @@ function coverageForDb(db: string): DbReport {
   if (fs.existsSync(qPath)) {
     // L1 文本（该库全量：LE/PE/属性 的名字与描述）——用于判"这条 evidence 讲的是不是源自身的事实"
     const l1Parts: string[] = [];
-    for (const le of (sc.logical_entities ?? []) as Record<string, unknown>[]) {
+    for (const le of (sc.logical_entities ?? []) as unknown as Record<string, unknown>[]) {
       l1Parts.push(String(le.logical_entity_id ?? ""), String(le.biz_name ?? ""), String(le.description ?? ""));
       for (const pe of (le.physical_entities ?? []) as Record<string, unknown>[]) {
         l1Parts.push(String(pe.physical_table_name ?? ""), String(pe.S ?? ""));

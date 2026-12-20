@@ -9,6 +9,16 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parse } from "yaml";
 import type { DlrScenarioYaml, StateScenarioYaml } from "./types.js";
+import type { V2ScenarioYaml } from "./typesV2.js";
+import {
+  peAttrs,
+  peDisplayName,
+  peTableId,
+  v2AttrDataType,
+  v2AttrFullColumn,
+  v2AttrName,
+  v2AttrRef,
+} from "./typesV2.js";
 import { loadColumnTypes, resolveSqlitePath } from "../graph/physicalSchema.js";
 import { DATASET_ROOT, YAML_DIR } from "../config.js";
 
@@ -32,8 +42,14 @@ export function scenarioFiles(db?: string): string[] {
 }
 
 /** 读一个库的 YAML + 该库 SQLite 的列声明类型（同 physical_scanner.py） */
-export function readScenario(dbName: string): { sc: DlrScenarioYaml; colTypes: Map<string, string> } {
-  const sc = parse(fs.readFileSync(path.join(YAML_DIR, `${dbName}.yaml`), "utf8")) as DlrScenarioYaml;
+export function readScenario(
+  dbName: string,
+): { sc: DlrScenarioYaml | V2ScenarioYaml; colTypes: Map<string, string> } {
+  const sc = parse(fs.readFileSync(path.join(YAML_DIR, `${dbName}.yaml`), "utf8")) as
+    | DlrScenarioYaml
+    | V2ScenarioYaml;
+  // dlr-v2：多 DBMS / 逻辑库名与文件名解耦，列类型由属性画像或物理快照提供（不在构建期读文件）
+  if (sc.mapping_type === "dlr-v2") return { sc, colTypes: new Map<string, string>() };
   const sqliteUrl = sc.databases?.[dbName] ?? Object.values(sc.databases ?? {})[0] ?? "";
   const sqlitePath = resolveSqlitePath(sqliteUrl, DATASET_ROOT);
   const colTypes =
@@ -41,7 +57,112 @@ export function readScenario(dbName: string): { sc: DlrScenarioYaml; colTypes: M
   return { sc, colTypes };
 }
 
-export function buildBatch(sc: DlrScenarioYaml, colTypes: Map<string, string>): Batch {
+/**
+ * dlr-v2 → 统一 Batch：同一套节点/边容纳 table 与 state 两类 PE
+ *   - tableId = physical_table_id ?? resource
+ *   - 两者的属性（C 优先 / attributes 兜底）都重建 C_column 并生成 PhysicalAttribute 节点
+ *   - id 以 PE/LE 为前缀或本已带 dataset，避免跨 dataset 重名碰撞
+ */
+function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
+  const b: Batch = { db: dataset, les: [], las: [], pes: [], pas: [], pasRels: [], inherits: [] };
+
+  for (const le of sc.logical_entities ?? []) {
+    b.les.push({
+      id: le.logical_entity_id,
+      name: le.biz_name ?? "",
+      description: le.description ?? "",
+      db: dataset,
+    });
+    const seen = new Map<string, { name: string; description: string }>();
+    for (const pe of le.physical_entities ?? []) {
+      for (const a of peAttrs(pe)) {
+        if (a.public === false) continue;
+        const name = v2AttrName(a);
+        if (!name) continue;
+        const id = `${le.logical_entity_id}.${name}`;
+        if (!seen.has(id)) seen.set(id, { name, description: a.description ?? "" });
+      }
+    }
+    let laOrd = 0;
+    for (const [id, v] of seen) {
+      b.las.push({ id, name: v.name, description: v.description, le_id: le.logical_entity_id, ord: laOrd++ });
+    }
+  }
+
+  for (const le of sc.logical_entities ?? []) {
+    const pes = le.physical_entities ?? [];
+    for (let peOrd = 0; peOrd < pes.length; peOrd++) {
+      const pe = pes[peOrd];
+      const peId = pe.physical_entity_id;
+      const tableId = peTableId(pe); // table: physical_table_id；state: resource
+      const peName = peDisplayName(pe);
+      // C_column：public 属性 → 值（table 物理列 db.table.col / state 观测字段路径）
+      const cColumn: Record<string, string> = {};
+      for (const a of peAttrs(pe)) {
+        if (a.public === false) continue;
+        const val = v2AttrFullColumn(pe, a);
+        if (val) cColumn[`${le.logical_entity_id}.${v2AttrName(a)}`] = val;
+      }
+      b.pes.push({
+        id: peId,
+        name: peName,
+        description: pe.S ?? "",
+        table_id: tableId,
+        db: dataset,
+        arcs_a: pe.A ? JSON.stringify(pe.A) : null,
+        arcs_r: pe.R ? JSON.stringify(pe.R) : null,
+        arcs_c: Object.keys(cColumn).length ? JSON.stringify(cColumn) : null,
+        arcs_s: pe.S ?? null,
+      });
+      b.inherits.push({ pe_id: peId, le_id: le.logical_entity_id, ord: peOrd });
+      let paOrd = 0;
+      for (const a of peAttrs(pe)) {
+        const ref = v2AttrRef(a);
+        if (!ref) continue;
+        const full = v2AttrFullColumn(pe, a);
+        b.pas.push({
+          id: `${peId}#${ref}`,
+          name: v2AttrName(a),
+          description: a.description ?? "",
+          column_id: full ?? `derived:${ref}`,
+          data_type: v2AttrDataType(a),
+          pe_id: peId,
+          db: dataset,
+          ord: paOrd++,
+        });
+      }
+    }
+  }
+
+  for (const p of sc.pas_relations ?? []) {
+    const [from, to] = p.relation_id.split("_TO_");
+    const P = p.P ?? {};
+    const fwd = typeof P.forward === "object" ? P.forward : undefined;
+    const rev = typeof P.reverse === "object" ? P.reverse : undefined;
+    b.pasRels.push({
+      id: p.relation_id,
+      name: p.relation_name ?? "",
+      from,
+      to,
+      forward_verb: fwd?.verb ?? "",
+      forward_cardinality: fwd?.cardinality ?? "",
+      reverse_verb: rev?.verb ?? "",
+      reverse_cardinality: rev?.cardinality ?? "",
+      a_attribute: p.A ?? "",
+      s_semantic: p.S ?? "",
+      db: dataset,
+    });
+  }
+  return b;
+}
+
+export function buildBatch(
+  sc: DlrScenarioYaml | V2ScenarioYaml,
+  colTypes: Map<string, string>,
+  datasetName = "",
+): Batch {
+  if (sc.mapping_type === "dlr-v2") return buildV2Batch(sc, datasetName);
+  sc = sc as DlrScenarioYaml;
   const presetDb = Object.keys(sc.databases ?? {})[0] ?? "";
   const b: Batch = { db: presetDb, les: [], las: [], pes: [], pas: [], pasRels: [], inherits: [] };
 
@@ -376,7 +497,7 @@ export function buildPayload(db?: string): GraphPayload | StateGraphPayload {
 
   for (const f of scenarioFiles(db)) {
     const { sc, colTypes } = readScenario(f.replace(/\.yaml$/, ""));
-    const b = buildBatch(sc, colTypes);
+    const b = buildBatch(sc, colTypes, f.replace(/\.yaml$/, ""));
 
     const laByLe = new Map<string, GraphPayload["logical_entities"][number]["attributes"]>();
     for (const la of b.las) {

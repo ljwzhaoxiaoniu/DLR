@@ -7,9 +7,10 @@
  * 现在每次查询开/关一个 session（driver 自带连接池，开 session 很便宜）。
  */
 import neo4j, { type Driver } from "neo4j-driver";
-import type { GraphQueries, PeFull, PeAttribute, LeAttribute } from "./types.js";
+import type { GraphQueries, PeFull, PeAttribute, LeAttribute, PasRelationRow, LogicalEntityMeta } from "./types.js";
+import { getV2LogicalEntityMeta } from "../model/loadV2.js";
 
-export type { PeFull, PeAttribute, LeAttribute } from "./types.js";
+export type { PeFull, PeAttribute, LeAttribute, PasRelationRow, LogicalEntityMeta } from "./types.js";
 
 function parseMaybeJson(v: unknown): unknown {
   if (typeof v !== "string" || !v) return null;
@@ -105,6 +106,38 @@ export class Neo4jGraph implements GraphQueries {
       physical_column_id: x.get("column_id") as string,
       data_type: (x.get("data_type") as string) ?? null,
     }));
+  }
+
+  /** LE → LE 关系（PAS）：按 fromLeId（可选 toLeId）取方向/基数/连接键/语义注记 */
+  async getPasRelations(fromLeId: string, toLeId?: string): Promise<PasRelationRow[]> {
+    const recs = await this.query(
+      `MATCH (x:LogicalEntity)-[rel:PAS_RELATED_TO]->(y:LogicalEntity)
+       WHERE (x.id = $from AND ($to = '' OR y.id = $to))
+          OR ($to <> '' AND y.id = $from AND x.id = $to)
+       RETURN rel.relation_id AS id, rel.name AS name, x.id AS from_id, y.id AS to_id,
+              rel.forward_verb AS fv, rel.forward_cardinality AS fc,
+              rel.reverse_verb AS rv, rel.reverse_cardinality AS rc,
+              rel.a_attribute AS aa, rel.s_semantic AS ss, rel.db AS db`,
+      { from: fromLeId, to: toLeId ?? "" },
+    );
+    return recs.map((x) => ({
+      relation_id: String(x.get("id") ?? ""),
+      relation_name: String(x.get("name") ?? ""),
+      from_le_id: String(x.get("from_id") ?? ""),
+      to_le_id: String(x.get("to_id") ?? ""),
+      forward_verb: String(x.get("fv") ?? ""),
+      forward_cardinality: String(x.get("fc") ?? ""),
+      reverse_verb: String(x.get("rv") ?? ""),
+      reverse_cardinality: String(x.get("rc") ?? ""),
+      a_attribute: String(x.get("aa") ?? ""),
+      s_semantic: String(x.get("ss") ?? ""),
+      db: String(x.get("db") ?? ""),
+    }));
+  }
+
+  /** LE 语义锚（dlr-v2）：capabilities / consensus_refs / lifecycle（从场景 YAML 读） */
+  async getLogicalEntityMeta(leId: string): Promise<LogicalEntityMeta> {
+    return getV2LogicalEntityMeta(leId);
   }
 
   /** 全图标签计数（/status 状态面板用；计数返回 Integer，读出时转 number） */

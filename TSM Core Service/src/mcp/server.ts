@@ -28,8 +28,9 @@ import { getPeMapping } from "../queries/peMapping.js";
 import { getFullDataInfo } from "../queries/fullDataInfo.js";
 import { searchSop } from "../queries/searchSop.js";
 import { executeSql } from "../queries/executeSql.js";
+import { getPasRelation } from "../queries/pasRelation.js";
 
-import { STORE_DIR, MODEL_DIR } from "../config.js";
+import { STORE_DIR, MODEL_DIR, EXCLUDE_TOOLS } from "../config.js";
 import { buildStatus } from "./status.js";
 import { renderVizHtml } from "../viz/buildViz.js";
 
@@ -157,12 +158,17 @@ export function createServer(systemScope?: string): McpServer {
   const server = new McpServer({ name: "tsm-core-dlr", version: SERVICE_VERSION });
 
   // dlr-state 场景：只挂模型面（模型切片 + L2）。
-  if (scenarioKind() === "dlr-state") {
+  const kind = scenarioKind();
+  if (kind === "dlr-state") {
     registerStateTools(server, systemScope);
     return server;
   }
 
-  server.registerTool(
+  // 场景清单可按形态裁工具（excludeTools；DAB 去掉 execute_sql，数据执行只在 dab-tools）
+  const excluded = new Set(EXCLUDE_TOOLS);
+  const on = (name: string) => !excluded.has(name);
+
+  if (on("dlr_semantic_query")) server.registerTool(
     "dlr_semantic_query",
     {
       description:
@@ -182,13 +188,14 @@ export function createServer(systemScope?: string): McpServer {
     },
   );
 
-  registerConsensus(server);
+  if (on("dlr_search_consensus")) registerConsensus(server);
 
-  server.registerTool(
+  if (on("get_pe_mapping")) server.registerTool(
     "get_pe_mapping",
     {
       description:
-        "[DLR] 取物理实体完整映射：表名、列、JOIN 键（ARCS）、以及 database_url——写 SQL 前必须调用。",
+        "[DLR] 取物理实体完整映射：表名、列、JOIN 键（ARCS）、以及 database_url——写 SQL 前必须调用。" +
+        "dlr-v2 场景返回统一 PE 锚定 JSON：le.id / A·R·S / attributes[].value / source.{table_id,db_name,db_type} / query.hint。",
       inputSchema: { pe_id: z.string() },
     },
     async ({ pe_id }) => {
@@ -197,14 +204,16 @@ export function createServer(systemScope?: string): McpServer {
     },
   );
 
-  server.registerTool(
+  if (on("dlr_search_sop")) server.registerTool(
     "dlr_search_sop",
     {
       description:
         "[DLR] L3 业务逻辑级 SOP 检索：按题面取「复述本题」的那一节（题级口径/陷阱/Expected）。" +
         "match=exact（标题与本题逐字相同）→ 该节是本题最权威口径，按它执行；" +
         "match=similar → 只是近似候选，**只有标题逐字复述本题时才采用**；" +
-        "match=none → 本题无 L3 节，按 L1 描述 + L2 共识自解。",
+        "match=none → 本题无 L3 节，按 L1 描述 + L2 共识自解；" +
+        "match=base → base 臂（untuned）：整本通用规则书在 base 字段；" +
+        "tuned 臂任何响应都会附带 base 字段（整本通用规则书），exact 节与 base 冲突时 exact 优先。",
       inputSchema: {
         question: z.string().describe("题目原文（逐字传入，用于精确命中）"),
         top_k: z.number().int().positive().default(2),
@@ -216,7 +225,7 @@ export function createServer(systemScope?: string): McpServer {
     },
   );
 
-  server.registerTool(
+  if (on("get_full_data_info")) server.registerTool(
     "get_full_data_info",
     {
       description:
@@ -235,7 +244,7 @@ export function createServer(systemScope?: string): McpServer {
     }),
   );
 
-  server.registerTool(
+  if (on("get_le_attrs")) server.registerTool(
     "get_le_attrs",
     { description: "[DLR] 取逻辑实体的公开属性列表。", inputSchema: { le_id: z.string() } },
     async ({ le_id }) => {
@@ -251,7 +260,26 @@ export function createServer(systemScope?: string): McpServer {
     },
   );
 
-  server.registerTool(
+  // dlr-v2：LE→LE 关系（PAS）——跨 LE JOIN 依据；老场景不挂，保持各自工具面不变。
+  if (kind === "dlr-v2" && on("get_pas_relation")) server.registerTool(
+    "get_pas_relation",
+    {
+      description:
+        "[DLR] LE→LE 关系（PAS）：传入 from_le_id（可选 to_le_id）取 LE 间关系——" +
+        "relation_name、连接键 A（on）、方向/基数 P、语义注记 S（join）。" +
+        "两个 PE 的 le.id 不同（跨 LE JOIN）时在写查询前调用；同 le.id 用 get_pe_mapping 的 ARCS 即可。",
+      inputSchema: {
+        from_le_id: z.string().describe("起点逻辑实体 id，如 LOGICAL.yelp.Review"),
+        to_le_id: z.string().optional().describe("目标逻辑实体 id（可选；不传 = 与该 LE 相关的全部关系）"),
+      },
+    },
+    async ({ from_le_id, to_le_id }) => {
+      const r = await getPasRelation(await getGraph(), from_le_id, to_le_id ?? "");
+      return { content: [{ type: "text", text: JSON.stringify(r) }] };
+    },
+  );
+
+  if (on("execute_sql")) server.registerTool(
     "execute_sql",
     {
       description:

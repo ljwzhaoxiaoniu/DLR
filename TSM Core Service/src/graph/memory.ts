@@ -13,7 +13,7 @@ import * as path from "node:path";
 import { parse } from "yaml";
 import { buildBatch, readScenario, scenarioFiles } from "../model/graphData.js";
 import { YAML_DIR } from "../config.js";
-import type { GraphHandle, LeAttribute, PeAttribute, PeFull } from "./types.js";
+import type { GraphHandle, LeAttribute, LogicalEntityMeta, PasRelationRow, PeAttribute, PeFull } from "./types.js";
 
 function parseMaybeJson(v: unknown): unknown {
   if (typeof v !== "string" || !v) return null;
@@ -39,6 +39,7 @@ export class InMemoryGraph implements GraphHandle {
     private readonly pePa: Map<string, { pe_id: string; attr_id: string; ord: number }>,
     private readonly inherits: Map<string, { pe_id: string; le_id: string; ord: number }>,
     private readonly pasRels: Map<string, Row>,
+    private readonly leMeta: Map<string, LogicalEntityMeta>,
   ) {}
 
   /** 从场景 YAML 建图（与 loadNeo4j 的逐库顺序一致：scenarioFiles() 的文件序） */
@@ -51,6 +52,7 @@ export class InMemoryGraph implements GraphHandle {
     const pePa = new Map<string, { pe_id: string; attr_id: string; ord: number }>();
     const inherits = new Map<string, { pe_id: string; le_id: string; ord: number }>();
     const pasRels = new Map<string, Row>();
+    const leMeta = new Map<string, LogicalEntityMeta>();
 
     for (const f of scenarioFiles()) {
       // dlr-state v2 分派（LE=对象嵌套 PE=观测面；PAS=调用边）——与 dlr 归并进同一套 Map：
@@ -85,6 +87,14 @@ export class InMemoryGraph implements GraphHandle {
             description: le.description ?? "",
             db,
           });
+          {
+            const anyLe = le as unknown as { capabilities?: unknown[]; consensus_refs?: unknown[]; lifecycle?: unknown };
+            leMeta.set(le.logical_entity_id, {
+              capabilities: anyLe.capabilities ?? [],
+              consensus_refs: anyLe.consensus_refs ?? [],
+              lifecycle: anyLe.lifecycle ?? null,
+            });
+          }
           // 注：state 形态**不引入 LA/PA 概念**（那是数据库形态的"列"词汇）——
           // 面的可读字段（restarts / events…）留在面说明（S）与向量文本里，不作独立图节点。
           for (const pe of le.physical_entities ?? []) {
@@ -135,8 +145,21 @@ export class InMemoryGraph implements GraphHandle {
       }
       const dbName = f.replace(/\.yaml$/, "");
       const { sc, colTypes } = readScenario(dbName);
-      const b = buildBatch(sc, colTypes);
+      const b = buildBatch(sc, colTypes, dbName);
       for (const r of b.les) les.set(r.id as string, r);
+      for (const le of (sc.logical_entities ?? []) as unknown as {
+        logical_entity_id?: string;
+        capabilities?: unknown[];
+        consensus_refs?: unknown[];
+        lifecycle?: unknown;
+      }[]) {
+        if (!le.logical_entity_id) continue;
+        leMeta.set(le.logical_entity_id, {
+          capabilities: le.capabilities ?? [],
+          consensus_refs: le.consensus_refs ?? [],
+          lifecycle: le.lifecycle ?? null,
+        });
+      }
       for (const r of b.las) {
         las.set(r.id as string, r);
         leLa.set(`${r.le_id}|${r.id}`, { le_id: r.le_id as string, attr_id: r.id as string, ord: r.ord as number });
@@ -151,7 +174,7 @@ export class InMemoryGraph implements GraphHandle {
       }
       for (const r of b.pasRels) pasRels.set(`${r.from}|${r.to}|${r.id}`, r);
     }
-    return new InMemoryGraph(les, las, pes, pas, leLa, pePa, inherits, pasRels);
+    return new InMemoryGraph(les, las, pes, pas, leLa, pePa, inherits, pasRels, leMeta);
   }
 
   async close(): Promise<void> {
@@ -222,6 +245,38 @@ export class InMemoryGraph implements GraphHandle {
       });
     }
     return out;
+  }
+
+  /** LE → LE 关系（PAS）：按 fromLeId（可选 toLeId）取方向/基数/连接键/语义注记 */
+  async getPasRelations(fromLeId: string, toLeId?: string): Promise<PasRelationRow[]> {
+    const out: PasRelationRow[] = [];
+    for (const r of this.pasRels.values()) {
+      const from = String(r.from ?? "");
+      const to = String(r.to ?? "");
+      const hit = toLeId
+        ? (from === fromLeId && to === toLeId) || (from === toLeId && to === fromLeId)
+        : from === fromLeId || to === fromLeId;
+      if (!hit) continue;
+      out.push({
+        relation_id: String(r.id ?? ""),
+        relation_name: String(r.name ?? ""),
+        from_le_id: from,
+        to_le_id: to,
+        forward_verb: String(r.forward_verb ?? ""),
+        forward_cardinality: String(r.forward_cardinality ?? ""),
+        reverse_verb: String(r.reverse_verb ?? ""),
+        reverse_cardinality: String(r.reverse_cardinality ?? ""),
+        a_attribute: String(r.a_attribute ?? ""),
+        s_semantic: String(r.s_semantic ?? ""),
+        db: String(r.db ?? ""),
+      });
+    }
+    return out;
+  }
+
+  /** LE 语义锚：capabilities / consensus_refs / lifecycle */
+  async getLogicalEntityMeta(leId: string): Promise<LogicalEntityMeta> {
+    return this.leMeta.get(leId) ?? { capabilities: [], consensus_refs: [], lifecycle: null };
   }
 
   // ── GraphStats（与 Neo4j 同标签/关系名，便于 /status 与 parity 逐项对照）──

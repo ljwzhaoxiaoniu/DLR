@@ -13,6 +13,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "../mcp/server.js";
 import { scenarioKind } from "../model/scenarioKind.js";
+import { EXCLUDE_TOOLS } from "../config.js";
 
 const kind = scenarioKind();
 const [clientT, serverT] = InMemoryTransport.createLinkedPair();
@@ -33,8 +34,18 @@ const DLR7 = [
   "get_le_attrs",
   "get_pe_mapping",
 ].sort();
+const DLR_V2_7 = [
+  "dlr_search_consensus",
+  "dlr_search_sop",
+  "dlr_semantic_query",
+  "get_full_data_info",
+  "get_le_attrs",
+  "get_pas_relation",
+  "get_pe_mapping",
+].sort();
 const STATE2 = ["dlr_search_consensus", "state_model_query"].sort();
-const expected = kind === "dlr-state" ? STATE2 : DLR7;
+const baseExpected = kind === "dlr-state" ? STATE2 : kind === "dlr-v2" ? DLR_V2_7 : DLR7;
+const expected = baseExpected.filter((t) => !EXCLUDE_TOOLS.includes(t));
 const surfaceOk = JSON.stringify(tools) === JSON.stringify(expected);
 console.log(surfaceOk ? "[tools] 工具面 OK" : `[tools] 期望: ${expected.join(", ")}`);
 

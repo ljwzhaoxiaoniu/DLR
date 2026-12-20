@@ -138,7 +138,7 @@ try {
       continue;
     }
     const { sc, colTypes } = readScenario(dbName);
-    const b = buildBatch(sc, colTypes);
+    const b = buildBatch(sc, colTypes, dbName);
     await writeBatch(session, b);
     total.le += b.les.length; total.la += b.las.length; total.pe += b.pes.length;
     total.pa += b.pas.length; total.pas += b.pasRels.length;

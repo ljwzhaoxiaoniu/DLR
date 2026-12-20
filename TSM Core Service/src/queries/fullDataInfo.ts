@@ -14,8 +14,20 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parse } from "yaml";
-import { YAML_DIR } from "../config.js";
+import { YAML_DIR, FIXTURES_DIR } from "../config.js";
 import { resolveDatabaseUrl } from "./peMapping.js";
+import { scenarioKind } from "../model/scenarioKind.js";
+import { dbTypeFromUrl, loadV2Index } from "../model/loadV2.js";
+import {
+  peAttrs,
+  peDisplayName,
+  peKind,
+  peTableId,
+  v2AttrDataType,
+  v2AttrIsDerived,
+  v2AttrName,
+  v2AttrRef,
+} from "../model/typesV2.js";
 
 export interface FullDataColumn {
   column: string;
@@ -106,6 +118,7 @@ export function getFullDataInfo(opts: {
   table?: string;
   columns?: string[];
 }): FullDataInfoResult {
+  if (scenarioKind() === "dlr-v2") return getFullDataInfoV2(opts);
   const idx = getModelIndex();
   const { peId = "", db = "", table = "", columns } = opts;
 
@@ -161,6 +174,112 @@ export function getFullDataInfo(opts: {
     physical_column_count: all.length,
     returned_columns: picked.length,
     columns: picked,
+    ...(missing.length ? { message: `物理表中不存在这些列（原样返回其余）：${missing.join("、")}` } : {}),
+  };
+}
+
+// ── dlr-v2：多 DBMS 下探 ────────────────────────────────────────────────────
+// 物理列清单来源：
+//   1) 场景 fixtures/schema_snapshot.json（构建期由数据面脚本生成；结构
+//      { "datasets": { "<dataset>": { "<db_name>": { "<table_or_collection>": [{ "name": "...", "type": "..." }] } } } }）
+//   2) 没有快照时退化为 L1 建模视图（C 清单）——至少能给出 modeled_view 的列与描述。
+
+interface SchemaSnapshot {
+  datasets?: Record<string, Record<string, Record<string, { name?: string; column?: string; type?: string; data_type?: string }[]>>>;
+}
+
+let snapshotCache: SchemaSnapshot | null | undefined;
+function schemaSnapshot(): SchemaSnapshot | null {
+  if (snapshotCache !== undefined) return snapshotCache;
+  const p = path.join(FIXTURES_DIR, "schema_snapshot.json");
+  try {
+    snapshotCache = fs.existsSync(p) ? (JSON.parse(fs.readFileSync(p, "utf8")) as SchemaSnapshot) : null;
+  } catch {
+    snapshotCache = null;
+  }
+  return snapshotCache;
+}
+
+function getFullDataInfoV2(opts: {
+  peId?: string;
+  db?: string;
+  table?: string;
+  columns?: string[];
+}): FullDataInfoResult {
+  const idx = loadV2Index();
+  const peId = (opts.peId ?? "").trim();
+  const db = (opts.db ?? "").trim();
+  const table = (opts.table ?? "").trim();
+  let entry = peId ? idx.byPeId.get(peId) : undefined;
+  if (!entry && db && table) {
+    // db 可为逻辑库名（db.table）或 dataset 名（dataset + table）
+    entry = idx.byTableId.get(`${db}.${table}`)?.[0];
+    if (!entry) {
+      for (const e of idx.byTableId.get(table) ?? []) if (e.dataset === db) { entry = e; break; }
+    }
+  }
+  if (!entry) {
+    return {
+      success: false,
+      message: `未知物理实体/表：${peId || `${db}.${table}`}（dlr-v2 场景请给 pe_id，或 dataset/logical_db + table）`,
+    };
+  }
+  const { dataset, pe } = entry;
+  const kind = peKind(pe);
+  const tableId = peTableId(pe);
+  const dbName = kind === "table" ? (tableId.split(".")[0] ?? "") : "__state__";
+  const tableName = kind === "table" ? pe.physical_table_name || tableId.split(".").slice(1).join(".") : peDisplayName(pe);
+  const dbUrl = kind === "table" ? (entry.databases[dbName] ?? "") : "";
+  const dbType = kind === "table" ? dbTypeFromUrl(dbUrl) : "state";
+
+  // 建模视图（C 优先 / attributes 兜底）按本地列名/字段路径索引
+  const modeled = new Map<string, { biz_name: string; description: string; derived: boolean; observedType: string | null }>();
+  for (const a of peAttrs(pe)) {
+    const ref = v2AttrRef(a);
+    const local = a.column ? (a.column.split(".").pop() ?? ref) : a.field ?? a.name ?? ref;
+    if (!local) continue;
+    modeled.set(local, {
+      biz_name: v2AttrName(a),
+      description: a.description ?? "",
+      derived: v2AttrIsDerived(a),
+      observedType: v2AttrDataType(a),
+    });
+  }
+
+  const snapCols = schemaSnapshot()?.datasets?.[dataset]?.[dbName]?.[tableName];
+  const physical: { name: string; type?: string }[] = snapCols?.length
+    ? snapCols.map((c) => ({ name: String(c.name ?? c.column ?? ""), type: String(c.type ?? c.data_type ?? "") }))
+    : [...modeled.keys()].map((name) => ({ name, type: modeled.get(name)?.observedType ?? "" }));
+
+  if (!physical.length) return { success: false, message: `表不存在或没有列：${tableId}` };
+
+  const want = opts.columns && opts.columns.length ? new Set(opts.columns) : null;
+  const all: FullDataColumn[] = physical.map((c) => {
+    const m = modeled.get(c.name);
+    return {
+      column: c.name,
+      data_type: c.type ?? "",
+      description: m?.description ?? "",
+      in_modeled_view: !!m,
+      ...(m ? { biz_name: m.biz_name } : {}),
+    };
+  });
+  const picked = want ? all.filter((c) => want.has(c.column)) : all;
+  const missing = want ? [...want].filter((c) => !all.some((x) => x.column === c)) : [];
+
+  return {
+    success: true,
+    db: dbName,
+    table: tableName,
+    physical_entity_ids: [pe.physical_entity_id],
+    database_url: dbUrl,
+    modeled_view_count: modeled.size,
+    physical_column_count: all.length,
+    returned_columns: picked.length,
+    columns: picked,
+    ...(snapCols?.length
+      ? {}
+      : { message: `未找到物理 schema 快照（fixtures/schema_snapshot.json，db_type=${dbType}）；当前列清单来自 L1 建模视图` }),
     ...(missing.length ? { message: `物理表中不存在这些列（原样返回其余）：${missing.join("、")}` } : {}),
   };
 }
