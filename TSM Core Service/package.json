@@ -1,6 +1,6 @@
 {
   "name": "tsm-core-dlr",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "TSM Core Service (DLR): the semantic-layer backend for the Three-Level Semantic Modeling framework — dlr / dlr-state / dlr-v2 unified template, LanceDB vectors + in-process memory graph (Neo4j optional) + MCP server with 7 tools (incl. get_pas_relation). CLI: tsm serve|status|build|verify|scenario|fetch-model|grade|stats|coverage|viz.",
   "license": "MIT",

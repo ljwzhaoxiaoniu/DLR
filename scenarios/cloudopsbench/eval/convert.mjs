@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { zstdDecodeFrames, findSessionLog } from "../../../DSH-based Agent Service/dsh-tsm-eval/lib/sessionlog.mjs";
+import { zstdDecodeFrames, findSessionLog } from "./sessionlog.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)); // …/scenarios/cloudopsbench/eval
 const ROOT = path.resolve(HERE, "..", "..", ".."); // 仓库根
