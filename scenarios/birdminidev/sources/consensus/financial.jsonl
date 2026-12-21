@@ -1,7 +1,7 @@
 [
   {
     "kid": 1,
-    "knowledge": "Naming: \"customers\" are the bank's clients; a client's gender is 'F' (female) or 'M' (male), and \"woman\" means female; \"salary\" and \"income\" carry the same meaning; an account's holder is the client who owns the account.",
+    "knowledge": "Naming: \"customers\" are the bank's clients; a client's gender is 'F' (female) or 'M' (male), and \"woman\" means female; \"salary\" and \"income\" carry the same meaning; an account's holder is the client who owns the account (the owner role, not a mere disponant). A client can be linked to an account as OWNER or as DISPONENT via the account authorization; do not restrict a question about \"customers\" to OWNER unless it explicitly asks for the account's holder/owner.",
     "source_qids": [92, 93, 94, 100, 112, 115, 128, 168, 186, 189, 120]
   },
   {

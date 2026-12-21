@@ -231,14 +231,16 @@ logical_entities:
         as "seconds.millionsecond" , which means their actual time is the time of the champion adding the value in this cell.'
     - column: formula_1.results.fastestLap
       biz_name: fastest lap
-      description: fastest lap number
+      description: race-level fastest lap number (results table) — the lap on which this driver set their fastest lap
+        of the race; not the per-lap lapTimes rows
     - column: formula_1.results.fastestLapTime
       biz_name: fastest Lap Time
-      description: fastest Lap Time. faster (smaller in the value) "fastestLapTime" leads to higher rank (smaller is higher
-        rank)
+      description: race-level fastest lap time (results table) — this driver's best single-lap time of the race, not
+        the per-lap lapTimes table; smaller is faster
     - column: formula_1.results.fastestLapSpeed
       biz_name: fastest Lap Speed
-      description: fastest Lap Speed. (km / h)
+      description: race-level fastest lap speed in km / h (results table) — speed of this driver's fastest lap of the
+        race; larger is faster
     - column: formula_1.results.rank
       biz_name: rank
       description: starting rank positioned by fastest lap speed
@@ -277,10 +279,12 @@ logical_entities:
       description: position or track of circuits
     - column: formula_1.lapTimes.time
       biz_name: time
-      description: lap time. in minutes / seconds / ...
+      description: per-lap lap time of one lap from the lapTimes table (lap-level record; not the race-level
+        results.fastestLapTime); in minutes / seconds / ...
     - column: formula_1.lapTimes.milliseconds
       biz_name: milliseconds
-      description: milliseconds
+      description: per-lap lap time in milliseconds of one lap from the lapTimes table (lap-level record; smaller is
+        faster)
 - logical_entity_id: LOGICAL.DriverStandings
   biz_name: DriverStandings
   physical_entities:
