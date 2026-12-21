@@ -119,7 +119,7 @@ scenarios/cloudopsbench/
 │   ├── configs/DLR/           # L1 modeling sources (boutique.yaml · trainticket.yaml)
 │   ├── consensus/             # L2 domain consensus (kubernetes.jsonl)
 │   └── sop.md                 # L3 walk SOP
-├── eval/                      # evaluation adapter: convert.mjs / run_eval.py / grade.sh / stats.mjs / sessions.mjs
+├── eval/                      # evaluation adapter: convert.mjs / run_eval.py / grade.sh / stats.mjs / sessions.mjs / check-sessionlog-sync.mjs
 ├── results/<round>/           # run archives (questions.csv + traces/ + raw/)
 ├── DETAIL.md · DETAIL/        # the ledger + per-family per-case detail (rebuilt by stats.mjs)
 ├── modeling-plan.md (.zh.md)  # the modeling plan (bilingual pair, hashes in README.i18n.yaml)

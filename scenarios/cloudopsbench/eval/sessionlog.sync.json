@@ -1,0 +1,5 @@
+{
+  "copy": "scenarios/cloudopsbench/eval/sessionlog.mjs",
+  "upstream": "DSH-based Agent Service/dsh-tsm-eval/lib/sessionlog.mjs",
+  "body_sha256": "db771586cbb9e1d1139d53202db47a1257f193b891001e7524c551738e9a8bf3"
+}

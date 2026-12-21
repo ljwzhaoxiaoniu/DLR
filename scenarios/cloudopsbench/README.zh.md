@@ -119,7 +119,7 @@ scenarios/cloudopsbench/
 │   ├── configs/DLR/           # L1 建模源（boutique.yaml · trainticket.yaml）
 │   ├── consensus/             # L2 领域共识（kubernetes.jsonl）
 │   └── sop.md                 # L3 走链 SOP
-├── eval/                      # 评测适配：convert.mjs / run_eval.py / grade.sh / stats.mjs / sessions.mjs
+├── eval/                      # 评测适配：convert.mjs / run_eval.py / grade.sh / stats.mjs / sessions.mjs / check-sessionlog-sync.mjs
 ├── results/<轮次>/            # 跑批留档（questions.csv + traces/ + raw/）
 ├── DETAIL.md · DETAIL/        # 评测总账 + 逐家族逐题明细（stats.mjs 重建）
 ├── modeling-plan.md (.zh.md)  # 建模方案（双语成对，哈希记录 README.i18n.yaml）

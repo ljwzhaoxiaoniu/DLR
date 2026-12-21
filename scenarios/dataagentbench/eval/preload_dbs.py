@@ -5,7 +5,8 @@ Runs inside WSL (dabench python). Idempotent: skips a target database if it alre
 (unless --force). SQLite / DuckDB files need no preload (read-only files opened by dab_mcp_server).
 
 Usage:
-  python preload_dbs.py --dab-dir /mnt/d/Code_Proj/Dataset/DataAgentBench [--dataset all|bookreview,yelp] [--force]
+  python preload_dbs.py [--dab-dir <DAB_DIR>] [--dataset all|bookreview,yelp] [--force]
+DAB_DIR: env DAB_DIR first; else probed relative to the repo (sibling Dataset/ or Benchmark/).
 """
 from __future__ import annotations
 
@@ -16,6 +17,28 @@ import sys
 from pathlib import Path
 
 import yaml
+
+
+def default_dab_dir() -> str:
+    """DAB checkout: env DAB_DIR first, else probe sibling Dataset/Benchmark (repo-relative)."""
+    env = os.environ.get("DAB_DIR")
+    if env:
+        return env
+    here = Path(__file__).resolve().parent
+    repo_root = here.parents[2]  # eval -> dataagentbench -> scenarios -> repo root
+    cands: list[Path] = []
+    tsd = os.environ.get("TSM_DATASET_DIR")
+    if tsd:
+        cands += [Path(tsd) / "DataAgentBench", Path(tsd) / "DataAgentBench-main"]
+    cands += [
+        repo_root.parent / "Dataset" / "DataAgentBench-main",
+        repo_root.parent / "Dataset" / "DataAgentBench",
+        repo_root.parent / "Benchmark" / "DataAgentBench-main",
+    ]
+    for c in cands:
+        if c.is_dir():
+            return str(c)
+    return ""
 
 
 def find_query_dirs(dab_dir: Path) -> dict[str, Path]:
@@ -95,11 +118,13 @@ def mongo_restore(db: str, dump_folder: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dab-dir", default="/mnt/d/Code_Proj/Dataset/DataAgentBench")
+    ap.add_argument("--dab-dir", default=None)
     ap.add_argument("--dataset", default="all")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
-    dab_dir = Path(args.dab_dir)
+    dab_dir = Path(args.dab_dir) if args.dab_dir else Path(default_dab_dir())
+    if not str(dab_dir) or not dab_dir.is_dir():
+        raise SystemExit(f"[ERR] 找不到 DataAgentBench 检出: {dab_dir or '<unresolved>'}（--dab-dir 或 DAB_DIR 指定）")
     qdirs = find_query_dirs(dab_dir)
     wanted = None if args.dataset == "all" else {x.strip().lower() for x in args.dataset.split(",") if x.strip()}
     failures = []

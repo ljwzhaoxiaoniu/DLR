@@ -17,8 +17,27 @@ HERE="$(cd "$(dirname "$0")" && pwd -W)"
 SVC_DIR="$(cd "$HERE/.." && pwd -W)"
 ROOT="$(cd "$SVC_DIR/.." && pwd -W)"
 TSM_DIR="$ROOT/TSM Core Service"
-COB_DIR="${COB_DIR:-$ROOT/../Dataset/Cloud-OpsBench}"        # 基准检出（快照 ea05daf；默认与本检出同级的 Dataset/）
-PY="${PY:-/d/ProgramData/anaconda3/envs/lepe_som/python}"    # 绝对路径规则
+# 机器配置单一来源（COB_DIR / TSM_DATASET_DIR 等）；系统环境变量优先
+if [ -f "$TSM_DIR/.env" ]; then set -a; . "$TSM_DIR/.env"; set +a; fi
+# 基准检出：env 优先；未设时自动探测（TSM_DATASET_DIR / 同级 Dataset·Benchmark）；找不到即失败
+if [ -z "${COB_DIR:-}" ]; then
+  _cands=()
+  [ -n "${TSM_DATASET_DIR:-}" ] && _cands+=("$TSM_DATASET_DIR/Cloud-OpsBench")
+  _cands+=("$ROOT/../Dataset/Cloud-OpsBench" "$ROOT/../Benchmark/Cloud-OpsBench" "$ROOT/../Cloud-OpsBench")
+  for cand in "${_cands[@]}"; do
+    [ -d "$cand" ] && { COB_DIR="$cand"; break; }
+  done
+fi
+[ -n "${COB_DIR:-}" ] && [ -d "$COB_DIR" ] || { echo "[ERR] 找不到 Cloud-OpsBench 检出（设 COB_DIR 指定）" >&2; exit 2; }
+COB_DIR="$(cd "$COB_DIR" && pwd -W)"
+# Python 解释器：env 优先；未设时探测常见绝对路径；找不到即失败（不用裸 python）
+if [ -z "${PY:-}" ]; then
+  for cand in "${TSM_PYTHON:-}" "${CONDA_PREFIX:+$CONDA_PREFIX/python}" \
+      "/d/ProgramData/anaconda3/envs/lepe_som/python" "$HOME/anaconda3/envs/lepe_som/python" "$HOME/miniconda3/envs/lepe_som/python"; do
+    [ -n "$cand" ] && [ -x "$cand" ] && { PY="$cand"; break; }
+  done
+fi
+[ -n "${PY:-}" ] && [ -x "$PY" ] || { echo "[ERR] 找不到 Python 解释器（设 PY=/abs/path/python）" >&2; exit 2; }
 TIMEOUT="${TIMEOUT:-900}"                                    # RCA 链较长，默认 15 分钟
 
 SYSTEM="${1:?用法: run_one.sh <system> <category> <case_id> [out_dir]}"
@@ -109,8 +128,9 @@ fi
 # 语义端点按系统绑定：/mcp/boutique | /mcp/trainticket（L1/L2/L3 同一作用域）
 MCP_URL="${TSM_MCP_URL:-http://127.0.0.1:28796/mcp/$SYS_DIR}"
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
-  (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL") \
-    || { echo "[ERR] COB 语义后端不可达: $MCP_URL —— 先跑 dsh_cob/scripts/start_backend.sh" >&2; exit 4; }
+  (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL" \
+    --expect-tools state_model_query,dlr_search_consensus,dlr_search_sop --exact-tools --expect-scenario cloudopsbench) \
+    || { echo "[ERR] COB 语义后端不可达或工具面不符（期望 dlr-state 3 工具）: $MCP_URL —— 先跑 dsh_cob/scripts/start_backend.sh" >&2; exit 4; }
   BENCH_OK=0
   for t in 1 2 3; do
     (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$BENCH_URL") && { BENCH_OK=1; break; }
@@ -121,6 +141,12 @@ fi
 
 # ── 凭据 + $DSH_HOME（与 dsh_dlr 同心智：会话日志可取证可删）──
 export DSH_HOME="$SVC_DIR/.dsh-home"
+# headless profile 必须装有 dsh-tsm-agent bundle（mcp-semantic-core 行来自它；缺则语义工具静默缺席）
+if ! node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.exit((j.dsh?.profile?.bundles||[]).includes("dsh-tsm-agent")?0:1)' \
+  "$DSH_HOME/profiles/headless/package.json" 2>/dev/null; then
+  echo "[ERR] headless profile 未安装 dsh-tsm-agent bundle —— dsh plugin --profile headless add \"$SVC_DIR/dsh-tsm-agent\"" >&2
+  exit 4
+fi
 if [ -f "$SVC_DIR/dsh_dlr/.env" ]; then set -a; . "$SVC_DIR/dsh_dlr/.env"; set +a; fi
 
 # ── 跑 ──

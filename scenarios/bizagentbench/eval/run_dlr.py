@@ -16,7 +16,32 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BENCH = Path(os.environ.get("BIZAGENTBENCH_DIR", "D:/Code_Proj/Dataset/BizAgentBench-main"))
+
+
+def _resolve_bench() -> Path:
+    """BizAgentBench checkout: env first (BIZAGENTBENCH_DIR), else probe sibling Dataset/Benchmark."""
+    env = os.environ.get("BIZAGENTBENCH_DIR")
+    if env:
+        return Path(env)
+    repo_root = HERE.parents[2]
+    cands: list[Path] = []
+    tsd = os.environ.get("TSM_DATASET_DIR")
+    if tsd:
+        cands += [Path(tsd) / "BizAgentBench-main", Path(tsd) / "BizAgentBench"]
+    cands += [
+        repo_root.parent / "Dataset" / "BizAgentBench-main",
+        repo_root.parent / "Dataset" / "BizAgentBench",
+        repo_root.parent / "Benchmark" / "BizAgentBench-main",
+    ]
+    for c in cands:
+        if c.is_dir():
+            return c
+    raise SystemExit("[ERR] 找不到 BizAgentBench 检出（设 BIZAGENTBENCH_DIR 指定）")
+
+
+BENCH = _resolve_bench()
+if not BENCH.is_dir():
+    raise SystemExit(f"[ERR] BIZAGENTBENCH_DIR 不存在: {BENCH}")
 sys.path[:0] = [str(BENCH), str(BENCH / "third_party" / "tau2-bench" / "src"), str(HERE)]
 
 import dlr_tools  # noqa: E402

@@ -17,8 +17,25 @@ HERE="$(cd "$(dirname "$0")" && pwd -W)"
 ROOT="$(cd "$HERE/../../.." && pwd -W)"
 # 机器配置单一来源（COB_DIR 等）；系统环境变量优先
 if [ -f "$ROOT/TSM Core Service/.env" ]; then set -a; . "$ROOT/TSM Core Service/.env"; set +a; fi
-COB_DIR="${COB_DIR:-$ROOT/../Dataset/Cloud-OpsBench}"    # 基准检出（快照 ea05daf；默认与本检出同级的 Dataset/）
-PY="${PY:-/d/ProgramData/anaconda3/envs/lepe_som/python}" # 绝对路径规则
+# 基准检出：env 优先；未设时自动探测（TSM_DATASET_DIR / 同级 Dataset·Benchmark）；找不到即失败
+if [ -z "${COB_DIR:-}" ]; then
+  _cands=()
+  [ -n "${TSM_DATASET_DIR:-}" ] && _cands+=("$TSM_DATASET_DIR/Cloud-OpsBench")
+  _cands+=("$ROOT/../Dataset/Cloud-OpsBench" "$ROOT/../Benchmark/Cloud-OpsBench" "$ROOT/../Cloud-OpsBench")
+  for cand in "${_cands[@]}"; do
+    [ -d "$cand" ] && { COB_DIR="$cand"; break; }
+  done
+fi
+[ -n "${COB_DIR:-}" ] && [ -d "$COB_DIR" ] || { echo "[ERR] 找不到 Cloud-OpsBench 检出（设 COB_DIR 指定）" >&2; exit 2; }
+COB_DIR="$(cd "$COB_DIR" && pwd -W)"
+# Python 解释器：env 优先；未设时探测常见绝对路径；找不到即失败（不用裸 python）
+if [ -z "${PY:-}" ]; then
+  for cand in "${TSM_PYTHON:-}" "${CONDA_PREFIX:+$CONDA_PREFIX/python}" \
+      "/d/ProgramData/anaconda3/envs/lepe_som/python" "$HOME/anaconda3/envs/lepe_som/python" "$HOME/miniconda3/envs/lepe_som/python"; do
+    [ -n "$cand" ] && [ -x "$cand" ] && { PY="$cand"; break; }
+  done
+fi
+[ -n "${PY:-}" ] && [ -x "$PY" ] || { echo "[ERR] 找不到 Python 解释器（设 PY=/abs/path/python）" >&2; exit 2; }
 MODEL="${COB_MODEL:-dsh-tsm}"
 
 RUN_DIRS=()
@@ -64,7 +81,18 @@ mkdir -p "$OUT"
 SCORE_ROOT="$OUT/traces"
 
 echo "[grade] runs=${#RUN_DIRS[@]} → out=$OUT"
-node "$HERE/convert.mjs" "${RUN_DIRS[@]}" --score-root "$SCORE_ROOT" --model "$MODEL" || exit 3
+# 自包含 sessionlog 副本漂移检查（>= upstream 存在时；缺失只告警）
+node "$HERE/check-sessionlog-sync.mjs" --quiet || echo "[warn] sessionlog.mjs 与上游不一致（跑 node scenarios/cloudopsbench/eval/check-sessionlog-sync.mjs 查看）" >&2
+# 分块转换：整轮 754 个 run_dir 一次传参会超过 Windows 命令行长度上限 → 按块调 convert.mjs（manifest 累加）
+CONVERT_CHUNK="${COB_CONVERT_CHUNK:-64}"
+TOTAL_RUNS="${#RUN_DIRS[@]}"
+for ((i = 0; i < TOTAL_RUNS; i += CONVERT_CHUNK)); do
+  CHUNK_DIRS=("${RUN_DIRS[@]:i:CONVERT_CHUNK}")
+  if [ "$TOTAL_RUNS" -gt "$CONVERT_CHUNK" ]; then
+    echo "[grade] convert chunk $((i + 1))..$((i + ${#CHUNK_DIRS[@]})) / $TOTAL_RUNS"
+  fi
+  node "$HERE/convert.mjs" "${CHUNK_DIRS[@]}" --score-root "$SCORE_ROOT" --model "$MODEL" || exit 3
+done
 
 # ── 分组（system|category，按首见序）──
 # 注：不要用 GROUPS 作变量名——它是 bash 的特殊变量（用户组 ID 数组，indexed），
