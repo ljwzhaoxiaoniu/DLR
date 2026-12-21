@@ -5,7 +5,7 @@
 #   默认输出根: scenarios/dataagentbench/results/dsh（可用 DAB_OUT_ROOT / 第三参覆盖）
 #   env: DAB_BARE=1（bare 臂：仅 dab-tools + db_description，不挂语义后端；默认 DLR 臂）
 #        DAB_HINTS=1（附 db_description_withhint.txt）、TIMEOUT=3600、DAB_MAX_ATTEMPTS=5
-#        SKIP_PRECHECK=1、DAB_TIER / TSM_DISABLE_SOP（由后端侧决定 L3 口径）
+#        SKIP_PRECHECK=1、TSM_SOP_TIER / TSM_DISABLE_SOP（若设置必须与后端 /status 的实际 sop_mode 一致，否则失败）
 #
 # 产物（每个 run 目录）:
 #   <key>_dlr.ndjson · <key>_dlr.err · answer.txt · score.json · tool_calls.jsonl · manifest.json
@@ -44,6 +44,9 @@ DAB_PY_WSL="${DAB_PY_WSL:-${DAB_MCP_PYTHON:-/opt/miniconda3/envs/dabench/bin/pyt
 DAB_MCP_PYTHON="$DAB_PY_WSL"
 DAB_TSM_PORT="${DAB_TSM_PORT:-28798}"
 MCP_URL="http://127.0.0.1:${DAB_TSM_PORT}/mcp"
+STATUS_URL="${MCP_URL%/mcp}/status"
+DLR_V2_TOOLS="dlr_semantic_query,dlr_search_consensus,dlr_search_sop,get_pe_mapping,get_pas_relation,get_le_attrs,get_full_data_info"
+DSH_HOME_DIR="$SVC_DIR/.dsh-home"
 DAB_BARE="${DAB_BARE:-0}"
 DAB_HINTS="${DAB_HINTS:-0}"
 TIMEOUT="${TIMEOUT:-3600}"
@@ -117,32 +120,47 @@ node -e 'const fs=require("fs");fs.writeFileSync(process.argv[1], JSON.stringify
 # DLR 臂：场景 AGENTS.md 复制为 instructions.md（同一内容可共享）；bare 臂：每题唯一裸文件名（并发安全）。
 INSTRUCT_NAME="instructions.md"
 BARE_INSTRUCT=""
+HINTS_FILE="$DS_DIR_WIN/db_description_withhint.txt"
+HINTS_INJECTED=0
 if [ "$DAB_BARE" = "1" ]; then
   BARE_INSTRUCT="dab_${DATASET_LC}_q${QID}_${STAMP}_$$.md"
   INSTRUCT_NAME="$BARE_INSTRUCT"
   {
     printf '# Role\nYou are a data analysis assistant (DataAgentBench). Not a coding agent. Submit only via return_answer.\n\n## Database description\n\n'
     cat "$DS_DIR_WIN/db_description.txt"
-    if [ "$DAB_HINTS" = "1" ] && [ -f "$DS_DIR_WIN/db_description_withhint.txt" ]; then
+    if [ "$DAB_HINTS" = "1" ] && [ -f "$HINTS_FILE" ]; then
       printf '\n\n## Hints\n\n'
-      cat "$DS_DIR_WIN/db_description_withhint.txt"
+      cat "$HINTS_FILE"
+      HINTS_INJECTED=1
     fi
   } > "$HERE/$INSTRUCT_NAME"
   trap '[ -n "$BARE_INSTRUCT" ] && rm -f "$HERE/$BARE_INSTRUCT"' EXIT
 else
   cp "$SCEN_DIR/AGENTS.md" "$HERE/$INSTRUCT_NAME"
-  if [ "$DAB_HINTS" = "1" ] && [ -f "$DS_DIR_WIN/db_description_withhint.txt" ]; then
+  if [ "$DAB_HINTS" = "1" ] && [ -f "$HINTS_FILE" ]; then
     printf '\n\n---\n\n## Dataset hints (db_description_withhint)\n\n' >> "$HERE/$INSTRUCT_NAME"
-    cat "$DS_DIR_WIN/db_description_withhint.txt" >> "$HERE/$INSTRUCT_NAME"
+    cat "$HINTS_FILE" >> "$HERE/$INSTRUCT_NAME"
+    HINTS_INJECTED=1
   fi
 fi
 cp "$HERE/$INSTRUCT_NAME" "$RUN_DIR/instructions.md" 2>/dev/null || true
 
 # ── 预检：语义后端（DLR 臂）+ WSL 数据面 ──
+BK_SCENARIO=""; BK_SOP_MODE=""; BK_STORE=""; BK_SOP_TABLE=""
+if [ "$DAB_BARE" != "1" ]; then
+  # headless profile 必须装有 dsh-tsm-agent bundle：mcp-semantic-core 行来自它；
+  # 缺 bundle 时 --patch 对该 id 的覆写只被 dsh warn 掉 → 语义工具静默缺席。
+  if ! node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.exit((j.dsh?.profile?.bundles||[]).includes("dsh-tsm-agent")?0:1)' "$DSH_HOME_DIR/profiles/headless/package.json" 2>/dev/null; then
+    echo "[ERR] headless profile 未安装 dsh-tsm-agent bundle（mcp-semantic-core 不会生效）" >&2
+    echo "      安装：dsh plugin --profile headless add \"$SVC_DIR/dsh-tsm-agent\"" >&2
+    exit 3
+  fi
+fi
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
   if [ "$DAB_BARE" != "1" ]; then
-    (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL") || {
-      echo "[ERR] DAB 语义后端不可达: $MCP_URL —— 先起后端: bash \"$SVC_DIR/dsh_dab/scripts/start_backend.sh\"" >&2
+    (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL" --expect-tools "$DLR_V2_TOOLS" --exact-tools --expect-scenario dataagentbench) || {
+      echo "[ERR] DAB 语义后端不可达或工具面不符（期望 dlr-v2 7 工具，含 get_pas_relation）: $MCP_URL" >&2
+      echo "      先起/重启后端: bash \"$SVC_DIR/dsh_dab/scripts/start_backend.sh\"" >&2
       exit 3
     }
   fi
@@ -153,8 +171,45 @@ else
   echo "[precheck] skipped"
 fi
 
+# ── 语义后端真相（/status）：实际 tier/store 写进 manifest；与本次环境要求不一致即失败 ──
+if [ "$DAB_BARE" != "1" ]; then
+  STATUS_FILE="$RUN_DIR/backend_status.json"
+  if ! node -e 'fetch(process.argv[1]).then(async r=>{if(!r.ok) throw new Error("HTTP "+r.status);const t=await r.text();JSON.parse(t);process.stdout.write(t)}).catch(e=>{console.error(String(e?.cause?.message||e?.message||e));process.exit(1)})' "$STATUS_URL" > "$STATUS_FILE"; then
+    echo "[ERR] 取不到后端 /status: $STATUS_URL —— 先起后端: bash \"$SVC_DIR/dsh_dab/scripts/start_backend.sh\"" >&2
+    exit 3
+  fi
+  bkfield() {
+    node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const p=process.argv[2];const v=p==="sop_table"?Object.prototype.hasOwnProperty.call(j.lance?.tables||{},"sop"):p.split(".").reduce((o,k)=>o?.[k],j);process.stdout.write(v===undefined||v===null?"":String(v))' "$STATUS_FILE" "$1"
+  }
+  BK_SCENARIO="$(bkfield scenario.name)"
+  BK_SOP_MODE="$(bkfield sop.mode)"
+  BK_STORE="$(bkfield store_dir)"
+  BK_SOP_TABLE="$(bkfield sop_table)"
+  if [ -z "$BK_SCENARIO" ] || [ -z "$BK_SOP_MODE" ] || [ -z "$BK_STORE" ]; then
+    echo "[ERR] 后端 /status 缺 scenario/sop.mode/store_dir 字段（旧进程？重启后端）" >&2
+    exit 3
+  fi
+  if [ "$BK_SCENARIO" != "dataagentbench" ]; then
+    echo "[ERR] 后端场景不符：/status scenario=$BK_SCENARIO（期望 dataagentbench）" >&2
+    exit 4
+  fi
+  if [ "${TSM_DISABLE_SOP:-0}" = "1" ]; then
+    DESIRED_MODE="disabled"
+  else
+    DESIRED_MODE="$(printf '%s' "${TSM_SOP_TIER:-}" | tr '[:upper:]' '[:lower:]')"
+  fi
+  if [ -n "$DESIRED_MODE" ] && [ "$DESIRED_MODE" != "$BK_SOP_MODE" ]; then
+    echo "[ERR] 臂/tier 不一致：本次要求 sop_mode=$DESIRED_MODE，但后端实际 $BK_SOP_MODE（store=$BK_STORE）" >&2
+    echo "      tier 由后端启动时决定；重启后端并保持同一设置，或去掉 TSM_SOP_TIER 跟随后端" >&2
+    exit 4
+  fi
+  SOP_MODE="$BK_SOP_MODE"
+else
+  SOP_MODE="none"
+fi
+
 # ── dsh 环境 ──
-export DSH_HOME="$SVC_DIR/.dsh-home"
+export DSH_HOME="$DSH_HOME_DIR"
 export DLR_SKILLS_DIR="$SVC_DIR/dsh-tsm-agent/skills"
 export TSM_MCP_URL="$MCP_URL"
 export DAB_TSM_MCP_URL="$MCP_URL"
@@ -193,25 +248,30 @@ wsl.exe -d "$DAB_WSL_DISTRO" -e "$DAB_PY_WSL" "$SCORE_WSL" \
   > "$RUN_DIR/score.log" 2>&1 || SCORE_RC=$?
 
 # ── manifest（臂/后端/超时/模型自证；目录名只作标签）──
-# Hints 口径：DLR 臂的 L1/L2（及 tuned 的 L3）承载了 db_description_withhint 同级的域事实，
-# 按 DAB rubric「restating a hint」口径统一标 hints=Yes；bare 臂只在 DAB_HINTS=1 时为 Yes。
-HINTS_REPORT="$DAB_HINTS"
-[ "$DAB_BARE" != "1" ] && HINTS_REPORT=1
-SOP_MODE="${TSM_DISABLE_SOP:+disabled}"
-[ -z "${SOP_MODE:-}" ] && SOP_MODE="${TSM_SOP_TIER:-$( [ -z "${TSM_SOP_TIER:-}" ] && echo tuned || echo "$TSM_SOP_TIER" )}"
+# Hints 两个口径分开记：
+#   hints_declared —— DAB rubric「restating a hint」声明：DLR 臂的 L1/L2（及 tuned 的 L3）承载了
+#                     db_description_withhint 同级的域事实 → 统一声明 Yes；bare 臂仅在 DAB_HINTS=1 时 Yes；
+#   hints_injected —— 本次是否真的把 db_description_withhint.txt 原文注入了 instructions（文件存在且 DAB_HINTS=1）。
+HINTS_DECLARED="$DAB_HINTS"
+[ "$DAB_BARE" != "1" ] && HINTS_DECLARED=1
 node -e 'const fs=require("fs");fs.writeFileSync(process.argv[1], JSON.stringify({
   dataset: process.argv[2], query_id: Number(process.argv[3]), key: process.argv[4],
   arm: process.argv[5]==="1" ? "bare" : "dlr",
   bare: process.argv[5]==="1",
-  hints: process.argv[16]==="1",
-  hints_file_injected: process.argv[6]==="1",
+  hints_declared: process.argv[16]==="1",
+  hints_injected: process.argv[6]==="1",
   patch: process.argv[7], mcp_url: process.argv[8], sop_mode: process.argv[9],
+  backend: process.argv[18] ? {
+    status_url: process.argv[21], scenario: process.argv[18],
+    store_dir: process.argv[19], sop_table: process.argv[20]==="1"
+  } : null,
   timeout_sec: Number(process.argv[10]), model: process.argv[11] || "deepseek-flash",
   attempts: Number(process.argv[12]), dsh_rc: Number(process.argv[13]), score_rc: Number(process.argv[14]),
   started: process.argv[15], finished: new Date().toISOString(),
   round: process.argv[17] || null
-},null,2))' "$RUN_DIR/manifest.json" "$DATASET_LC" "$QID" "$KEY" "$DAB_BARE" "$DAB_HINTS" \
-  "$HERE/dsh.patch.yml" "$MCP_URL" "$SOP_MODE" "$TIMEOUT" "${DAB_MODEL:-deepseek-flash}" "$ATTEMPT" "$RC" "$SCORE_RC" "$STAMP" "$HINTS_REPORT" "${DAB_ROUND:-}"
+},null,2))' "$RUN_DIR/manifest.json" "$DATASET_LC" "$QID" "$KEY" "$DAB_BARE" "$HINTS_INJECTED" \
+  "$HERE/dsh.patch.yml" "$MCP_URL" "$SOP_MODE" "$TIMEOUT" "${DAB_MODEL:-deepseek-flash}" "$ATTEMPT" "$RC" "$SCORE_RC" "$STAMP" "$HINTS_DECLARED" "${DAB_ROUND:-}" \
+  "$BK_SCENARIO" "$BK_STORE" "$BK_SOP_TABLE" "$STATUS_URL"
 
 echo "rc=$RC score_rc=$SCORE_RC run_dir=$RUN_DIR"
 [ -f "$RUN_DIR/score.json" ] && { echo "--- score.json ---"; cat "$RUN_DIR/score.json"; echo; }

@@ -106,25 +106,34 @@ python scenarios/dataagentbench/eval/preload_dbs.py --dab-dir /mnt/d/.../DataAge
 ```bash
 cd "TSM Core Service"
 export TSM_SCENARIO="$PWD/../scenarios/dataagentbench" TSM_MODEL_DIR="<bge-base-en-v1.5 snapshot>"
+# base store：entities + consensus + sop_base（无题级 sop 表）→ .store/lance/dataagentbench-base-v1
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildLance.ts --all
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildConsensus.ts
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildSop.ts --base-only
 # tuned store：entities + consensus + sop_base + sop（54 节）→ .store/lance/dataagentbench-v1
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildLance.ts --all
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildConsensus.ts
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildSop.ts
 ```
 
-base 臂的 store（`dataagentbench-base-v1`）没有 `sop` 表（base 建在 `sop.md` 出现之前；且 `TSM_SOP_TIER=base` 本来就不查 `sop` 表——任一完整 store 配任一 tier 都可用）。安装态按包名解析场景：`TSM_SCENARIO=tsm-scenario-dataagentbench`。
+臂/store 配对受强制校验：base store 不得有 `sop` 表（用 `buildSop.ts --base-only` 建），tuned store 必须有；`start_backend.sh` 拒绝不配对的 store/tier，已在跑但 tier/store 不同的后端会预检失败。安装态按包名解析场景：`TSM_SCENARIO=tsm-scenario-dataagentbench`。
 
 ### 跑题与判分
 
 ```bash
 bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"              # base store，tier=base，:28798（幂等）
 bash "DSH-based Agent Service/dsh_dab/run_one.sh" bookreview 1               # 单题（自动预检）→ results/<目录>/
-# tuned 臂：
-DAB_STORE_DIR="TSM Core Service/.store/lance/dataagentbench-v1" TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
-bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3      # 整轮（按数据集轮转打散）
+bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3      # base 臂：整轮（按数据集轮转打散）
+# tuned 臂：TSM_SOP_TIER=tuned 选默认 tuned store（dataagentbench-v1；DAB_STORE_DIR 可覆盖）
+TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
+DAB_TIER=tuned bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3
 ```
 
 `run_one.sh` 按 `DSH-based Agent Service/dsh_dab/dsh.patch.yml` 跑一个 headless `dsh` 会话（AGENTS.md 作指令文件；`dab-tools` 在 WSL 内走 stdio；`semantic-core` 走 streamable HTTP），再用本题自带的上游 `validate.py` 判分（`eval/score.py` → `score.json`）。`run_base_round.sh` 以 3 并发发一整轮，按数据集 / DBMS 轮转打散，可断点续跑（已有 `score.json` 的题跳过）。
+
+Fail-fast 与臂的单一真相源：`run_one.sh` 读后端 `/status` 的实际 scenario/tier/store 并记入 `manifest.json`（`sop_mode`、`backend`）；若环境里设了 `TSM_SOP_TIER` 且与后端不一致，直接失败而不是把 manifest 标错。预检断言 dlr-v2 的 7 工具面（含 `get_pas_relation`）、scenario `dataagentbench`、tier，以及 headless profile 已装 `dsh-tsm-agent` bundle。`run_base_round.sh` 在 DAB_DIR 缺失 / 未知 dataset / 0 题 / 预检失败时非零退出；`--dry-run` 只打印任务表不派发。
+
+从原始 run 目录聚合（不重跑）：`eval/summarize.mjs` 提供 `summary`（N 轮 pass@k）、`compare-arms`、`compare-runs`。例如 `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5`（以及 `--arm tuned`）可从 `results/<arm>/r1..r5` 复算上表；`compare-arms --rounds r1-r5` 给出 base→tuned 的差值与翻转题；`compare-runs --a <目录> --b <目录>` 比较两个轮次集合并列出回归。`r1`–`r5` 是提交里的 5 次试验；本地 `r0` 是更早的一轮，不在其中。
 
 agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发）。
 
@@ -155,7 +164,7 @@ scenarios/dataagentbench/
 │   ├── consensus/             # L2 领域共识（12 jsonl，45 条）
 │   ├── sop_base.md            # L3-base 通用类级规则书（12 类）
 │   └── sop.md                 # L3 题级注记（54 节；题面逐字）
-├── eval/                      # dab_mcp_server.py · preload_dbs.py · score.py · run_base_round.sh
+├── eval/                      # dab_mcp_server.py · preload_dbs.py · score.py · run_base_round.sh · summarize.mjs
 ├── submission/
 │   ├── base/                  # untuned 提交包（答案、轨迹、知识包、校验和）
 │   └── tuned/                 # tuned 提交包（+ sop.md、notes、校验和）

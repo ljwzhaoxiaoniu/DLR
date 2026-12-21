@@ -106,25 +106,34 @@ python scenarios/dataagentbench/eval/preload_dbs.py --dab-dir /mnt/d/.../DataAge
 ```bash
 cd "TSM Core Service"
 export TSM_SCENARIO="$PWD/../scenarios/dataagentbench" TSM_MODEL_DIR="<bge-base-en-v1.5 snapshot>"
+# base store: entities + consensus + sop_base (no per-question sop table) → .store/lance/dataagentbench-base-v1
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildLance.ts --all
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildConsensus.ts
+TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-base-v1" npx tsx src/build/buildSop.ts --base-only
 # tuned store: entities + consensus + sop_base + sop (54 sections) → .store/lance/dataagentbench-v1
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildLance.ts --all
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildConsensus.ts
 TSM_STORE_DIR="$PWD/.store/lance/dataagentbench-v1" npx tsx src/build/buildSop.ts
 ```
 
-The base-arm store (`dataagentbench-base-v1`) has no `sop` table (base was built before `sop.md` existed; `TSM_SOP_TIER=base` never consults a `sop` table anyway — any full store works with either tier). In installed mode the scenario is resolved by package name: `TSM_SCENARIO=tsm-scenario-dataagentbench`.
+Arm/store pairing is enforced: the base store must have no `sop` table (built with `buildSop.ts --base-only`), the tuned store must have one; `start_backend.sh` refuses a mismatched store or tier, and a backend already running with a different tier/store fails preflight. In installed mode the scenario is resolved by package name: `TSM_SCENARIO=tsm-scenario-dataagentbench`.
 
 ### Run and score
 
 ```bash
 bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"              # base store, tier=base, :28798 (idempotent)
 bash "DSH-based Agent Service/dsh_dab/run_one.sh" bookreview 1               # one query (auto precheck) → results/<dir>/
-# tuned arm:
-DAB_STORE_DIR="TSM Core Service/.store/lance/dataagentbench-v1" TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
-bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3      # one whole round (round-robin across datasets)
+bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3      # base arm: one whole round (round-robin across datasets)
+# tuned arm: TSM_SOP_TIER=tuned selects the default tuned store (dataagentbench-v1; DAB_STORE_DIR overrides)
+TSM_SOP_TIER=tuned bash "DSH-based Agent Service/dsh_dab/scripts/start_backend.sh"
+DAB_TIER=tuned bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --jobs 3
 ```
 
 `run_one.sh` runs one headless `dsh` session under `DSH-based Agent Service/dsh_dab/dsh.patch.yml` (AGENTS.md as the instruction file; `dab-tools` over stdio in WSL; `semantic-core` over streamable HTTP), then scores the submitted answer with the query's own upstream `validate.py` (`eval/score.py` → `score.json`). `run_base_round.sh` launches a round at concurrency 3, round-robin across datasets / DBMSes, resumable (queries that already have `score.json` are skipped).
+
+Fail-fast and a single source of truth for the arm: `run_one.sh` reads the backend `/status` for the actual scenario/tier/store and records it in `manifest.json` (`sop_mode`, `backend`); if `TSM_SOP_TIER` is set in the environment and differs from the backend, it fails instead of mislabelling the run. Preflight asserts the dlr-v2 7-tool surface (including `get_pas_relation`), scenario `dataagentbench`, the tier, and that the headless profile carries the `dsh-tsm-agent` bundle. `run_base_round.sh` fails fast on a missing `DAB_DIR` / unknown dataset / zero tasks / failed preflight; `--dry-run` prints the task list without dispatching.
+
+Aggregation from raw run directories (no re-run): `eval/summarize.mjs` provides `summary` (N-round pass@k), `compare-arms` and `compare-runs`. For example `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5` (and `--arm tuned`) reproduces the tables above from `results/<arm>/r1..r5`; `compare-arms --rounds r1-r5` prints the base→tuned delta and flips; `compare-runs --a <dir> --b <dir>` diffs two round sets and lists regressions. Rounds `r1`–`r5` are the five submitted trials; the local `r0` is an early round outside them.
 
 The agent-side assembly lives in the repo at `DSH-based Agent Service/dsh_dab/` (not shipped with this package).
 
@@ -155,7 +164,7 @@ scenarios/dataagentbench/
 │   ├── consensus/             # L2 domain consensus (12 jsonl, 45 entries)
 │   ├── sop_base.md            # L3-base generic class-level rulebook (12 classes)
 │   └── sop.md                 # L3 per-question notes (54 sections; question text verbatim)
-├── eval/                      # dab_mcp_server.py · preload_dbs.py · score.py · run_base_round.sh
+├── eval/                      # dab_mcp_server.py · preload_dbs.py · score.py · run_base_round.sh · summarize.mjs
 ├── submission/
 │   ├── base/                  # untuned submission package (answers, traces, knowledge bundle, sums)
 │   └── tuned/                 # tuned submission package (+ sop.md, notes, sums)

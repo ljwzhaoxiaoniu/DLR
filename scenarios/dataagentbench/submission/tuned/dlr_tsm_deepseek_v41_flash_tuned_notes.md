@@ -6,7 +6,7 @@ agent operating prompt (`AGENTS.md`) as the base submission, **plus** the L3
 per-question notes in `sop.md` (included verbatim in
 `knowledge_l1_l2_sop_base_sop/sop.md`).
 
-- `sop.md` SHA256: `14cb9caceb68117aac8dde551398124e653003b13ac75be0e3181d5310d9e23c`
+- `sop.md` SHA256: `40dde76bcd8af16bf971ebd34d1d20234a2c4e9599b0eeed2a17a3b37325da28`
 - `sop.md` contains **54** per-question sections, one per query (all 54
   queries across the 12 datasets). Section heading is the question text verbatim
   (whitespace-normalized; crmarenapro questions include the policy/date/entity

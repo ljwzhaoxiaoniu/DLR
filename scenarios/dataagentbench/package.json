@@ -26,6 +26,7 @@
     "eval/preload_dbs.py",
     "eval/run_base_round.sh",
     "eval/score.py",
+    "eval/summarize.mjs",
     "LICENSE"
   ]
 }

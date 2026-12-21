@@ -63,7 +63,7 @@ Included in `knowledge_l1_l2_sop_base_sop/` (identical to the base submission's
   domain conventions.
 - **L3-base** (`sop_base.md`): one generic, class-level rulebook (no dataset
   names, query text, values or thresholds).
-- **L3 tuned** (`sop.md`, SHA256 `14cb9caceb68117aac8dde551398124e653003b13ac75be0e3181d5310d9e23c`):
+- **L3 tuned** (`sop.md`, SHA256 `40dde76bcd8af16bf971ebd34d1d20234a2c4e9599b0eeed2a17a3b37325da28`):
   54 per-question methodology notes (question restatement/reading rules,
   data-location facts, pipelines, common pitfalls, output contracts). Section
   list and per-section hashes are in `dlr_tsm_deepseek_v41_flash_tuned_notes.md`.
