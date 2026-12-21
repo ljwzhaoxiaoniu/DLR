@@ -129,6 +129,7 @@ export function runBirdGrade(RUN_DIR: string): void {
   const total = rows.length;
   const tally = (v: string) => rows.filter((r) => r.verdict === v).length;
   const rTally = (v: string) => rows.filter((r) => r.ruling === v).length;
+  const pending = rows.filter((r) => r.ruling === "PENDING");
   const num = (s: string) => Number(s) || 0;
   const avg = (f: (r: Record<string, string>) => number) =>
     total ? Math.round(rows.reduce((n, r) => n + f(r), 0) / total) : 0;
@@ -149,6 +150,18 @@ export function runBirdGrade(RUN_DIR: string): void {
     `**判定（与 gold 比对）：PASS ${tally("PASS")} ｜ FAIL ${tally("FAIL")} ｜ UNCERTAIN ${tally("UNCERTAIN")} ｜ GOLD_ERR ${tally("GOLD_ERR")}**`,
     "",
     `**评定（按 SOP 裁定）：${RULINGS.map((r) => `${RULING_LABEL[r]} ${rTally(r)}`).join(" ｜ ")}**（翻盘单独计，不并入正确）`,
+    "",
+    "## 待仲裁（PENDING）",
+    "",
+    ...(pending.length
+      ? [
+          "| qid | 库 | 判定 | 答案（截） | 期望（截） | 日志 |",
+          "|---|---|---|---|---|---|",
+          ...pending.map(
+            (r) => `| ${r.qid} | ${r.db} | ${r.verdict} | ${r.answer.slice(0, 80)} | ${r.expected.slice(0, 60)} | ${r.log} |`,
+          ),
+        ]
+      : ["无。"]),
     "",
     "## 过程指标（均值 / 合计）",
     "",

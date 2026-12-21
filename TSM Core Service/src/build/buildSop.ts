@@ -10,7 +10,8 @@
  *   `### When asked: "…"` → 一节；标题即题面原文（判定"是否复述本题"的凭据）
  *   `> **类型**：…` / `> **Expected**：…` → 节的元数据（判定侧口径，随节返回）
  *
- * 跑法: npx tsx src/build/buildSop.ts [--store dir] [--model dir]
+ * 跑法: npx tsx src/build/buildSop.ts [--store dir] [--model dir] [--base-only]
+ *   --base-only：只建 sop_base 规则书表，跳过题级 `sop` 表（base / untuned 臂 store 专用）
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -150,7 +151,11 @@ export function parseSop(md: string): SopRow[] {
 
 // ── 主流程（直接执行时；被 import 不跑）─────────────────────────────
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const BASE_ONLY = process.argv.includes("--base-only"); // base 臂 store：只建 sop_base，不建题级 sop 表
 if (isMain) {
+  if (BASE_ONLY) {
+    console.log("[sop] --base-only：跳过题级 sop 表（只建 base 规则书 sop_base）");
+  } else
   // ── 1) tuned 臂：题级节（sources/sop.md；可能由场景生成器产出，缺失/为空则跳过）──
   if (fs.existsSync(SOP_SOURCE)) {
     const md = fs.readFileSync(SOP_SOURCE, "utf8");

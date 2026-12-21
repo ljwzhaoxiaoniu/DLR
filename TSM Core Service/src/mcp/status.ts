@@ -9,8 +9,9 @@
  * 旧客户端兼容：`neo4j` 键保留——内存后端时 `enabled:false`（旧面板会画红灯，
  * 但不会报错；新版浮层改读 `graph`）。
  */
-import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS } from "../config.js";
+import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS, STORE_DIR } from "../config.js";
 import { scenarioKind } from "../model/scenarioKind.js";
+import { sopMode } from "../queries/searchSop.js";
 import type { LanceStore } from "../store/lance.js";
 import type { GraphHandle } from "../graph/types.js";
 
@@ -114,6 +115,14 @@ export async function buildStatus({ getStore, getGraph, httpBase }: StatusDeps) 
       viz_url: httpBase ? `${httpBase}/viz/dlr` : null,
     },
     scenario: { name: SCENARIO_NAME, dir: SCENARIO, source: SCENARIO_SOURCE },
+    // 单一真相源：本进程实际运行的 arm/tier 与 store（启动器/run_one 据此记录与校验，不再猜）
+    store_dir: STORE_DIR,
+    sop: {
+      mode: sopMode(), // effective: disabled | base | tuned
+      tier: (process.env.TSM_SOP_TIER ?? "tuned").trim().toLowerCase() === "base" ? "base" : "tuned",
+      disabled: process.env.TSM_DISABLE_SOP === "1",
+      has_sop_table: Object.prototype.hasOwnProperty.call(lance.tables, "sop"),
+    },
     tools: (() => {
       const kind = scenarioKind();
       const base = kind === "dlr-state" ? TOOLS_STATE : kind === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR;

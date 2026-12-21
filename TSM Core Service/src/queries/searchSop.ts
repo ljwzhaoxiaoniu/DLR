@@ -31,6 +31,14 @@ export interface SopHit {
 
 export type SopMatch = "exact" | "similar" | "none" | "base";
 
+export type SopMode = "disabled" | "base" | "tuned";
+
+/** 当前进程生效的 L3 模式（唯一判定点；/status、启动器、run_one 都以它为准） */
+export function sopMode(): SopMode {
+  if (process.env.TSM_DISABLE_SOP === "1") return "disabled";
+  return (process.env.TSM_SOP_TIER ?? "tuned").trim().toLowerCase() === "base" ? "base" : "tuned";
+}
+
 /** 题面归一化（精确命中的判据）：小写、去首尾空白与包裹引号、弯引号/撇号归一直引号、折叠空白、去尾问号/句号/感叹号。
  *  数据集同一措辞存在带/不带尾句点两种写法，尾标点不承载语义；用户模拟器的撇号可能是 ’ 也可能是 '。 */
 function norm(s: string): string {
@@ -101,12 +109,12 @@ export async function searchSop(
   system?: string,
 ): Promise<SopResult> {
   const sys = normalizeSystem(system) ?? "";
-  const tier = (process.env.TSM_SOP_TIER ?? "tuned").trim().toLowerCase() === "base" ? "base" : "tuned";
+  const mode = sopMode();
   const base = await loadBaseRulebook(store);
   const withBase = (r: SopResult): SopResult => (base ? { ...r, base } : r);
 
   // TSM_DISABLE_SOP=1：关闭题级 L3 检索（只保留 base 规则书字段；match=none）
-  if (process.env.TSM_DISABLE_SOP === "1") {
+  if (mode === "disabled") {
     return withBase({
       success: true,
       match: "none",
@@ -118,7 +126,7 @@ export async function searchSop(
   }
 
   // ── base 臂（untuned）：整本规则书，不查题级节
-  if (tier === "base") {
+  if (mode === "base") {
     return withBase({
       success: true,
       match: "base",

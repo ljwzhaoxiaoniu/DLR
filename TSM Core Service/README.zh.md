@@ -72,7 +72,7 @@ npx tsx src/mcp/server.ts --http 28795       # MCP server（dsh 直连；stdio �
 | `consensus_parity.ts` | L2 检索 vs Python 线真值 | 内容与分数逐位一致 |
 | `pe_mapping_parity.ts` | 第二跳 vs `get_pe_mapping` 真值 | JSON 逐字节一致（含 database_url） |
 | `execute_sql_check.ts` | SQL 执行 vs 真值 | 结果一致 + 拒绝口径一致 |
-| `precheck.ts` | — | 连 MCP server 列工具（供 launcher 预检） |
+| `precheck.ts` | — | 连 MCP server 列工具，并按需断言工具面 / 场景 / tier / store / 向量表（`--expect-*`、`--exact-tools`、`--forbid-tables`；供 launcher 预检） |
 
 **⚠ 编码坑（已固化在 `TextEncoder`）**：sentence-transformers 用 `do_lower_case=true` 老式分词，
 而 fast tokenizer **不**自动小写 → 大写英文变 `[UNK]`，向量静默偏掉。编码前必须 `toLowerCase()`。

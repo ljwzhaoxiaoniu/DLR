@@ -71,7 +71,7 @@ npx tsx src/mcp/server.ts --http 28795       # MCP server (dsh connects directly
 | `consensus_parity.ts` | L2 retrieval vs the Python line's truths | content and scores bit-identical |
 | `pe_mapping_parity.ts` | the second hop vs `get_pe_mapping` truths | JSON byte-identical (incl. database_url) |
 | `execute_sql_check.ts` | SQL execution vs truths | same results + same rejection conventions |
-| `precheck.ts` | — | connects to the MCP server and lists tools (used by launcher prechecks) |
+| `precheck.ts` | — | connects to the MCP server, lists tools, and asserts the expected tool surface / scenario / tier / store / lance tables (`--expect-*`, `--exact-tools`, `--forbid-tables`; used by launcher prechecks) |
 
 **⚠ Encoding pitfall (fixed inside `TextEncoder`)**: sentence-transformers uses the old `do_lower_case=true` tokenizer,
 while a fast tokenizer does **not** lowercase automatically → uppercase English becomes `[UNK]` and vectors silently drift. `toLowerCase()` is mandatory before encoding.
