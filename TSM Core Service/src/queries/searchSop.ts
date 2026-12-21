@@ -8,7 +8,8 @@
  *      "A section covers ONLY the question it restates"；
  *   3) 都没有 → 空结果：本题无 L3 口径，按 L1 描述 + L2 共识自解。
  *
- * 口径与判定侧同源：Expected/类型随节返回（`tsm grade` 读的也是 sop.md 真源）。
+ * 判定字段不进 agent 返回面：`Expected` 只在判定侧（`dev/results.ts` 直接解析 sop.md）；
+ * 构建期已从索引 `text` 剥离 Expected，本工具只返回节正文/类型（兼容旧索引时再兜底剥离）。
  *
  * 两臂（TSM_SOP_TIER，默认 tuned；场景清单声明 sopBase 时生效）：
  *   - tuned：跑 per-question 索引（`sop` 表，exact/similar/none），并在响应里始终附
@@ -24,8 +25,7 @@ export interface SopHit {
   system: string;
   question: string; // 节标题（= 题面原文）
   type: string;
-  expected: string;
-  section: string; // 节正文
+  section: string; // 节正文（不含判定侧 Expected）
   score: number; // 1 = 精确命中
 }
 
@@ -137,14 +137,21 @@ export async function searchSop(
     });
   }
 
+  // 旧索引的 text 第 2 行（meta）可能仍带 `; Expected: …`——返回前剥掉（新索引构建期已不写）
+  const scrubExpected = (text: string): string => {
+    const lines = text.split("\n");
+    if (lines.length < 2 || !lines[1].includes("Expected:")) return text;
+    const segs = lines[1].split("; ").filter((s) => !/^Expected:/.test(s));
+    lines[1] = segs.join("; ");
+    return lines.join("\n");
+  };
   const toHit = (r: Record<string, unknown>, score: number): SopHit => ({
     id: String(r.id ?? ""),
     db: String(r.db ?? ""),
     system: String(r.system ?? ""),
     question: String(r.title ?? ""),
     type: String(r.type ?? ""),
-    expected: String(r.expected ?? ""),
-    section: String(r.text ?? ""),
+    section: scrubExpected(String(r.text ?? "")),
     score: Math.round(score * 10000) / 10000,
   });
 

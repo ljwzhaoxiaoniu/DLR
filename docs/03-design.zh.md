@@ -455,7 +455,7 @@ npx tsx src/verify/precheck.ts                # 工具面可用
 ### 9.2 L3——SOP（`sources/sop.md`）
 
 - `sop.md` 按 `## <system>` 与 `### When asked: "<题目>"` 解析成节；**节标题 = 题面逐字**（检索触发）；正文是类级打法。
-- `tsm build` 把节标题编入 SOP 索引；`dlr_search_sop(question)` 返回命中的那一节（不是整个文件）。
+- `tsm build` 把节标题编入 SOP 索引；`dlr_search_sop(question)` 返回命中的那一节（不是整个文件）。`Expected` 是判定侧元数据：构建期从索引 `text` 剥离，`dlr_search_sop` 不返回它（`tsm grade` 直接读 `sop.md` 真源）。
 - **节的解剖（2.0）**：步骤（类级打法）→ 口径（必须遵守的约定）→ `> **Wrong turn (observed)**`（实测到的、看似合理的岔路）→ `> **Check before closing**`（关账时的业务不变量）→ `> **Expected**`（有固定答案的场景）。不写实例值、记录 ID、verifier 检查名。
 - **准入**：① 数据集缺陷 ② 无节跑不对 ③ 无节 >15W；每次改节后复跑该题。节按题分——移植到别题需要别题有实测失败。
 

@@ -130,7 +130,7 @@ scenarios/<场景>/
 - **准入**：**事后、按需**——运行暴露问题 → 归类 → 补节；不预写通用规则（n=1 不成为规则）。三档准入见 [02-concept.md §二](02-concept.zh.md)。
 - **写完必须复跑**（2026-09-29 定）：节补完 → `tsm build sop` → **立刻跑该题对表**。节的生效时点晚于跑批时，归档里那一行还是补节前的结果，而它可能是被假阳性撑着的 ✅（两个迟到节案例 q1136/q1472 见 [birdmini README §四](../scenarios/birdminidev/README.zh.md)）。
 - **范围限定（防跨题移植）**：节的告诫会被 agent 搬到同型的其他题（移植案例 q716 见 [birdmini README §四](../scenarios/birdminidev/README.zh.md)）。凡**可被推广的告诫**都要写明"它属于**本题**的口径"，并指出什么情形不适用（该节已补一句范围限定收口）。
-- **交付**：`tsm build sop` 把源编译成 LanceDB 的 `sop` 索引（题面 → 节），由 `dlr_search_sop` 按题检索——**只取复述本题的那一节**（原 `sync_sop.sh` + `skills/sop` 整文件载入的传输方式已退役，2026-09-28）。真源仍只有这一份 `sop.md`。
+- **交付**：`tsm build sop` 把源编译成 LanceDB 的 `sop` 索引（题面 → 节），由 `dlr_search_sop` 按题检索——**只取复述本题的那一节**（原 `sync_sop.sh` + `skills/sop` 整文件载入的传输方式已退役，2026-09-28）。真源仍只有这一份 `sop.md`。`Expected` 是判定侧元数据：构建期剥离，不随节正文交付给 agent。
 
 ## 三、`fixtures/` —— 对照真值
 

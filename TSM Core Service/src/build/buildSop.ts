@@ -8,7 +8,8 @@
  * 解析口径：
  *   `## <库>`             → db 段（首个 `##` 之前是前言，不入索引）
  *   `### When asked: "…"` → 一节；标题即题面原文（判定"是否复述本题"的凭据）
- *   `> **类型**：…` / `> **Expected**：…` → 节的元数据（判定侧口径，随节返回）
+ *   `> **类型**：…` / `> **Expected**：…` → 节的元数据；`Expected` 只走判定通道
+ *      （`dev/results.ts` 直接解析 sop.md），**不写入索引 text、不随 `dlr_search_sop` 返回**
  *
  * 跑法: npx tsx src/build/buildSop.ts [--store dir] [--model dir] [--base-only]
  *   --base-only：只建 sop_base 规则书表，跳过题级 `sop` 表（base / untuned 臂 store 专用）
@@ -35,7 +36,6 @@ export interface SopRow {
   system: string;
   title: string;
   type: string;
-  expected: string;
   text: string;
 }
 
@@ -57,7 +57,6 @@ interface CurSection {
   /** 节级声明：本节应产出哪些系统的行（`> **Systems**: boutique, trainticket`） */
   systems: string[];
   type: string;
-  expected: string;
   segments: Segment[];
 }
 
@@ -86,18 +85,13 @@ export function parseSop(md: string): SopRow[] {
         .filter((t) => t.trim())
         .join("\n")
         .trim();
-      const meta = [
-        `System: ${system}`,
-        cur.type ? `Type: ${cur.type}` : "",
-        cur.expected ? `Expected: ${cur.expected}` : "",
-      ].filter(Boolean).join("; ");
+      const meta = [`System: ${system}`, cur.type ? `Type: ${cur.type}` : ""].filter(Boolean).join("; ");
       rows.push({
         id: `${db}#${system}#${cur.title}`,
         db,
         system,
         title: cur.title,
         type: cur.type,
-        expected: cur.expected,
         text: `${cur.title}\n${meta}\n${body}`,
       });
     }
@@ -115,7 +109,7 @@ export function parseSop(md: string): SopRow[] {
     if (h3) {
       flush();
       if (!db) continue; // 前言区里的节不索引（没有库归属）
-      cur = { title: h3[1], systems: [], type: "", expected: "", segments: [{ system: "shared", lines: [] }] };
+      cur = { title: h3[1], systems: [], type: "", segments: [{ system: "shared", lines: [] }] };
       continue;
     }
     if (!cur) continue;
@@ -138,11 +132,9 @@ export function parseSop(md: string): SopRow[] {
       cur.type = t[1].trim();
       continue;
     }
+    // Expected 是判定侧元数据（`dev/results.ts` 直接读 sop.md）：构建索引时丢弃，不进正文
     const e = line.match(/^>\s*\*\*Expected\*\*[:：](.+?)\s*$/i);
-    if (e) {
-      cur.expected = e[1].trim();
-      continue;
-    }
+    if (e) continue;
     cur.segments[cur.segments.length - 1].lines.push(line);
   }
   flush();
@@ -189,7 +181,6 @@ if (isMain) {
         system: r.system,
         title: r.title,
         type: r.type,
-        expected: r.expected,
         text: r.text,
         vector: vectors[i],
       }));

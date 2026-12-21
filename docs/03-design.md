@@ -455,7 +455,7 @@ Rules: (a) if you cannot name the LE it applies to, it is not per-LE; (b) if it 
 ### 9.2 L3 — SOP (`sources/sop.md`)
 
 - `sop.md` is parsed into sections by `## <system>` and `### When asked: "<question>"`; the section **title is the question wording verbatim** (the retrieval trigger); the body is the class playbook.
-- `tsm build` embeds the section titles into the SOP index; `dlr_search_sop(question)` returns the matched section (one section, not the whole file).
+- `tsm build` embeds the section titles into the SOP index; `dlr_search_sop(question)` returns the matched section (one section, not the whole file). `Expected` is judge-only: `tsm build` drops it from the indexed `text`, and `dlr_search_sop` never returns it (`tsm grade` reads it directly from `sop.md`).
 - **Section anatomy (2.0)**: steps (the class method) → calibers (the conventions it must obey) → `> **Wrong turn (observed)**` (the observed plausible-but-wrong fork) → `> **Check before closing**` (closure invariants in business terms) → `> **Expected**` (where the scenario has a fixed answer). No instance values, record IDs or verifier check names.
 - **Admission**: ① dataset defect ② wrong without the section ③ >15W without the section; the case is re-run after every edit. Sections are per question — transplanting one to another question requires a measured failure there.
 

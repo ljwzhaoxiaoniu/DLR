@@ -133,7 +133,7 @@ function registerStateTools(server: McpServer, systemScope?: string): void {
     "dlr_search_sop",
     {
       description:
-        "[dlr-state] L3 业务逻辑级 SOP（走链打法）：按题面**症状措辞**取「复述本题」的那一节——节的标题就是措辞原文。" +
+        "[dlr-state] L3 业务逻辑级 SOP（走链打法）：按题面**症状措辞**取「复述本题」的那一节——节的标题就是措辞原文（判定用元数据不返回）。" +
         "match=exact（标题与本题逐字相同）→ 该节的**走链纪律**（先立症状 → 对象层 → 机制事件 → 配置确认收口）为本题最高口径，先按它走；" +
         "match=similar → 只有标题逐字复述本题时才采用；match=none → 本题无 L3 节，按 L1 对象/面 + L2 读法自解。" +
         "**端点可绑定 system**（boutique / train-ticket）：绑定后只返回该系统 + shared 的节；`system` 可显式覆盖。",
@@ -208,7 +208,7 @@ export function createServer(systemScope?: string): McpServer {
     "dlr_search_sop",
     {
       description:
-        "[DLR] L3 业务逻辑级 SOP 检索：按题面取「复述本题」的那一节（题级口径/陷阱/Expected）。" +
+        "[DLR] L3 业务逻辑级 SOP 检索：按题面取「复述本题」的那一节（题级口径/陷阱；判定用元数据不返回）。" +
         "match=exact（标题与本题逐字相同）→ 该节是本题最权威口径，按它执行；" +
         "match=similar → 只是近似候选，**只有标题逐字复述本题时才采用**；" +
         "match=none → 本题无 L3 节，按 L1 描述 + L2 共识自解；" +
