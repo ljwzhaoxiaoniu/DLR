@@ -7,36 +7,36 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q1471](#q1471) | ✅ PASS | ✅ 正确 | 5 | 7 | 39,344 | 2 轮（最新 0928_1405_qids_1471_1472_1473_1476_1479） | 数值一致（容差 1e-9） |
-| [q1472](#q1472) | ✅ PASS | ✅ 正确 | 7 | 9 | 66,133 | 3 轮（最新 0928_1413_qids_1472） | 数值一致（容差 1e-9） |
-| [q1473](#q1473) | ❌ FAIL | 🔁 翻盘 | 6 | 11 | 53,841 | 2 轮（最新 0928_1405_qids_1471_1472_1473_1476_1479） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1476](#q1476) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,978 | 2 轮（最新 0928_1405_qids_1471_1472_1473_1476_1479） | 数值一致（容差 1e-9） |
-| [q1479](#q1479) | ✅ PASS | ✅ 正确 | 6 | 10 | 57,168 | 2 轮（最新 0928_1405_qids_1471_1472_1473_1476_1479） | 数值一致（容差 1e-9） |
-| [q1480](#q1480) | ✅ PASS | ✅ 正确 | 5 | 7 | 44,863 | 2 轮（最新 0928_1413_qids_1480_1481_1482_1483_1484） | 文本一致 |
-| [q1481](#q1481) | ❌ FAIL | 🔁 翻盘 | 4 | 6 | 32,240 | 3 轮（最新 0928_1413_qids_1480_1481_1482_1483_1484） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q1482](#q1482) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 42,542 | 3 轮（最新 0928_1413_qids_1480_1481_1482_1483_1484） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1483](#q1483) | ✅ PASS | ✅ 正确 | 6 | 9 | 53,047 | 2 轮（最新 0928_1413_qids_1480_1481_1482_1483_1484） | 数值一致（容差 1e-9） |
-| [q1484](#q1484) | ✅ PASS | ✅ 正确 | 5 | 7 | 39,145 | 2 轮（最新 0928_1413_qids_1480_1481_1482_1483_1484） | 数值一致（容差 1e-9） |
-| [q1486](#q1486) | ✅ PASS | ✅ 正确 | 6 | 8 | 47,214 | 2 轮（最新 0928_1419_qids_1486_1490_1493_1498_1500） | 数值一致（容差 1e-9） |
-| [q1490](#q1490) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 39,331 | 2 轮（最新 0928_1419_qids_1486_1490_1493_1498_1500） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q1493](#q1493) | ✅ PASS | ✅ 正确 | 5 | 6 | 37,512 | 3 轮（最新 0928_1419_qids_1486_1490_1493_1498_1500） | 数值一致（容差 0.000001） |
-| [q1498](#q1498) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 43,973 | 2 轮（最新 0928_1419_qids_1486_1490_1493_1498_1500） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1500](#q1500) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 7 | 39,602 | 2 轮（最新 0928_1419_qids_1486_1490_1493_1498_1500） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q1501](#q1501) | ⚠️ UNCERTAIN | 🔁 翻盘 | 4 | 7 | 31,732 | 2 轮（最新 0928_1427_qids_1501_1505_1506_1507_1509） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q1505](#q1505) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 31,457 | 3 轮（最新 0928_1828_qids_1505） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1506](#q1506) | ✅ PASS | ✅ 正确 | 4 | 7 | 32,438 | 2 轮（最新 0928_1427_qids_1501_1505_1506_1507_1509） | 文本一致 |
-| [q1507](#q1507) | ✅ PASS | ✅ 正确 | 6 | 9 | 53,489 | 2 轮（最新 0928_1427_qids_1501_1505_1506_1507_1509） | 文本一致 |
-| [q1509](#q1509) | ✅ PASS | ✅ 正确 | 5 | 8 | 40,317 | 2 轮（最新 0928_1427_qids_1501_1505_1506_1507_1509） | 数值一致（容差 1e-9） |
-| [q1514](#q1514) | ✅ PASS | ✅ 正确 | 5 | 8 | 45,550 | 2 轮（最新 0928_1829_qids_1514_1515_1521_1524_1525） | 文本一致 |
-| [q1515](#q1515) | ✅ PASS | ✅ 正确 | 7 | 11 | 78,652 | 2 轮（最新 0928_1829_qids_1514_1515_1521_1524_1525） | 文本一致 |
-| [q1521](#q1521) | ✅ PASS | ✅ 正确 | 6 | 8 | 53,288 | 2 轮（最新 0928_1829_qids_1514_1515_1521_1524_1525） | 数值一致（容差 1e-9） |
-| [q1524](#q1524) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,279 | 2 轮（最新 0928_1829_qids_1514_1515_1521_1524_1525） | 文本一致 |
-| [q1525](#q1525) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 32,564 | 2 轮（最新 0928_1829_qids_1514_1515_1521_1524_1525） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1526](#q1526) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 42,729 | 2 轮（最新 0928_1833_qids_1526_1528_1529_1531_1533） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q1528](#q1528) | ✅ PASS | ✅ 正确 | 8 | 14 | 88,633 | 2 轮（最新 0928_1833_qids_1526_1528_1529_1531_1533） | 数值一致（容差 1e-9） |
-| [q1529](#q1529) | ❌ FAIL | 🔁 翻盘 | 4 | 5 | 29,637 | 2 轮（最新 0928_1833_qids_1526_1528_1529_1531_1533） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1531](#q1531) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 44,771 | 2 轮（最新 0928_1833_qids_1526_1528_1529_1531_1533） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q1533](#q1533) | ✅ PASS | ✅ 正确 | 6 | 9 | 55,028 | 2 轮（最新 0928_1833_qids_1526_1528_1529_1531_1533） | 数值一致（容差 1e-9） |
+| [q1471](#q1471) | ✅ PASS | ✅ 正确 | 5 | 7 | 39,344 | 0928_1405_qids_1471_1472_1473_1476_1479 | 数值一致（容差 1e-9） |
+| [q1472](#q1472) | ✅ PASS | ✅ 正确 | 7 | 9 | 66,133 | 2 轮（最新 0928_1413_qids_1472） | 数值一致（容差 1e-9） |
+| [q1473](#q1473) | ❌ FAIL | 🔁 翻盘 | 6 | 11 | 53,841 | 0928_1405_qids_1471_1472_1473_1476_1479 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1476](#q1476) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,978 | 0928_1405_qids_1471_1472_1473_1476_1479 | 数值一致（容差 1e-9） |
+| [q1479](#q1479) | ✅ PASS | ✅ 正确 | 6 | 10 | 57,168 | 0928_1405_qids_1471_1472_1473_1476_1479 | 数值一致（容差 1e-9） |
+| [q1480](#q1480) | ✅ PASS | ✅ 正确 | 5 | 7 | 44,863 | 0928_1413_qids_1480_1481_1482_1483_1484 | 文本一致 |
+| [q1481](#q1481) | ❌ FAIL | 🔁 翻盘 | 4 | 6 | 32,240 | 0928_1413_qids_1480_1481_1482_1483_1484 | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q1482](#q1482) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 42,542 | 0928_1413_qids_1480_1481_1482_1483_1484 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1483](#q1483) | ✅ PASS | ✅ 正确 | 6 | 9 | 53,047 | 0928_1413_qids_1480_1481_1482_1483_1484 | 数值一致（容差 1e-9） |
+| [q1484](#q1484) | ✅ PASS | ✅ 正确 | 5 | 7 | 39,145 | 0928_1413_qids_1480_1481_1482_1483_1484 | 数值一致（容差 1e-9） |
+| [q1486](#q1486) | ✅ PASS | ✅ 正确 | 6 | 8 | 47,214 | 0928_1419_qids_1486_1490_1493_1498_1500 | 数值一致（容差 1e-9） |
+| [q1490](#q1490) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 39,331 | 0928_1419_qids_1486_1490_1493_1498_1500 | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q1493](#q1493) | ✅ PASS | ✅ 正确 | 5 | 6 | 37,512 | 0928_1419_qids_1486_1490_1493_1498_1500 | 数值一致（容差 0.000001） |
+| [q1498](#q1498) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 43,973 | 0928_1419_qids_1486_1490_1493_1498_1500 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1500](#q1500) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 7 | 39,602 | 0928_1419_qids_1486_1490_1493_1498_1500 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q1501](#q1501) | ⚠️ UNCERTAIN | 🔁 翻盘 | 4 | 7 | 31,732 | 0928_1427_qids_1501_1505_1506_1507_1509 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q1505](#q1505) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 31,457 | 2 轮（最新 0928_1828_qids_1505） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1506](#q1506) | ✅ PASS | ✅ 正确 | 4 | 7 | 32,438 | 0928_1427_qids_1501_1505_1506_1507_1509 | 文本一致 |
+| [q1507](#q1507) | ✅ PASS | ✅ 正确 | 6 | 9 | 53,489 | 0928_1427_qids_1501_1505_1506_1507_1509 | 文本一致 |
+| [q1509](#q1509) | ✅ PASS | ✅ 正确 | 5 | 8 | 40,317 | 0928_1427_qids_1501_1505_1506_1507_1509 | 数值一致（容差 1e-9） |
+| [q1514](#q1514) | ✅ PASS | ✅ 正确 | 5 | 8 | 45,550 | 0928_1829_qids_1514_1515_1521_1524_1525 | 文本一致 |
+| [q1515](#q1515) | ✅ PASS | ✅ 正确 | 7 | 11 | 78,652 | 0928_1829_qids_1514_1515_1521_1524_1525 | 文本一致 |
+| [q1521](#q1521) | ✅ PASS | ✅ 正确 | 6 | 8 | 53,288 | 0928_1829_qids_1514_1515_1521_1524_1525 | 数值一致（容差 1e-9） |
+| [q1524](#q1524) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,279 | 0928_1829_qids_1514_1515_1521_1524_1525 | 文本一致 |
+| [q1525](#q1525) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 32,564 | 0928_1829_qids_1514_1515_1521_1524_1525 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1526](#q1526) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 42,729 | 0928_1833_qids_1526_1528_1529_1531_1533 | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q1528](#q1528) | ✅ PASS | ✅ 正确 | 8 | 14 | 88,633 | 0928_1833_qids_1526_1528_1529_1531_1533 | 数值一致（容差 1e-9） |
+| [q1529](#q1529) | ❌ FAIL | 🔁 翻盘 | 4 | 5 | 29,637 | 0928_1833_qids_1526_1528_1529_1531_1533 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1531](#q1531) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 44,771 | 0928_1833_qids_1526_1528_1529_1531_1533 | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q1533](#q1533) | ✅ PASS | ✅ 正确 | 6 | 9 | 55,028 | 0928_1833_qids_1526_1528_1529_1531_1533 | 数值一致（容差 1e-9） |
 
 ## 本库数据集缺陷与裁定
 
@@ -58,7 +58,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q1471">
-<summary><b>q1471</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 39,344 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1471</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 39,344 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the ratio of customers who pay in EUR against customers who pay in CZK?
 
@@ -113,7 +113,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN Currency = 'EUR' THEN 1 ELSE 0 END) AS R
 </details>
 
 <details id="q1472">
-<summary><b>q1472</b> · debit_card_specializing · ✅ <b>PASS</b> · 7 步 / 9 工具 · 66,133 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1472</b> · debit_card_specializing · ✅ <b>PASS</b> · 7 步 / 9 工具 · 66,133 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：In 2012, who had the least consumption in LAM?
 
@@ -166,7 +166,7 @@ Evidence SQL: SELECT c.CustomerID FROM customers c JOIN yearmonth y ON c.Custome
 </details>
 
 <details id="q1473">
-<summary><b>q1473</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 11 工具 · 53,841 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1473</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 11 工具 · 53,841 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What was the average monthly consumption of customers in SME for the year 2013?
 
@@ -240,7 +240,7 @@ Evidence SQL: SELECT AVG(ym.Consumption) AS avg_monthly_consumption_2013_SME FRO
 </details>
 
 <details id="q1476">
-<summary><b>q1476</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,978 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1476</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,978 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What was the difference in gas consumption between CZK-paying customers and EUR-paying customers in 2012?
 
@@ -289,7 +289,7 @@ Evidence SQL: SELECT SUM(CASE WHEN c.Currency = 'CZK' THEN y.Consumption ELSE 0 
 </details>
 
 <details id="q1479">
-<summary><b>q1479</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 10 工具 · 57,168 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1479</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 10 工具 · 57,168 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which year recorded the most consumption of gas paid in CZK?
 
@@ -350,7 +350,7 @@ Evidence SQL: SELECT CAST(SUBSTR(y.Date,1,4) AS INTEGER) AS Year FROM yearmonth 
 </details>
 
 <details id="q1480">
-<summary><b>q1480</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 44,863 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1480</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 44,863 tok · 文本一致</summary>
 
 **问题**：What was the gas consumption peak month for SME customers in 2013?
 
@@ -404,7 +404,7 @@ Evidence SQL: SELECT ym.Date AS peak_month, SUM(ym.Consumption) AS total_consump
 </details>
 
 <details id="q1481">
-<summary><b>q1481</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 6 工具 · 32,240 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q1481</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 6 工具 · 32,240 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：What is the difference in the annual average consumption of the customers with the least amount of consumption paid in CZK for 2013 between SME and LAM, LAM and KAM, and KAM and SME?
 
@@ -473,7 +473,7 @@ SELECT
 </details>
 
 <details id="q1482">
-<summary><b>q1482</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 42,542 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1482</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 42,542 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Which of the three segments—SME, LAM and KAM—has the biggest and lowest percentage increases in consumption paid in EUR between 2012 and 2013?
 
@@ -535,7 +535,7 @@ SELECT (SELECT Segment FROM p ORDER BY pct DESC LIMIT 1) AS biggest,
 </details>
 
 <details id="q1483">
-<summary><b>q1483</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 53,047 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1483</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 53,047 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How much did customer 6 consume in total between August and November 2013?
 
@@ -576,7 +576,7 @@ Evidence SQL: SELECT SUM(Consumption) AS total_consumption FROM yearmonth WHERE 
 </details>
 
 <details id="q1484">
-<summary><b>q1484</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 39,145 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1484</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 7 工具 · 39,145 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many more "discount" gas stations does the Czech Republic have compared to Slovakia?
 
@@ -624,7 +624,7 @@ Evidence SQL: SELECT (SELECT COUNT(*) FROM gasstations WHERE Segment = 'Discount
 </details>
 
 <details id="q1486">
-<summary><b>q1486</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 47,214 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1486</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 47,214 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Is it true that more SMEs pay in Czech koruna than in euros? If so, how many more?
 
@@ -687,7 +687,7 @@ Evidence SQL: SELECT COUNT(DISTINCT CASE WHEN Currency='CZK' THEN CustomerID END
 </details>
 
 <details id="q1490">
-<summary><b>q1490</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 39,331 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q1490</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 39,331 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：How many percent of LAM customer consumed more than 46.73?
 
@@ -732,7 +732,7 @@ WHERE c.Segment = 'LAM';
 </details>
 
 <details id="q1493">
-<summary><b>q1493</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 6 工具 · 37,512 tok · 3 轮 · 数值一致（容差 0.000001）</summary>
+<summary><b>q1493</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 6 工具 · 37,512 tok · 数值一致（容差 0.000001）</summary>
 
 **问题**：In February 2012, what percentage of customers consumed more than 528.3?
 
@@ -770,7 +770,7 @@ Evidence SQL: `SELECT CAST(SUM(CASE WHEN Consumption > 528.3 THEN 1 ELSE 0 END) 
 </details>
 
 <details id="q1498">
-<summary><b>q1498</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 43,973 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1498</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 43,973 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the highest monthly consumption in the year 2012?
 
@@ -819,7 +819,7 @@ Evidence SQL: SELECT MAX(Consumption) AS max_monthly_consumption FROM yearmonth 
 </details>
 
 <details id="q1500">
-<summary><b>q1500</b> · debit_card_specializing · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 7 工具 · 39,602 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1500</b> · debit_card_specializing · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 7 工具 · 39,602 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please list the product description of the products consumed in September, 2013.
 
@@ -872,7 +872,7 @@ Evidence SQL: SELECT DISTINCT p.Description FROM transactions_1k t JOIN products
 </details>
 
 <details id="q1501">
-<summary><b>q1501</b> · debit_card_specializing · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 4 步 / 7 工具 · 31,732 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1501</b> · debit_card_specializing · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 4 步 / 7 工具 · 31,732 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please list the countries of the gas stations with transactions taken place in June, 2013.
 
@@ -916,7 +916,7 @@ Evidence SQL: SELECT DISTINCT g.Country FROM transactions_1k AS t JOIN gasstatio
 </details>
 
 <details id="q1505">
-<summary><b>q1505</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 31,457 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1505</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 31,457 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Among the customers who paid in euro, how many of them have a monthly consumption of over 1000?
 
@@ -973,7 +973,7 @@ Evidence SQL: SELECT COUNT(DISTINCT c.CustomerID) AS euro_customers_with_any_mon
 </details>
 
 <details id="q1506">
-<summary><b>q1506</b> · debit_card_specializing · ✅ <b>PASS</b> · 4 步 / 7 工具 · 32,438 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1506</b> · debit_card_specializing · ✅ <b>PASS</b> · 4 步 / 7 工具 · 32,438 tok · 文本一致</summary>
 
 **问题**：Please list the product descriptions of the transactions taken place in the gas stations in the Czech Republic.
 
@@ -1016,7 +1016,7 @@ Evidence SQL: SELECT DISTINCT p.Description FROM transactions_1k AS t JOIN gasst
 </details>
 
 <details id="q1507">
-<summary><b>q1507</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 53,489 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1507</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 53,489 tok · 文本一致</summary>
 
 **问题**：Please list the disparate time of the transactions taken place in the gas stations from chain no. 11.
 
@@ -1069,7 +1069,7 @@ Evidence SQL: SELECT DISTINCT t.Time FROM transactions_1k t JOIN gasstations g O
 </details>
 
 <details id="q1509">
-<summary><b>q1509</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 8 工具 · 40,317 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1509</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 8 工具 · 40,317 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the transactions made in the gas stations in the Czech Republic, how many of them are taken place after 2012/1/1?
 
@@ -1115,7 +1115,7 @@ Evidence SQL: SELECT COUNT(*) AS cnt FROM transactions_1k AS t JOIN gasstations 
 </details>
 
 <details id="q1514">
-<summary><b>q1514</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 8 工具 · 45,550 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1514</b> · debit_card_specializing · ✅ <b>PASS</b> · 5 步 / 8 工具 · 45,550 tok · 文本一致</summary>
 
 **问题**：What kind of currency did the customer paid at 16:25:00 in 2012/8/24?
 
@@ -1167,7 +1167,7 @@ Evidence SQL: SELECT DISTINCT c.Currency FROM transactions_1k t JOIN customers c
 </details>
 
 <details id="q1515">
-<summary><b>q1515</b> · debit_card_specializing · ✅ <b>PASS</b> · 7 步 / 11 工具 · 78,652 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1515</b> · debit_card_specializing · ✅ <b>PASS</b> · 7 步 / 11 工具 · 78,652 tok · 文本一致</summary>
 
 **问题**：What segment did the customer have at 2012/8/23 21:20:00?
 
@@ -1224,7 +1224,7 @@ Evidence SQL: SELECT c.Segment FROM transactions_1k t JOIN customers c ON t.Cust
 </details>
 
 <details id="q1521">
-<summary><b>q1521</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 53,288 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1521</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 53,288 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：For all the transactions happened during 8:00-9:00 in 2012/8/26, how many happened in CZE?
 
@@ -1264,7 +1264,7 @@ Evidence SQL: SELECT COUNT(*) AS cze_transactions_8to9 FROM transactions_1k t JO
 </details>
 
 <details id="q1524">
-<summary><b>q1524</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,279 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1524</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,279 tok · 文本一致</summary>
 
 **问题**：What's the nationality of the customer who spent 548.4 in 2012/8/24?
 
@@ -1313,7 +1313,7 @@ Evidence SQL: SELECT g.Country FROM transactions_1k t JOIN gasstations g ON g.Ga
 </details>
 
 <details id="q1525">
-<summary><b>q1525</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 32,564 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1525</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 32,564 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the percentage of the customers who used EUR in 2012/8/25?
 
@@ -1353,7 +1353,7 @@ Evidence SQL: SELECT 100.0 * COUNT(DISTINCT CASE WHEN c.Currency = 'EUR' THEN t.
 </details>
 
 <details id="q1526">
-<summary><b>q1526</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 42,729 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q1526</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 42,729 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：For the customer who paid 634.8 in 2012/8/25, what was the consumption decrease rate from Year 2012 to 2013?
 
@@ -1416,7 +1416,7 @@ SELECT (CAST((SELECT Tot FROM yr WHERE Yr='2012') - (SELECT Tot FROM yr WHERE Yr
 </details>
 
 <details id="q1528">
-<summary><b>q1528</b> · debit_card_specializing · ✅ <b>PASS</b> · 8 步 / 14 工具 · 88,633 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1528</b> · debit_card_specializing · ✅ <b>PASS</b> · 8 步 / 14 工具 · 88,633 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the percentage of "premium" against the overall segment in Country = "SVK"?
 
@@ -1474,7 +1474,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN Segment = 'Premium' THEN 1 ELSE 0 END) A
 </details>
 
 <details id="q1529">
-<summary><b>q1529</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 5 工具 · 29,637 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1529</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 5 工具 · 29,637 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the amount spent by customer "38508" at the gas stations? How much had the customer spent in January 2012?
 
@@ -1515,7 +1515,7 @@ Evidence SQL: SELECT SUM(Consumption) AS total_spent, SUM(CASE WHEN Date = '2012
 </details>
 
 <details id="q1531">
-<summary><b>q1531</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 44,771 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q1531</b> · debit_card_specializing · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 44,771 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：Who is the top spending customer and how much is the average price per single item purchased by this customer? What currency was being used?
 
@@ -1569,7 +1569,7 @@ WHERE c.CustomerID = (SELECT CustomerID FROM yearmonth GROUP BY CustomerID ORDER
 </details>
 
 <details id="q1533">
-<summary><b>q1533</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 55,028 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1533</b> · debit_card_specializing · ✅ <b>PASS</b> · 6 步 / 9 工具 · 55,028 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：For all the people who paid more than 29.00 per unit of product id No.5. Give their consumption status in the August of 2012.
 

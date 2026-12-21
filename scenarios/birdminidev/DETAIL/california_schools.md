@@ -7,36 +7,36 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q5](#q5) | ✅ PASS | ✅ 正确 | 5 | 8 | 63,058 | 2 轮（最新 0928_1116_qids_5_11_12_17_24） | 数值一致（容差 1e-9） |
-| [q11](#q11) | ✅ PASS | ✅ 正确 | 7 | 12 | 114,001 | 3 轮（最新 0928_1116_qids_5_11_12_17_24） | 结果集一致（与该题 gold 同集） |
-| [q12](#q12) | ✅ PASS | ✅ 正确 | 5 | 8 | 54,440 | 2 轮（最新 0928_1116_qids_5_11_12_17_24） | 数值一致（容差 1e-9） |
-| [q17](#q17) | ✅ PASS | ✅ 正确 | 6 | 9 | 86,459 | 2 轮（最新 0928_1116_qids_5_11_12_17_24） | 结果集一致（与该题 gold 同集） |
-| [q23](#q23) | ✅ PASS | ✅ 正确 | 8 | 14 | 167,866 | 3 轮（最新 0928_1135_qids_23_37_45_82_85） | 文本一致 |
-| [q24](#q24) | ✅ PASS | ✅ 正确 | 8 | 13 | 172,295 | 2 轮（最新 0928_1116_qids_5_11_12_17_24） | 文本一致 |
-| [q25](#q25) | ✅ PASS | ✅ 正确 | 6 | 10 | 80,558 | 2 轮（最新 0928_1118_qids_25_26_27_28_31） | 文本一致 |
-| [q26](#q26) | ✅ PASS | ✅ 正确 | 7 | 14 | 127,784 | 2 轮（最新 0928_1118_qids_25_26_27_28_31） | 文本一致 |
-| [q27](#q27) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 10 | 100,273 | 5 轮（最新 0928_1150_qids_27） | 抽不出可比对的值；按 SOP 裁定为正确（难题） |
-| [q28](#q28) | ✅ PASS | ✅ 正确 | 5 | 8 | 68,204 | 3 轮（最新 0928_1118_qids_25_26_27_28_31） | 结果集一致（与该题 gold 同集） |
-| [q31](#q31) | ✅ PASS | ✅ 正确 | 5 | 8 | 66,793 | 2 轮（最新 0928_1118_qids_25_26_27_28_31） | 数值一致（容差 1e-9） |
-| [q32](#q32) | ✅ PASS | ✅ 正确 | 5 | 8 | 72,370 | 3 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
-| [q36](#q36) | ✅ PASS | ✅ 正确 | 5 | 8 | 61,876 | 2 轮（最新 0928_1123_qids_32_36_39_40_41） | 文本一致 |
-| [q37](#q37) | ✅ PASS | ✅ 正确 | 5 | 9 | 63,682 | 3 轮（最新 0928_1135_qids_23_37_45_82_85） | 文本一致 |
-| [q39](#q39) | ✅ PASS | ✅ 正确 | 5 | 7 | 60,587 | 3 轮（最新 0928_1137_qids_39_41_50_77） | 数值一致（容差 1e-9） |
-| [q40](#q40) | ✅ PASS | ✅ 正确 | 6 | 12 | 85,290 | 2 轮（最新 0928_1123_qids_32_36_39_40_41） | 文本一致 |
-| [q41](#q41) | ✅ PASS | ✅ 正确 | 4 | 6 | 43,753 | 3 轮（最新 0928_1137_qids_39_41_50_77） | 文本一致 |
-| [q45](#q45) | ✅ PASS | ✅ 正确 | 4 | 8 | 48,826 | 2 轮（最新 0928_1135_qids_23_37_45_82_85） | 数值一致（容差 1e-9） |
-| [q46](#q46) | ✅ PASS | ✅ 正确 | 5 | 7 | 66,005 | 2 轮（最新 0928_1127_qids_46_47_48_50_62） | 文本一致 |
-| [q47](#q47) | ✅ PASS | ✅ 正确 | 5 | 8 | 60,827 | 2 轮（最新 0928_1127_qids_46_47_48_50_62） | 数值一致（容差 1e-9） |
-| [q48](#q48) | ✅ PASS | ✅ 正确 | 4 | 7 | 41,810 | 2 轮（最新 0928_1127_qids_46_47_48_50_62） | 数值一致（容差 1e-9） |
-| [q50](#q50) | ✅ PASS | ✅ 正确 | 5 | 8 | 62,891 | 4 轮（最新 0928_1137_qids_39_41_50_77） | 文本一致 |
-| [q62](#q62) | ✅ PASS | ✅ 正确 | 6 | 9 | 84,389 | 2 轮（最新 0928_1127_qids_46_47_48_50_62） | 数值一致（容差 1e-9） |
-| [q72](#q72) | ✅ PASS | ✅ 正确 | 4 | 6 | 47,104 | 4 轮（最新 0929_1118_qids_72_716_1136） | 数值一致（容差 1e-9） |
-| [q77](#q77) | ✅ PASS | ✅ 正确 | 4 | 6 | 46,344 | 3 轮（最新 0928_1137_qids_39_41_50_77） | 数值一致（容差 1e-9） |
-| [q79](#q79) | ✅ PASS | ✅ 正确 | 5 | 7 | 54,306 | 2 轮（最新 0928_1132_qids_72_77_79_83_87） | 数值一致（容差 1e-9） |
-| [q82](#q82) | ✅ PASS | ✅ 正确 | 5 | 8 | 62,306 | 2 轮（最新 0928_1135_qids_23_37_45_82_85） | 文本一致 |
-| [q83](#q83) | ✅ PASS | ✅ 正确 | 8 | 14 | 125,775 | 4 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
-| [q85](#q85) | ✅ PASS | ✅ 正确 | 5 | 8 | 64,686 | 3 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
-| [q87](#q87) | ✅ PASS | ✅ 正确 | 6 | 11 | 96,739 | 2 轮（最新 0928_1132_qids_72_77_79_83_87） | 结果集一致（与该题 gold 同集） |
+| [q5](#q5) | ✅ PASS | ✅ 正确 | 5 | 8 | 63,058 | 0928_1116_qids_5_11_12_17_24 | 数值一致（容差 1e-9） |
+| [q11](#q11) | ✅ PASS | ✅ 正确 | 7 | 12 | 114,001 | 0928_1116_qids_5_11_12_17_24 | 结果集一致（与该题 gold 同集） |
+| [q12](#q12) | ✅ PASS | ✅ 正确 | 5 | 8 | 54,440 | 0928_1116_qids_5_11_12_17_24 | 数值一致（容差 1e-9） |
+| [q17](#q17) | ✅ PASS | ✅ 正确 | 6 | 9 | 86,459 | 0928_1116_qids_5_11_12_17_24 | 结果集一致（与该题 gold 同集） |
+| [q23](#q23) | ✅ PASS | ✅ 正确 | 8 | 14 | 167,866 | 0928_1135_qids_23_37_45_82_85 | 文本一致 |
+| [q24](#q24) | ✅ PASS | ✅ 正确 | 8 | 13 | 172,295 | 0928_1116_qids_5_11_12_17_24 | 文本一致 |
+| [q25](#q25) | ✅ PASS | ✅ 正确 | 6 | 10 | 80,558 | 0928_1118_qids_25_26_27_28_31 | 文本一致 |
+| [q26](#q26) | ✅ PASS | ✅ 正确 | 7 | 14 | 127,784 | 0928_1118_qids_25_26_27_28_31 | 文本一致 |
+| [q27](#q27) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 10 | 100,273 | 3 轮（最新 0928_1150_qids_27） | 抽不出可比对的值；按 SOP 裁定为正确（难题） |
+| [q28](#q28) | ✅ PASS | ✅ 正确 | 5 | 8 | 68,204 | 0928_1118_qids_25_26_27_28_31 | 结果集一致（与该题 gold 同集） |
+| [q31](#q31) | ✅ PASS | ✅ 正确 | 5 | 8 | 66,793 | 0928_1118_qids_25_26_27_28_31 | 数值一致（容差 1e-9） |
+| [q32](#q32) | ✅ PASS | ✅ 正确 | 5 | 8 | 72,370 | 2 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
+| [q36](#q36) | ✅ PASS | ✅ 正确 | 5 | 8 | 61,876 | 0928_1123_qids_32_36_39_40_41 | 文本一致 |
+| [q37](#q37) | ✅ PASS | ✅ 正确 | 5 | 9 | 63,682 | 0928_1135_qids_23_37_45_82_85 | 文本一致 |
+| [q39](#q39) | ✅ PASS | ✅ 正确 | 5 | 7 | 60,587 | 2 轮（最新 0928_1137_qids_39_41_50_77） | 数值一致（容差 1e-9） |
+| [q40](#q40) | ✅ PASS | ✅ 正确 | 6 | 12 | 85,290 | 0928_1123_qids_32_36_39_40_41 | 文本一致 |
+| [q41](#q41) | ✅ PASS | ✅ 正确 | 4 | 6 | 43,753 | 2 轮（最新 0928_1137_qids_39_41_50_77） | 文本一致 |
+| [q45](#q45) | ✅ PASS | ✅ 正确 | 4 | 8 | 48,826 | 0928_1135_qids_23_37_45_82_85 | 数值一致（容差 1e-9） |
+| [q46](#q46) | ✅ PASS | ✅ 正确 | 5 | 7 | 66,005 | 0928_1127_qids_46_47_48_50_62 | 文本一致 |
+| [q47](#q47) | ✅ PASS | ✅ 正确 | 5 | 8 | 60,827 | 0928_1127_qids_46_47_48_50_62 | 数值一致（容差 1e-9） |
+| [q48](#q48) | ✅ PASS | ✅ 正确 | 4 | 7 | 41,810 | 0928_1127_qids_46_47_48_50_62 | 数值一致（容差 1e-9） |
+| [q50](#q50) | ✅ PASS | ✅ 正确 | 5 | 8 | 62,891 | 2 轮（最新 0928_1137_qids_39_41_50_77） | 文本一致 |
+| [q62](#q62) | ✅ PASS | ✅ 正确 | 6 | 9 | 84,389 | 0928_1127_qids_46_47_48_50_62 | 数值一致（容差 1e-9） |
+| [q72](#q72) | ✅ PASS | ✅ 正确 | 4 | 6 | 47,104 | 2 轮（最新 0929_1118_qids_72_716_1136） | 数值一致（容差 1e-9） |
+| [q77](#q77) | ✅ PASS | ✅ 正确 | 4 | 6 | 46,344 | 2 轮（最新 0928_1137_qids_39_41_50_77） | 数值一致（容差 1e-9） |
+| [q79](#q79) | ✅ PASS | ✅ 正确 | 5 | 7 | 54,306 | 0928_1132_qids_72_77_79_83_87 | 数值一致（容差 1e-9） |
+| [q82](#q82) | ✅ PASS | ✅ 正确 | 5 | 8 | 62,306 | 0928_1135_qids_23_37_45_82_85 | 文本一致 |
+| [q83](#q83) | ✅ PASS | ✅ 正确 | 8 | 14 | 125,775 | 2 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
+| [q85](#q85) | ✅ PASS | ✅ 正确 | 5 | 8 | 64,686 | 2 轮（最新 0928_1147_qids_27_32_83_85） | 数值一致（容差 1e-9） |
+| [q87](#q87) | ✅ PASS | ✅ 正确 | 6 | 11 | 96,739 | 0928_1132_qids_72_77_79_83_87 | 结果集一致（与该题 gold 同集） |
 
 ## 本库数据集缺陷与裁定
 
@@ -47,7 +47,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q5">
-<summary><b>q5</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 63,058 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q5</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 63,058 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many schools with an average score in Math greater than 400 in the SAT test are exclusively virtual?
 
@@ -93,7 +93,7 @@ Evidence SQL: SELECT COUNT(*) AS cnt FROM satscores AS s JOIN schools AS sc ON s
 </details>
 
 <details id="q11">
-<summary><b>q11</b> · california_schools · ✅ <b>PASS</b> · 7 步 / 12 工具 · 114,001 tok · 3 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q11</b> · california_schools · ✅ <b>PASS</b> · 7 步 / 12 工具 · 114,001 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Please list the codes of the schools with a total enrollment of over 500.
 
@@ -146,7 +146,7 @@ Evidence SQL: SELECT s.CDSCode FROM frpm AS f INNER JOIN schools AS s ON f.CDSCo
 </details>
 
 <details id="q12">
-<summary><b>q12</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 54,440 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q12</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 54,440 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the schools with an SAT excellence rate of over 0.3, what is the highest eligible free rate for students aged 5-17?
 
@@ -209,7 +209,7 @@ Evidence SQL: SELECT MAX(CAST(f."Free Meal Count (Ages 5-17)" AS REAL) / f."Enro
 </details>
 
 <details id="q17">
-<summary><b>q17</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 9 工具 · 86,459 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q17</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 9 工具 · 86,459 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Rank schools by their average score in Writing where the score is greater than 499, showing their charter numbers.
 
@@ -316,7 +316,7 @@ Evidence SQL: SELECT T2.CharterNum, T1.AvgScrWrite FROM satscores AS T1 INNER JO
 </details>
 
 <details id="q23">
-<summary><b>q23</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 14 工具 · 167,866 tok · 3 轮 · 文本一致</summary>
+<summary><b>q23</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 14 工具 · 167,866 tok · 文本一致</summary>
 
 **问题**：List the names of schools with more than 30 difference in enrollements between K-12 and ages 5-17? Please also give the full street adress of the schools.
 
@@ -368,7 +368,7 @@ Evidence SQL: SELECT s.School, s.Street FROM frpm f JOIN schools s ON s.CDSCode 
 </details>
 
 <details id="q24">
-<summary><b>q24</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 13 工具 · 172,295 tok · 2 轮 · 文本一致</summary>
+<summary><b>q24</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 13 工具 · 172,295 tok · 文本一致</summary>
 
 **问题**：Give the names of the schools with the percent eligible for free meals in K-12 is more than 0.1 and test takers whose test score is greater than or equal to 1500?
 
@@ -420,7 +420,7 @@ Evidence SQL: SELECT GROUP_CONCAT(school, ' | ') AS school_names FROM (SELECT f.
 </details>
 
 <details id="q25">
-<summary><b>q25</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 10 工具 · 80,558 tok · 2 轮 · 文本一致</summary>
+<summary><b>q25</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 10 工具 · 80,558 tok · 文本一致</summary>
 
 **问题**：Name schools in Riverside which the average of average math score for SAT is grater than 400, what is the funding type of these schools?
 
@@ -474,7 +474,7 @@ Evidence SQL: SELECT f."School Name" AS school_name, f."Charter Funding Type" AS
 </details>
 
 <details id="q26">
-<summary><b>q26</b> · california_schools · ✅ <b>PASS</b> · 7 步 / 14 工具 · 127,784 tok · 2 轮 · 文本一致</summary>
+<summary><b>q26</b> · california_schools · ✅ <b>PASS</b> · 7 步 / 14 工具 · 127,784 tok · 文本一致</summary>
 
 **问题**：State the names and full communication address of high schools in Monterey which has more than 800 free or reduced price meals for ages 15-17?
 
@@ -538,7 +538,7 @@ Evidence SQL: SELECT s.School AS School, s.Street AS Street, s.City AS City, s.S
 </details>
 
 <details id="q27">
-<summary><b>q27</b> · california_schools · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 10 工具 · 100,273 tok · 5 轮 · 抽不出可比对的值；按 SOP 裁定为正确（难题）</summary>
+<summary><b>q27</b> · california_schools · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 10 工具 · 100,273 tok · 3 轮 · 抽不出可比对的值；按 SOP 裁定为正确（难题）</summary>
 
 **问题**：What is the average score in writing for the schools that were opened after 1991 or closed before 2000? List the school names along with the score. Also, list the communication number of the schools if there is any.
 
@@ -1097,7 +1097,7 @@ Evidence SQL: SELECT s.School, t.AvgScrWrite, s.Phone FROM schools s JOIN satsco
 </details>
 
 <details id="q28">
-<summary><b>q28</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 68,204 tok · 3 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q28</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 68,204 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Consider the average difference between K-12 enrollment and 15-17 enrollment of schools that are locally funded, list the names and DOC type of schools which has a difference above this average.
 
@@ -1203,7 +1203,7 @@ Evidence SQL: SELECT T2.School, T2.DOCType, T2.DOC, CAST(T1."Enrollment (K-12)" 
 </details>
 
 <details id="q31">
-<summary><b>q31</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 66,793 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q31</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 66,793 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the eligible free rate of the 10th and 11th schools with the highest enrolment for students in grades 1 through 12?
 
@@ -1242,7 +1242,7 @@ Evidence SQL: SELECT "School Name" AS school, "Enrollment (K-12)" AS enrollment,
 </details>
 
 <details id="q32">
-<summary><b>q32</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 72,370 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q32</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 72,370 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the eligible free or reduced price meal rate for the top 5 schools in grades 1-12 with the highest free or reduced price meal count of the schools with the ownership code 66?
 
@@ -1301,7 +1301,7 @@ Evidence SQL: SELECT CAST(f.`FRPM Count (K-12)` AS REAL)/f.`Enrollment (K-12)` A
 </details>
 
 <details id="q36">
-<summary><b>q36</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 61,876 tok · 2 轮 · 文本一致</summary>
+<summary><b>q36</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 61,876 tok · 文本一致</summary>
 
 **问题**：Under whose administration is the school with the highest number of students scoring 1500 or more on the SAT? Indicate their full names.
 
@@ -1353,7 +1353,7 @@ Evidence SQL: SELECT sc.AdmFName1 || ' ' || sc.AdmLName1 AS admin_full_name FROM
 </details>
 
 <details id="q37">
-<summary><b>q37</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 9 工具 · 63,682 tok · 3 轮 · 文本一致</summary>
+<summary><b>q37</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 9 工具 · 63,682 tok · 文本一致</summary>
 
 **问题**：What is the complete address of the school with the lowest excellence rate? Indicate the Street, City, Zip and State.
 
@@ -1396,7 +1396,7 @@ Evidence SQL: SELECT s.Street, s.City, s.Zip, s.State FROM satscores t JOIN scho
 </details>
 
 <details id="q39">
-<summary><b>q39</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 60,587 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q39</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 60,587 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the average number of test takers from Fresno schools that opened between 1/1/1980 and 12/31/1980?
 
@@ -1439,7 +1439,7 @@ WHERE s.County='Fresno' AND s.OpenDate BETWEEN '1980-01-01' AND '1980-12-31';
 </details>
 
 <details id="q40">
-<summary><b>q40</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 12 工具 · 85,290 tok · 2 轮 · 文本一致</summary>
+<summary><b>q40</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 12 工具 · 85,290 tok · 文本一致</summary>
 
 **问题**：What is the telephone number for the school with the lowest average score in reading in Fresno Unified?
 
@@ -1506,7 +1506,7 @@ Evidence SQL: SELECT sc.Phone AS phone FROM satscores s JOIN schools sc ON sc.CD
 </details>
 
 <details id="q41">
-<summary><b>q41</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 43,753 tok · 3 轮 · 文本一致</summary>
+<summary><b>q41</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 43,753 tok · 2 轮 · 文本一致</summary>
 
 **问题**：List the names of virtual schools that are among the top 5 in their respective counties based on average reading scores.
 
@@ -1540,7 +1540,7 @@ Evidence SQL: SELECT SchoolName FROM (SELECT s.School AS SchoolName, RANK() OVER
 </details>
 
 <details id="q45">
-<summary><b>q45</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 8 工具 · 48,826 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q45</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 8 工具 · 48,826 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the average writing score of each of the schools managed by Ricci Ulrich? List the schools and the corresponding average writing scores.
 
@@ -1582,7 +1582,7 @@ Evidence SQL: SELECT s.School, ss.AvgScrWrite FROM schools s JOIN satscores ss O
 </details>
 
 <details id="q46">
-<summary><b>q46</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 66,005 tok · 2 轮 · 文本一致</summary>
+<summary><b>q46</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 66,005 tok · 文本一致</summary>
 
 **问题**：Which state special schools have the highest number of enrollees from grades 1 through 12?
 
@@ -1630,7 +1630,7 @@ Evidence SQL: SELECT s.School AS school_name FROM schools s JOIN frpm f ON s.CDS
 </details>
 
 <details id="q47">
-<summary><b>q47</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 60,827 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q47</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 60,827 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the monthly average number of schools that opened in Alameda County under the jurisdiction of the Elementary School District in 1980?
 
@@ -1678,7 +1678,7 @@ Evidence SQL: SELECT CAST(COUNT(*) AS REAL) / 12 AS monthly_avg FROM schools WHE
 </details>
 
 <details id="q48">
-<summary><b>q48</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 7 工具 · 41,810 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q48</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 7 工具 · 41,810 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?
 
@@ -1726,7 +1726,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN DOC='54' THEN 1 ELSE 0 END) AS REAL) / S
 </details>
 
 <details id="q50">
-<summary><b>q50</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 62,891 tok · 4 轮 · 文本一致</summary>
+<summary><b>q50</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 62,891 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What is the postal street address for the school with the 7th highest Math average? Indicate the school's name.
 
@@ -1780,7 +1780,7 @@ Evidence SQL: SELECT sc.School AS school_name, sc.MailStreet AS postal_street FR
 </details>
 
 <details id="q62">
-<summary><b>q62</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 9 工具 · 84,389 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q62</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 9 工具 · 84,389 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the total number of non-chartered schools in the county of Los Angeles with a percent (%) of eligible free meals for grades 1 through 12 that is less than 0.18%?
 
@@ -1841,7 +1841,7 @@ Evidence SQL: SELECT COUNT(*) AS n FROM schools s JOIN frpm f ON s.CDSCode = f.C
 </details>
 
 <details id="q72">
-<summary><b>q72</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 47,104 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q72</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 47,104 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many students from the ages of 5 to 17 are enrolled at the State Special School school in Fremont for the 2014-2015 academic year?
 
@@ -1898,7 +1898,7 @@ ORDER BY s.School
 </details>
 
 <details id="q77">
-<summary><b>q77</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 46,344 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q77</b> · california_schools · ✅ <b>PASS</b> · 4 步 / 6 工具 · 46,344 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which schools served a grade span of Kindergarten to 9th grade in the county of Los Angeles and what is its Percent (%) Eligible FRPM (Ages 5-17)?
 
@@ -1944,7 +1944,7 @@ Evidence SQL: SELECT s.School, s.GSserved, s.County, f."FRPM Count (Ages 5-17)" 
 </details>
 
 <details id="q79">
-<summary><b>q79</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 54,306 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q79</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 7 工具 · 54,306 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Between San Diego and Santa Barbara, which county offers the most number of schools that does not offer physical building? Indicate the amount.
 
@@ -1983,7 +1983,7 @@ Evidence SQL: SELECT County, COUNT(DISTINCT CDSCode) AS cnt FROM schools WHERE C
 </details>
 
 <details id="q82">
-<summary><b>q82</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 62,306 tok · 2 轮 · 文本一致</summary>
+<summary><b>q82</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 62,306 tok · 文本一致</summary>
 
 **问题**：What is the grade span offered in the school with the highest longitude?
 
@@ -2042,7 +2042,7 @@ Evidence SQL: SELECT GSoffered FROM schools WHERE Longitude IS NOT NULL ORDER BY
 </details>
 
 <details id="q83">
-<summary><b>q83</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 14 工具 · 125,775 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q83</b> · california_schools · ✅ <b>PASS</b> · 8 步 / 14 工具 · 125,775 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Of the schools that offers a magnet program serving a grade span of Kindergarten to 8th grade, how many offers Multiple Provision Types? List the number of cities that offers a Kindergarten to 8th grade span and indicate how many schools are there serving such grade span for each city.
 
@@ -2123,7 +2123,7 @@ Evidence SQL: SELECT (SELECT COUNT(DISTINCT s.CDSCode) FROM schools s JOIN frpm 
 </details>
 
 <details id="q85">
-<summary><b>q85</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 64,686 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q85</b> · california_schools · ✅ <b>PASS</b> · 5 步 / 8 工具 · 64,686 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the Percent (%) Eligible Free (K-12) in the school administered by an administrator whose first name is Alusine. List the district code of the school.
 
@@ -2173,7 +2173,7 @@ WHERE s.AdmFName1 = 'Alusine'
 </details>
 
 <details id="q87">
-<summary><b>q87</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 11 工具 · 96,739 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q87</b> · california_schools · ✅ <b>PASS</b> · 6 步 / 11 工具 · 96,739 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：What are the valid e-mail addresses of the administrator of the school located in the San Bernardino county, City of San Bernardino City Unified that opened between 1/1/2009 to 12/31/2010 whose school types are public Intermediate/Middle Schools and Unified Schools?
 

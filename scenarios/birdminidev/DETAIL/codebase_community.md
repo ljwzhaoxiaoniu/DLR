@@ -7,55 +7,55 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q531](#q531) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,293 | 2 轮（最新 0928_2215_qids_531_532_533_537_539） | 文本一致 |
-| [q532](#q532) | ✅ PASS | ✅ 正确 | 8 | 10 | 115,066 | 2 轮（最新 0928_2215_qids_531_532_533_537_539） | 数值一致（容差 1e-9） |
-| [q533](#q533) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,762 | 3 轮（最新 0928_2218_qids_533） | 数值一致（容差 1e-9） |
-| [q537](#q537) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,503 | 2 轮（最新 0928_2215_qids_531_532_533_537_539） | 数值一致（容差 1e-9） |
-| [q539](#q539) | ✅ PASS | ✅ 正确 | 5 | 8 | 44,925 | 2 轮（最新 0928_2215_qids_531_532_533_537_539） | 文本一致 |
-| [q544](#q544) | ✅ PASS | ✅ 正确 | 5 | 7 | 49,292 | 2 轮（最新 0928_2227_qids_544_547_549_555_557） | 文本一致 |
-| [q547](#q547) | ✅ PASS | ✅ 正确 | 5 | 7 | 47,901 | 2 轮（最新 0928_2227_qids_544_547_549_555_557） | 数值一致（容差 1e-9） |
-| [q549](#q549) | ✅ PASS | ✅ 正确 | 4 | 6 | 30,113 | 2 轮（最新 0928_2227_qids_544_547_549_555_557） | 文本一致 |
-| [q555](#q555) | ✅ PASS | ✅ 正确 | 6 | 8 | 52,531 | 2 轮（最新 0928_2227_qids_544_547_549_555_557） | 数值一致（容差 1e-9） |
-| [q557](#q557) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 58,711 | 2 轮（最新 0928_2227_qids_544_547_549_555_557） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q563](#q563) | ✅ PASS | ✅ 正确 | 7 | 10 | 63,125 | 2 轮（最新 0928_2256_qids_563_565_567_568_571） | 数值一致（容差 1e-9） |
-| [q565](#q565) | ✅ PASS | ✅ 正确 | 7 | 11 | 70,820 | 2 轮（最新 0928_2256_qids_563_565_567_568_571） | 文本一致 |
-| [q567](#q567) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,136 | 2 轮（最新 0928_2256_qids_563_565_567_568_571） | 数值一致（容差 1e-9） |
-| [q568](#q568) | ✅ PASS | ✅ 正确 | 4 | 6 | 31,475 | 2 轮（最新 0928_2256_qids_563_565_567_568_571） | 文本一致 |
-| [q571](#q571) | ✅ PASS | ✅ 正确 | 6 | 10 | 62,917 | 2 轮（最新 0928_2256_qids_563_565_567_568_571） | 数值一致（容差 1e-9） |
-| [q572](#q572) | ✅ PASS | ✅ 正确 | 4 | 6 | 30,470 | 2 轮（最新 0928_2309_qids_572_573_576_578_581） | 数值一致（容差 1e-9） |
-| [q573](#q573) | ✅ PASS | ✅ 正确 | 4 | 5 | 31,159 | 2 轮（最新 0928_2309_qids_572_573_576_578_581） | 文本一致 |
-| [q576](#q576) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,172 | 2 轮（最新 0928_2309_qids_572_573_576_578_581） | 文本一致 |
-| [q578](#q578) | ✅ PASS | ✅ 正确 | 4 | 7 | 33,280 | 2 轮（最新 0928_2309_qids_572_573_576_578_581） | 数值一致（容差 1e-9） |
-| [q581](#q581) | ✅ PASS | ✅ 正确 | 5 | 7 | 44,429 | 2 轮（最新 0928_2309_qids_572_573_576_578_581） | 文本一致 |
-| [q584](#q584) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 47,202 | 3 轮（最新 0928_2320_qids_584_586_587_592_595） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q586](#q586) | ✅ PASS | ✅ 正确 | 6 | 12 | 61,626 | 2 轮（最新 0928_2320_qids_584_586_587_592_595） | 结果集一致（与该题 gold 同集） |
-| [q587](#q587) | ✅ PASS | ✅ 正确 | 7 | 13 | 83,477 | 2 轮（最新 0928_2320_qids_584_586_587_592_595） | 数值一致（容差 1e-9） |
-| [q592](#q592) | ✅ PASS | ✅ 正确 | 5 | 8 | 37,237 | 2 轮（最新 0928_2320_qids_584_586_587_592_595） | 数值一致（容差 1e-9） |
-| [q595](#q595) | ✅ PASS | ✅ 正确 | 4 | 6 | 35,255 | 3 轮（最新 0928_2320_qids_584_586_587_592_595） | 数值一致（容差 1e-9） |
-| [q598](#q598) | ✅ PASS | ✅ 正确 | 4 | 6 | 32,227 | 3 轮（最新 0928_2347_qids_598） | 数值一致（容差 1e-9） |
-| [q604](#q604) | ✅ PASS | ✅ 正确 | 4 | 7 | 34,409 | 2 轮（最新 0928_2344_qids_598_604_629_633_634） | 数值一致（容差 1e-9） |
-| [q629](#q629) | ✅ PASS | ✅ 正确 | 5 | 9 | 43,015 | 2 轮（最新 0928_2344_qids_598_604_629_633_634） | 数值一致（容差 1e-9） |
-| [q633](#q633) | ✅ PASS | ✅ 正确 | 8 | 10 | 72,451 | 3 轮（最新 0928_2344_qids_598_604_629_633_634） | 数值一致（容差 1e-9） |
-| [q634](#q634) | ✅ PASS | ✅ 正确 | 5 | 8 | 48,377 | 3 轮（最新 0928_2344_qids_598_604_629_633_634） | 文本一致 |
-| [q637](#q637) | ✅ PASS | ✅ 正确 | 7 | 15 | 71,464 | 2 轮（最新 0928_2355_qids_637_639_640_665_669） | 文本一致 |
-| [q639](#q639) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 54,833 | 3 轮（最新 0928_2355_qids_637_639_640_665_669） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q640](#q640) | ❌ FAIL | 🔁 翻盘 | 6 | 10 | 58,611 | 3 轮（最新 0928_2355_qids_637_639_640_665_669） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q665](#q665) | ✅ PASS | ✅ 正确 | 6 | 10 | 59,252 | 2 轮（最新 0928_2355_qids_637_639_640_665_669） | 数值一致（容差 0.001） |
-| [q669](#q669) | ✅ PASS | ✅ 正确 | 6 | 9 | 50,715 | 2 轮（最新 0928_2355_qids_637_639_640_665_669） | 文本一致 |
-| [q671](#q671) | ✅ PASS | ✅ 正确 | 7 | 10 | 63,918 | 2 轮（最新 0929_0826_qids_671_672_678_682_683） | 文本一致 |
-| [q672](#q672) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 58,490 | 3 轮（最新 0929_0826_qids_671_672_678_682_683） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q678](#q678) | ✅ PASS | ✅ 正确 | 5 | 9 | 46,133 | 2 轮（最新 0929_0826_qids_671_672_678_682_683） | 数值一致（容差 1e-9） |
-| [q682](#q682) | ❌ FAIL | 🔁 翻盘 | 5 | 9 | 46,893 | 2 轮（最新 0929_0826_qids_671_672_678_682_683） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q683](#q683) | ❌ FAIL | 🔁 翻盘 | 8 | 10 | 82,616 | 3 轮（最新 0929_0826_qids_671_672_678_682_683） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q685](#q685) | ✅ PASS | ✅ 正确 | 6 | 11 | 58,983 | 3 轮（最新 0929_0847_qids_685_687_694_701_704） | 数值一致（容差 1e-9） |
-| [q687](#q687) | ✅ PASS | ✅ 正确 | 4 | 7 | 33,830 | 2 轮（最新 0929_0847_qids_685_687_694_701_704） | 数值一致（容差 1e-9） |
-| [q694](#q694) | ✅ PASS | ✅ 正确 | 6 | 11 | 66,603 | 2 轮（最新 0929_0847_qids_685_687_694_701_704） | 文本一致 |
-| [q701](#q701) | ✅ PASS | ✅ 正确 | 7 | 9 | 67,733 | 2 轮（最新 0929_0847_qids_685_687_694_701_704） | 数值一致（容差 1e-9） |
-| [q704](#q704) | ✅ PASS | ✅ 正确 | 4 | 6 | 29,420 | 2 轮（最新 0929_0847_qids_685_687_694_701_704） | 数值一致（容差 1e-9） |
-| [q705](#q705) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,695 | 2 轮（最新 0929_0850_qids_705_707_710_716） | 数值一致（容差 1e-9） |
-| [q707](#q707) | ✅ PASS | ✅ 正确 | 5 | 7 | 48,100 | 2 轮（最新 0929_0850_qids_705_707_710_716） | 文本一致 |
-| [q710](#q710) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 32,480 | 3 轮（最新 0929_0850_qids_705_707_710_716） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q716](#q716) | ✅ PASS | ✅ 正确 | 5 | 7 | 41,854 | 3 轮（最新 0929_1118_qids_72_716_1136） | 数值一致（容差 1e-9） |
+| [q531](#q531) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,293 | 0928_2215_qids_531_532_533_537_539 | 文本一致 |
+| [q532](#q532) | ✅ PASS | ✅ 正确 | 8 | 10 | 115,066 | 0928_2215_qids_531_532_533_537_539 | 数值一致（容差 1e-9） |
+| [q533](#q533) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,762 | 2 轮（最新 0928_2218_qids_533） | 数值一致（容差 1e-9） |
+| [q537](#q537) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,503 | 0928_2215_qids_531_532_533_537_539 | 数值一致（容差 1e-9） |
+| [q539](#q539) | ✅ PASS | ✅ 正确 | 5 | 8 | 44,925 | 0928_2215_qids_531_532_533_537_539 | 文本一致 |
+| [q544](#q544) | ✅ PASS | ✅ 正确 | 5 | 7 | 49,292 | 0928_2227_qids_544_547_549_555_557 | 文本一致 |
+| [q547](#q547) | ✅ PASS | ✅ 正确 | 5 | 7 | 47,901 | 0928_2227_qids_544_547_549_555_557 | 数值一致（容差 1e-9） |
+| [q549](#q549) | ✅ PASS | ✅ 正确 | 4 | 6 | 30,113 | 0928_2227_qids_544_547_549_555_557 | 文本一致 |
+| [q555](#q555) | ✅ PASS | ✅ 正确 | 6 | 8 | 52,531 | 0928_2227_qids_544_547_549_555_557 | 数值一致（容差 1e-9） |
+| [q557](#q557) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 58,711 | 0928_2227_qids_544_547_549_555_557 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q563](#q563) | ✅ PASS | ✅ 正确 | 7 | 10 | 63,125 | 0928_2256_qids_563_565_567_568_571 | 数值一致（容差 1e-9） |
+| [q565](#q565) | ✅ PASS | ✅ 正确 | 7 | 11 | 70,820 | 0928_2256_qids_563_565_567_568_571 | 文本一致 |
+| [q567](#q567) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,136 | 0928_2256_qids_563_565_567_568_571 | 数值一致（容差 1e-9） |
+| [q568](#q568) | ✅ PASS | ✅ 正确 | 4 | 6 | 31,475 | 0928_2256_qids_563_565_567_568_571 | 文本一致 |
+| [q571](#q571) | ✅ PASS | ✅ 正确 | 6 | 10 | 62,917 | 0928_2256_qids_563_565_567_568_571 | 数值一致（容差 1e-9） |
+| [q572](#q572) | ✅ PASS | ✅ 正确 | 4 | 6 | 30,470 | 0928_2309_qids_572_573_576_578_581 | 数值一致（容差 1e-9） |
+| [q573](#q573) | ✅ PASS | ✅ 正确 | 4 | 5 | 31,159 | 0928_2309_qids_572_573_576_578_581 | 文本一致 |
+| [q576](#q576) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,172 | 0928_2309_qids_572_573_576_578_581 | 文本一致 |
+| [q578](#q578) | ✅ PASS | ✅ 正确 | 4 | 7 | 33,280 | 0928_2309_qids_572_573_576_578_581 | 数值一致（容差 1e-9） |
+| [q581](#q581) | ✅ PASS | ✅ 正确 | 5 | 7 | 44,429 | 0928_2309_qids_572_573_576_578_581 | 文本一致 |
+| [q584](#q584) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 47,202 | 0928_2320_qids_584_586_587_592_595 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q586](#q586) | ✅ PASS | ✅ 正确 | 6 | 12 | 61,626 | 0928_2320_qids_584_586_587_592_595 | 结果集一致（与该题 gold 同集） |
+| [q587](#q587) | ✅ PASS | ✅ 正确 | 7 | 13 | 83,477 | 0928_2320_qids_584_586_587_592_595 | 数值一致（容差 1e-9） |
+| [q592](#q592) | ✅ PASS | ✅ 正确 | 5 | 8 | 37,237 | 0928_2320_qids_584_586_587_592_595 | 数值一致（容差 1e-9） |
+| [q595](#q595) | ✅ PASS | ✅ 正确 | 4 | 6 | 35,255 | 0928_2320_qids_584_586_587_592_595 | 数值一致（容差 1e-9） |
+| [q598](#q598) | ✅ PASS | ✅ 正确 | 4 | 6 | 32,227 | 2 轮（最新 0928_2347_qids_598） | 数值一致（容差 1e-9） |
+| [q604](#q604) | ✅ PASS | ✅ 正确 | 4 | 7 | 34,409 | 0928_2344_qids_598_604_629_633_634 | 数值一致（容差 1e-9） |
+| [q629](#q629) | ✅ PASS | ✅ 正确 | 5 | 9 | 43,015 | 0928_2344_qids_598_604_629_633_634 | 数值一致（容差 1e-9） |
+| [q633](#q633) | ✅ PASS | ✅ 正确 | 8 | 10 | 72,451 | 0928_2344_qids_598_604_629_633_634 | 数值一致（容差 1e-9） |
+| [q634](#q634) | ✅ PASS | ✅ 正确 | 5 | 8 | 48,377 | 0928_2344_qids_598_604_629_633_634 | 文本一致 |
+| [q637](#q637) | ✅ PASS | ✅ 正确 | 7 | 15 | 71,464 | 0928_2355_qids_637_639_640_665_669 | 文本一致 |
+| [q639](#q639) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 54,833 | 0928_2355_qids_637_639_640_665_669 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q640](#q640) | ❌ FAIL | 🔁 翻盘 | 6 | 10 | 58,611 | 0928_2355_qids_637_639_640_665_669 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q665](#q665) | ✅ PASS | ✅ 正确 | 6 | 10 | 59,252 | 0928_2355_qids_637_639_640_665_669 | 数值一致（容差 0.001） |
+| [q669](#q669) | ✅ PASS | ✅ 正确 | 6 | 9 | 50,715 | 0928_2355_qids_637_639_640_665_669 | 文本一致 |
+| [q671](#q671) | ✅ PASS | ✅ 正确 | 7 | 10 | 63,918 | 0929_0826_qids_671_672_678_682_683 | 文本一致 |
+| [q672](#q672) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 58,490 | 0929_0826_qids_671_672_678_682_683 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q678](#q678) | ✅ PASS | ✅ 正确 | 5 | 9 | 46,133 | 0929_0826_qids_671_672_678_682_683 | 数值一致（容差 1e-9） |
+| [q682](#q682) | ❌ FAIL | 🔁 翻盘 | 5 | 9 | 46,893 | 0929_0826_qids_671_672_678_682_683 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q683](#q683) | ❌ FAIL | 🔁 翻盘 | 8 | 10 | 82,616 | 0929_0826_qids_671_672_678_682_683 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q685](#q685) | ✅ PASS | ✅ 正确 | 6 | 11 | 58,983 | 0929_0847_qids_685_687_694_701_704 | 数值一致（容差 1e-9） |
+| [q687](#q687) | ✅ PASS | ✅ 正确 | 4 | 7 | 33,830 | 0929_0847_qids_685_687_694_701_704 | 数值一致（容差 1e-9） |
+| [q694](#q694) | ✅ PASS | ✅ 正确 | 6 | 11 | 66,603 | 0929_0847_qids_685_687_694_701_704 | 文本一致 |
+| [q701](#q701) | ✅ PASS | ✅ 正确 | 7 | 9 | 67,733 | 0929_0847_qids_685_687_694_701_704 | 数值一致（容差 1e-9） |
+| [q704](#q704) | ✅ PASS | ✅ 正确 | 4 | 6 | 29,420 | 0929_0847_qids_685_687_694_701_704 | 数值一致（容差 1e-9） |
+| [q705](#q705) | ✅ PASS | ✅ 正确 | 5 | 7 | 38,695 | 0929_0850_qids_705_707_710_716 | 数值一致（容差 1e-9） |
+| [q707](#q707) | ✅ PASS | ✅ 正确 | 5 | 7 | 48,100 | 0929_0850_qids_705_707_710_716 | 文本一致 |
+| [q710](#q710) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 32,480 | 0929_0850_qids_705_707_710_716 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q716](#q716) | ✅ PASS | ✅ 正确 | 5 | 7 | 41,854 | 2 轮（最新 0929_1118_qids_72_716_1136） | 数值一致（容差 1e-9） |
 
 ## 本库数据集缺陷与裁定
 
@@ -73,7 +73,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q531">
-<summary><b>q531</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,293 tok · 2 轮 · 文本一致</summary>
+<summary><b>q531</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,293 tok · 文本一致</summary>
 
 **问题**：Which user has a higher reputation, Harlan or Jarrod Dixon?
 
@@ -119,7 +119,7 @@ Evidence SQL: SELECT DisplayName FROM users WHERE DisplayName IN ('Harlan','Jarr
 </details>
 
 <details id="q532">
-<summary><b>q532</b> · codebase_community · ✅ <b>PASS</b> · 8 步 / 10 工具 · 115,066 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q532</b> · codebase_community · ✅ <b>PASS</b> · 8 步 / 10 工具 · 115,066 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Please list the display names of all the users whose accounts were created in the year 2011.
 
@@ -167,7 +167,7 @@ Evidence SQL: SELECT GROUP_CONCAT(DisplayName, ', ') AS names FROM (SELECT Displ
 </details>
 
 <details id="q533">
-<summary><b>q533</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,762 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q533</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,762 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many users last accessed the website after 2014/9/1?
 
@@ -219,7 +219,7 @@ Evidence SQL: SELECT COUNT(*) AS strictly_after FROM users WHERE DATE(LastAccess
 </details>
 
 <details id="q537">
-<summary><b>q537</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,503 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q537</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,503 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many posts does the user csgillespie own?
 
@@ -259,7 +259,7 @@ Evidence SQL: SELECT COUNT(p.Id) AS post_count FROM users u JOIN posts p ON p.Ow
 </details>
 
 <details id="q539">
-<summary><b>q539</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 44,925 tok · 2 轮 · 文本一致</summary>
+<summary><b>q539</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 44,925 tok · 文本一致</summary>
 
 **问题**：Who is the owner of the post "Eliciting priors from experts"?
 
@@ -305,7 +305,7 @@ Evidence SQL: SELECT u.DisplayName FROM posts p JOIN users u ON u.Id = p.OwnerUs
 </details>
 
 <details id="q544">
-<summary><b>q544</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 49,292 tok · 2 轮 · 文本一致</summary>
+<summary><b>q544</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 49,292 tok · 文本一致</summary>
 
 **问题**：What is the display name of the user who last edited the post "Examples for teaching: Correlation does not mean causation"?
 
@@ -359,7 +359,7 @@ WHERE p.Title = 'Examples for teaching: Correlation does not mean causation'
 </details>
 
 <details id="q547">
-<summary><b>q547</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 47,901 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q547</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 47,901 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the posts owned by an elder user, how many of them have a score of over 19?
 
@@ -402,7 +402,7 @@ Evidence SQL: SELECT COUNT(*) AS cnt FROM posts p JOIN users u ON p.OwnerUserId 
 </details>
 
 <details id="q549">
-<summary><b>q549</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 30,113 tok · 2 轮 · 文本一致</summary>
+<summary><b>q549</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 30,113 tok · 文本一致</summary>
 
 **问题**：From which post is the tag "bayesian" excerpted from? Please give the body of the post.
 
@@ -443,7 +443,7 @@ Evidence SQL: SELECT p.Id, p.Body FROM tags t JOIN posts p ON p.Id = t.ExcerptPo
 </details>
 
 <details id="q555">
-<summary><b>q555</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 8 工具 · 52,531 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q555</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 8 工具 · 52,531 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the average score of the posts owned by the user csgillespie?
 
@@ -489,7 +489,7 @@ Evidence SQL: SELECT AVG(CAST(p.Score AS REAL)) AS avg_score FROM posts p JOIN u
 </details>
 
 <details id="q557">
-<summary><b>q557</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 58,711 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q557</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 58,711 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Among the posts with a score of over 5, what is the percentage of them being owned by an elder user?
 
@@ -550,7 +550,7 @@ Evidence SQL: `SELECT 100.0 * (SELECT COUNT(*) FROM posts p JOIN users u ON p.Ow
 </details>
 
 <details id="q563">
-<summary><b>q563</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 10 工具 · 63,125 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q563</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 10 工具 · 63,125 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：User No.3025 gave a comment at 20:29:39 on 2014/4/23 to a post, how many favorite counts did that post get?
 
@@ -596,7 +596,7 @@ Evidence SQL: SELECT p.FavoriteCount FROM comments c JOIN posts p ON c.PostId = 
 </details>
 
 <details id="q565">
-<summary><b>q565</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 11 工具 · 70,820 tok · 2 轮 · 文本一致</summary>
+<summary><b>q565</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 11 工具 · 70,820 tok · 文本一致</summary>
 
 **问题**：User No.23853 gave a comment to a post at 9:08:18 on 2013/7/12, was that post well-finished?
 
@@ -655,7 +655,7 @@ Evidence SQL: SELECT CASE WHEN p.ClosedDate IS NOT NULL AND TRIM(p.ClosedDate) <
 </details>
 
 <details id="q567">
-<summary><b>q567</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,136 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q567</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,136 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：For the user with the display name of "Tiago Pasqualini", how many posts did he/she own?
 
@@ -705,7 +705,7 @@ Evidence SQL: SELECT COUNT(*) AS post_count FROM posts JOIN users ON posts.Owner
 </details>
 
 <details id="q568">
-<summary><b>q568</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 31,475 tok · 2 轮 · 文本一致</summary>
+<summary><b>q568</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 31,475 tok · 文本一致</summary>
 
 **问题**：Provide the display name of the user who made the vote No.6347.
 
@@ -744,7 +744,7 @@ Evidence SQL: SELECT u.DisplayName FROM votes v JOIN users u ON v.UserId = u.Id 
 </details>
 
 <details id="q571">
-<summary><b>q571</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 10 工具 · 62,917 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q571</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 10 工具 · 62,917 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：For the user No.24, how many times is the number of his/her posts compared to his/her votes?
 
@@ -797,7 +797,7 @@ Evidence SQL: SELECT CAST((SELECT COUNT(*) FROM posts WHERE OwnerUserId = 24) AS
 </details>
 
 <details id="q572">
-<summary><b>q572</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 30,470 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q572</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 30,470 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many views did the post titled 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer' get?
 
@@ -839,7 +839,7 @@ Evidence SQL: SELECT ViewCount FROM posts WHERE Title = 'Integration of Weka and
 </details>
 
 <details id="q573">
-<summary><b>q573</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 5 工具 · 31,159 tok · 2 轮 · 文本一致</summary>
+<summary><b>q573</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 5 工具 · 31,159 tok · 文本一致</summary>
 
 **问题**：Write the contents of comments with a score of 17.
 
@@ -887,7 +887,7 @@ Evidence SQL: SELECT Text FROM comments WHERE Score = 17 LIMIT 200
 </details>
 
 <details id="q576">
-<summary><b>q576</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,172 tok · 2 轮 · 文本一致</summary>
+<summary><b>q576</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,172 tok · 文本一致</summary>
 
 **问题**：Name the user that commented 'thank you user93!'
 
@@ -930,7 +930,7 @@ Evidence SQL: SELECT u.DisplayName FROM comments c JOIN users u ON c.UserId = u.
 </details>
 
 <details id="q578">
-<summary><b>q578</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 33,280 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q578</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 33,280 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which user made a post titled 'Understanding what Dassault iSight is doing?' and how much is the reputation of the user?
 
@@ -986,7 +986,7 @@ WHERE p.Title = 'Understanding what Dassault iSight is doing?'
 </details>
 
 <details id="q581">
-<summary><b>q581</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 44,429 tok · 2 轮 · 文本一致</summary>
+<summary><b>q581</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 44,429 tok · 文本一致</summary>
 
 **问题**：Who is the owner of the post titled 'Open source tools for visualizing multi-dimensional data?'
 
@@ -1038,7 +1038,7 @@ Evidence SQL: SELECT u.DisplayName FROM posts p JOIN users u ON u.Id = p.OwnerUs
 </details>
 
 <details id="q584">
-<summary><b>q584</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 47,202 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q584</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 47,202 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Write all the comments left by users who edited the post titled 'Why square the difference instead of taking the absolute value in standard deviation?'
 
@@ -1094,7 +1094,7 @@ Evidence SQL: SELECT GROUP_CONCAT(Comment, ' | ') AS EditNotes FROM (SELECT ph.C
 </details>
 
 <details id="q586">
-<summary><b>q586</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 12 工具 · 61,626 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q586</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 12 工具 · 61,626 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Which user added a bounty amount of 50 to the post title mentioning variance?
 
@@ -1151,7 +1151,7 @@ Evidence SQL: SELECT u.DisplayName FROM votes v JOIN posts p ON v.PostId = p.Id 
 </details>
 
 <details id="q587">
-<summary><b>q587</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 13 工具 · 83,477 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q587</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 13 工具 · 83,477 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Calculate the average view count of each post tagged as 'humor' and list the title and the comment of each post.
 
@@ -1213,7 +1213,7 @@ Evidence SQL: SELECT p.Title, c.Text AS Comment, (SELECT CAST(AVG(ViewCount) AS 
 </details>
 
 <details id="q592">
-<summary><b>q592</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 37,237 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q592</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 37,237 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many users are awarded with more than 5 badges?
 
@@ -1262,7 +1262,7 @@ Evidence SQL: SELECT COUNT(*) AS user_count FROM (SELECT UserId FROM badges GROU
 </details>
 
 <details id="q595">
-<summary><b>q595</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 35,255 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q595</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 35,255 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which user have only one post history per post and having at least 1000 views?
 
@@ -1294,7 +1294,7 @@ Evidence SQL: SELECT ph.UserId FROM postHistory ph JOIN posts p ON ph.PostId = p
 </details>
 
 <details id="q598">
-<summary><b>q598</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 32,227 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q598</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 32,227 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the percentage difference of student badges given during 2010 and 2011?
 
@@ -1337,7 +1337,7 @@ Evidence SQL: SELECT (SUM(CASE WHEN substr(Date,1,4)='2010' THEN 1 ELSE 0 END) *
 </details>
 
 <details id="q604">
-<summary><b>q604</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 34,409 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q604</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 34,409 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the average of the up votes and the average user age for users creating more than 10 posts?
 
@@ -1385,7 +1385,7 @@ Evidence SQL: SELECT AVG(UpVotes) AS avg_upvotes, AVG(Age) AS avg_age, COUNT(*) 
 </details>
 
 <details id="q629">
-<summary><b>q629</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 9 工具 · 43,015 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q629</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 9 工具 · 43,015 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Calculate the ratio of votes in 2010 and 2011.
 
@@ -1432,7 +1432,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN strftime('%Y', CreationDate)='2010' THEN
 </details>
 
 <details id="q633">
-<summary><b>q633</b> · codebase_community · ✅ <b>PASS</b> · 8 步 / 10 工具 · 72,451 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q633</b> · codebase_community · ✅ <b>PASS</b> · 8 步 / 10 工具 · 72,451 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which post by slashnick has the most answers count? State the post ID.
 
@@ -1481,7 +1481,7 @@ Evidence SQL: SELECT p.Id FROM users u JOIN posts p ON p.OwnerUserId = u.Id WHER
 </details>
 
 <details id="q634">
-<summary><b>q634</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 48,377 tok · 3 轮 · 文本一致</summary>
+<summary><b>q634</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 8 工具 · 48,377 tok · 文本一致</summary>
 
 **问题**：Among posts by Harvey Motulsky and Noah Snyder, which one has higher popularity?
 
@@ -1538,7 +1538,7 @@ Evidence SQL: SELECT u.DisplayName AS author FROM users u JOIN posts p ON p.Owne
 </details>
 
 <details id="q637">
-<summary><b>q637</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 15 工具 · 71,464 tok · 2 轮 · 文本一致</summary>
+<summary><b>q637</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 15 工具 · 71,464 tok · 文本一致</summary>
 
 **问题**：State all the tags used by Mark Meckes in his posts that doesn't have comments.
 
@@ -1591,7 +1591,7 @@ Evidence SQL: SELECT DISTINCT p.Tags FROM posts p WHERE p.OwnerUserId = (SELECT 
 </details>
 
 <details id="q639">
-<summary><b>q639</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 54,833 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q639</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 54,833 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Based on posts posted by Community, calculate the percentage of posts that use the R language.
 
@@ -1654,7 +1654,7 @@ Evidence SQL: SELECT (SELECT COUNT(*) FROM posts p JOIN users u ON p.OwnerUserId
 </details>
 
 <details id="q640">
-<summary><b>q640</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 10 工具 · 58,611 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q640</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 10 工具 · 58,611 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Calculate the difference in view count from post posted by Mornington and view count from posts posted by Amos.
 
@@ -1712,7 +1712,7 @@ Evidence SQL: SELECT (SELECT COALESCE(SUM(p.ViewCount),0) FROM users u LEFT JOIN
 </details>
 
 <details id="q665">
-<summary><b>q665</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 10 工具 · 59,252 tok · 2 轮 · 数值一致（容差 0.001）</summary>
+<summary><b>q665</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 10 工具 · 59,252 tok · 数值一致（容差 0.001）</summary>
 
 **问题**：What is the average monthly number of links created in 2010 for posts that have no more than 2 answers?
 
@@ -1762,7 +1762,7 @@ Evidence SQL: SELECT CAST(COUNT(*) AS REAL)/12 AS avg_monthly FROM postLinks WHE
 </details>
 
 <details id="q669">
-<summary><b>q669</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 9 工具 · 50,715 tok · 2 轮 · 文本一致</summary>
+<summary><b>q669</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 9 工具 · 50,715 tok · 文本一致</summary>
 
 **问题**：When did 'chl' cast its first vote in a post?
 
@@ -1816,7 +1816,7 @@ Evidence SQL: SELECT MIN(v.CreationDate) AS first_vote_date FROM users u JOIN vo
 </details>
 
 <details id="q671">
-<summary><b>q671</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 10 工具 · 63,918 tok · 2 轮 · 文本一致</summary>
+<summary><b>q671</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 10 工具 · 63,918 tok · 文本一致</summary>
 
 **问题**：What is the display name of the user who acquired the first Autobiographer badge?
 
@@ -1870,7 +1870,7 @@ Evidence SQL: SELECT u.DisplayName FROM users u JOIN badges b ON b.UserId = u.Id
 </details>
 
 <details id="q672">
-<summary><b>q672</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 58,490 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q672</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 58,490 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Among the users located in United Kingdom, how many users whose post have a total favorite amount of 4 or more?
 
@@ -1929,7 +1929,7 @@ Evidence SQL: SELECT COUNT(DISTINCT u.Id) FROM users u JOIN posts p ON p.OwnerUs
 </details>
 
 <details id="q678">
-<summary><b>q678</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 9 工具 · 46,133 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q678</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 9 工具 · 46,133 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Which post by Harvey Motulsky has the most views? Please give the id and title of this post.
 
@@ -1970,7 +1970,7 @@ Evidence SQL: SELECT p.Id, p.Title FROM posts p JOIN users u ON p.OwnerUserId = 
 </details>
 
 <details id="q682">
-<summary><b>q682</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 9 工具 · 46,893 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q682</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 9 工具 · 46,893 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Which is the most valuable post in 2010? Please give its id and the owner's display name.
 
@@ -2012,7 +2012,7 @@ Evidence SQL: SELECT p.Id, u.DisplayName FROM posts p JOIN users u ON p.OwnerUse
 </details>
 
 <details id="q683">
-<summary><b>q683</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 8 步 / 10 工具 · 82,616 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q683</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 8 步 / 10 工具 · 82,616 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the percentage of posts whose owners had a reputation of over 1000 in 2011?
 
@@ -2066,7 +2066,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN u.Reputation > 1000 THEN 1 ELSE 0 END) A
 </details>
 
 <details id="q685">
-<summary><b>q685</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 11 工具 · 58,983 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q685</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 11 工具 · 58,983 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Identify the total views on the post 'Computer Game Datasets'. Name the user who posted it last time.
 
@@ -2117,7 +2117,7 @@ Evidence SQL: SELECT p.ViewCount AS TotalViews, u.DisplayName AS LastEditor FROM
 </details>
 
 <details id="q687">
-<summary><b>q687</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 33,830 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q687</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 7 工具 · 33,830 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many comments were added to the post with the highest score?
 
@@ -2166,7 +2166,7 @@ Evidence SQL: SELECT CommentCount FROM posts ORDER BY Score DESC LIMIT 1;
 </details>
 
 <details id="q694">
-<summary><b>q694</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 11 工具 · 66,603 tok · 2 轮 · 文本一致</summary>
+<summary><b>q694</b> · codebase_community · ✅ <b>PASS</b> · 6 步 / 11 工具 · 66,603 tok · 文本一致</summary>
 
 **问题**：Provide the text of the latest 10 comments to the post with the title 'Analysing wind data with R' and the display name of the user who left it.
 
@@ -2236,7 +2236,7 @@ Evidence SQL: SELECT u.DisplayName AS display_name, c.Text AS comment_text FROM 
 </details>
 
 <details id="q701">
-<summary><b>q701</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 9 工具 · 67,733 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q701</b> · codebase_community · ✅ <b>PASS</b> · 7 步 / 9 工具 · 67,733 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among all the posts posted by the most influential user, identify the percentage with a score above 50.
 
@@ -2292,7 +2292,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN p.Score > 50 THEN 1 ELSE 0 END) AS REAL)
 </details>
 
 <details id="q704">
-<summary><b>q704</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 29,420 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q704</b> · codebase_community · ✅ <b>PASS</b> · 4 步 / 6 工具 · 29,420 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the excerpt post ID and wiki post ID of the tag named sample?
 
@@ -2332,7 +2332,7 @@ Evidence SQL: SELECT ExcerptPostId, WikiPostId FROM tags WHERE TagName = 'sample
 </details>
 
 <details id="q705">
-<summary><b>q705</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,695 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q705</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 38,695 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Give the user's reputation and up vote number of the user that commented "fine, you win :)".
 
@@ -2383,7 +2383,7 @@ Evidence SQL: SELECT u.Reputation, u.UpVotes FROM comments c JOIN users u ON c.U
 </details>
 
 <details id="q707">
-<summary><b>q707</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 48,100 tok · 2 轮 · 文本一致</summary>
+<summary><b>q707</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 48,100 tok · 文本一致</summary>
 
 **问题**：Among the posts with views ranging from 100 to 150, what is the comment with the highest score?
 
@@ -2423,7 +2423,7 @@ Evidence SQL: SELECT c.Text FROM comments c JOIN posts p ON c.PostId = p.Id WHER
 </details>
 
 <details id="q710">
-<summary><b>q710</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 32,480 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q710</b> · codebase_community · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 32,480 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：In posts with 1 comment, how many of the comments have 0 score?
 
@@ -2475,7 +2475,7 @@ Evidence SQL: SELECT COUNT(*) AS answer FROM posts JOIN comments ON comments.Pos
 </details>
 
 <details id="q716">
-<summary><b>q716</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 41,854 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q716</b> · codebase_community · ✅ <b>PASS</b> · 5 步 / 7 工具 · 41,854 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the comments with scores between 5 to 10, what is the percentage of the users with 0 up votes?
 

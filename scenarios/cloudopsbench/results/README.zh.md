@@ -3,7 +3,7 @@
 [English](README.md) | 中文
 
 > 本目录记录 `cloudopsbench` 的**跑题结果**——结构仿 `birdminidev/results/`：**raw 可追溯 + 单轮汇总 + 逐题明细 + 跨轮统计**，随跑随更新。
-> 产生方式：跑题（`dsh_cob/run_one.sh`；批量为串行一次一题——全量 754 例马拉松已跑、留档 230 轮）→ `eval/grade.sh`（上游 evaluation.py 评分）→ `eval/stats.mjs`（重建 [STATS.md](STATS.md) + [../DETAIL.md](../DETAIL.md) + `../DETAIL/<家族>.md`）。
+> 产生方式：跑题（`dsh_cob/run_one.sh`；批量为串行一次一题——全量 754 例已跑、留档 **190 个正式轮 `tsm-v1-*`**；开发轮已于 2026-12-21 清理）→ `eval/grade.sh`（上游 evaluation.py 评分）→ `eval/stats.mjs`（重建 [STATS.md](STATS.md) + [../DETAIL.md](../DETAIL.md) + `../DETAIL/<家族>.md`）。
 
 ## 结构
 

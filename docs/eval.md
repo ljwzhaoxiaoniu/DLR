@@ -84,7 +84,7 @@ bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/r
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
-- 2 lanes × 4 cases per batch (memory constraint); **420 rounds** archived; result **coverage 754/754 · JRA 753/754 (99.87%)**; process scores MC 0.996 / EOC 0.980 / ECR 0.981.
+- 2 lanes × 4 cases per batch (memory constraint); **190 formal rounds** archived (development rounds pruned); result **coverage 754/754 · JRA 753/754 (99.87%)**; process scores MC 0.996 / EOC 0.980 / ECR 0.981.
 - The judging caliber = the **upstream scorer** (CA/FA/JRA + MC/EOC/ECR/EE), not BIRD's three-tier gold/SOP calibers (the COB manifest declares `"grade": "eval/grade.sh"`, and `tsm grade` delegates to that same adapter); `stats.mjs` deduplicates across rounds and takes the latest.
 
 **Discipline (migration period)**:

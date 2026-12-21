@@ -7,18 +7,18 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q1149](#q1149) | ✅ PASS | ✅ 正确 | 4 | 5 | 31,693 | 3 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
-| [q1150](#q1150) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,860 | 3 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
-| [q1152](#q1152) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 44,351 | 3 轮（最新 0929_2039_thrombosis_secA2） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1149](#q1149) | ✅ PASS | ✅ 正确 | 4 | 5 | 31,693 | 2 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
+| [q1150](#q1150) | ✅ PASS | ✅ 正确 | 5 | 7 | 40,860 | 2 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
+| [q1152](#q1152) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 44,351 | 2 轮（最新 0929_2039_thrombosis_secA2） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 | [q1153](#q1153) | ✅ PASS | ✅ 正确 | 5 | 9 | 56,533 | 0929_1838_thrombosis_b1 | 文本一致 |
 | [q1155](#q1155) | ✅ PASS | ✅ 正确 | 6 | 12 | 93,284 | 0929_1838_thrombosis_b1 | 数值一致（容差 1e-9） |
 | [q1156](#q1156) | ✅ PASS | ✅ 正确 | 12 | 24 | 245,499 | 0929_1841_thrombosis_b2 | 数值一致（容差 1e-9） |
 | [q1157](#q1157) | ✅ PASS | ✅ 正确 | 4 | 7 | 34,958 | 0929_1841_thrombosis_b2 | 数值一致（容差 1e-9） |
-| [q1162](#q1162) | ✅ PASS | ✅ 正确 | 6 | 8 | 53,491 | 3 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
+| [q1162](#q1162) | ✅ PASS | ✅ 正确 | 6 | 8 | 53,491 | 2 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
 | [q1164](#q1164) | ✅ PASS | ✅ 正确 | 5 | 10 | 48,124 | 0929_1841_thrombosis_b2 | 数值一致（容差 1e-9） |
 | [q1166](#q1166) | ✅ PASS | ✅ 正确 | 5 | 7 | 50,108 | 2 轮（最新 0929_2035_thrombosis_secB） | 文本一致 |
 | [q1168](#q1168) | ✅ PASS | ✅ 正确 | 15 | 25 | 432,899 | 0929_1844_thrombosis_b3 | 数值一致（容差 1e-9） |
-| [q1169](#q1169) | ✅ PASS | ✅ 正确 | 4 | 6 | 40,850 | 3 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
+| [q1169](#q1169) | ✅ PASS | ✅ 正确 | 4 | 6 | 40,850 | 2 轮（最新 0929_2039_thrombosis_secA2） | 数值一致（容差 1e-9） |
 | [q1171](#q1171) | ✅ PASS | ✅ 正确 | 13 | 23 | 225,479 | 0929_1844_thrombosis_b3 | 数值一致（容差 1e-9） |
 | [q1175](#q1175) | ✅ PASS | ✅ 正确 | 5 | 9 | 61,243 | 2 轮（最新 0929_2035_thrombosis_secB） | 数值一致（容差 1e-9） |
 | [q1179](#q1179) | ✅ PASS | ✅ 正确 | 11 | 22 | 175,899 | 0929_1844_thrombosis_b3 | 数值一致（容差 1e-9） |
@@ -29,7 +29,7 @@
 | [q1195](#q1195) | ✅ PASS | ✅ 正确 | 5 | 9 | 56,952 | 0929_1851_thrombosis_b4 | 数值一致（容差 1e-9） |
 | [q1198](#q1198) | ✅ PASS | ✅ 正确 | 14 | 26 | 279,781 | 0929_1852_thrombosis_b5 | 数值一致（容差 1e-9） |
 | [q1201](#q1201) | ✅ PASS | ✅ 正确 | 5 | 9 | 43,498 | 0929_1852_thrombosis_b5 | 数值一致（容差 1e-9） |
-| [q1205](#q1205) | ❌ FAIL | 🔁 翻盘 | 12 | 25 | 256,876 | 5 轮（最新 0929_2100_thrombosis_q1205b） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1205](#q1205) | ❌ FAIL | 🔁 翻盘 | 12 | 25 | 256,876 | 4 轮（最新 0929_2100_thrombosis_q1205b） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 | [q1208](#q1208) | ✅ PASS | ✅ 正确 | 16 | 34 | 514,347 | 0929_1852_thrombosis_b5 | 数值一致（容差 1e-9） |
 | [q1209](#q1209) | ✅ PASS | ✅ 正确 | 5 | 9 | 58,923 | 2 轮（最新 0929_2035_thrombosis_secB） | 结果集一致（与该题 gold 同集） |
 | [q1220](#q1220) | ✅ PASS | ✅ 正确 | 5 | 9 | 58,609 | 2 轮（最新 0929_2044_thrombosis_secC） | 数值一致（容差 1e-9） |
@@ -47,11 +47,11 @@
 | [q1247](#q1247) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 52,539 | 2 轮（最新 0929_2048_thrombosis_secD） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 | [q1251](#q1251) | ❌ FAIL | 🔁 翻盘 | 5 | 7 | 52,099 | 2 轮（最新 0929_2048_thrombosis_secD） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 | [q1252](#q1252) | ✅ PASS | ✅ 正确 | 4 | 7 | 44,400 | 2 轮（最新 0929_2048_thrombosis_secD） | 数值一致（容差 1e-9） |
-| [q1254](#q1254) | ✅ PASS | ✅ 正确 | 13 | 19 | 229,634 | 2 轮（最新 0929_2048_thrombosis_secD） | 数值一致（容差 1e-9） |
-| [q1255](#q1255) | ✅ PASS | ✅ 正确 | 5 | 7 | 54,373 | 2 轮（最新 0929_2052_thrombosis_secE） | 文本一致 |
-| [q1256](#q1256) | ✅ PASS | ✅ 正确 | 7 | 12 | 97,444 | 2 轮（最新 0929_2052_thrombosis_secE） | 数值一致（容差 1e-9） |
-| [q1257](#q1257) | ✅ PASS | ✅ 正确 | 4 | 7 | 40,963 | 2 轮（最新 0929_2052_thrombosis_secE） | 数值一致（容差 1e-9） |
-| [q1265](#q1265) | ❌ FAIL | 🔁 翻盘 | 7 | 13 | 103,784 | 2 轮（最新 0929_2052_thrombosis_secE） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1254](#q1254) | ✅ PASS | ✅ 正确 | 13 | 19 | 229,634 | 0929_2048_thrombosis_secD | 数值一致（容差 1e-9） |
+| [q1255](#q1255) | ✅ PASS | ✅ 正确 | 5 | 7 | 54,373 | 0929_2052_thrombosis_secE | 文本一致 |
+| [q1256](#q1256) | ✅ PASS | ✅ 正确 | 7 | 12 | 97,444 | 0929_2052_thrombosis_secE | 数值一致（容差 1e-9） |
+| [q1257](#q1257) | ✅ PASS | ✅ 正确 | 4 | 7 | 40,963 | 0929_2052_thrombosis_secE | 数值一致（容差 1e-9） |
+| [q1265](#q1265) | ❌ FAIL | 🔁 翻盘 | 7 | 13 | 103,784 | 0929_2052_thrombosis_secE | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 | [q1267](#q1267) | ✅ PASS | ✅ 正确 | 8 | 13 | 103,881 | 2 轮（最新 0929_2052_thrombosis_secE） | 数值一致（容差 1e-9） |
 | [q1270](#q1270) | ✅ PASS | ✅ 正确 | 9 | 16 | 129,731 | 0929_1919_thrombosis_b10 | 数值一致（容差 1e-9） |
 | [q1275](#q1275) | ✅ PASS | ✅ 正确 | 13 | 22 | 257,907 | 0929_1919_thrombosis_b10 | 数值一致（容差 1e-9） |
@@ -72,7 +72,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q1149">
-<summary><b>q1149</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 5 工具 · 31,693 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1149</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 5 工具 · 31,693 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Are there more in-patient or outpatient who were male? What is the deviation in percentage?
 
@@ -123,7 +123,7 @@ Evidence SQL: SELECT SUM(CASE WHEN Admission='+' THEN 1 ELSE 0 END) AS male_inpa
 </details>
 
 <details id="q1150">
-<summary><b>q1150</b> · thrombosis_prediction · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,860 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1150</b> · thrombosis_prediction · ✅ <b>PASS</b> · 5 步 / 7 工具 · 40,860 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the percentage of female patient were born after 1930?
 
@@ -157,7 +157,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN Birthday > '1930-12-31' THEN 1 ELSE 0 EN
 </details>
 
 <details id="q1152">
-<summary><b>q1152</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 44,351 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1152</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 7 工具 · 44,351 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the ratio of outpatient to inpatient followed up treatment among all the 'SLE' diagnosed patient?
 
@@ -488,7 +488,7 @@ Evidence SQL: SELECT T1.ID, T1.SEX, T1.Diagnosis FROM Patient T1 INNER JOIN Exam
 </details>
 
 <details id="q1162">
-<summary><b>q1162</b> · thrombosis_prediction · ✅ <b>PASS</b> · 6 步 / 8 工具 · 53,491 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1162</b> · thrombosis_prediction · ✅ <b>PASS</b> · 6 步 / 8 工具 · 53,491 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many female patients who came at the hospital in 1997 was immediately followed at the outpatient clinic?
 
@@ -711,7 +711,7 @@ Evidence SQL: SELECT P.ID AS patient_id, P.Birthday, P."First Date" AS first_arr
 </details>
 
 <details id="q1169">
-<summary><b>q1169</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 6 工具 · 40,850 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1169</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 6 工具 · 40,850 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the ratio of male to female patients among all those with abnormal uric acid counts?
 
@@ -1326,7 +1326,7 @@ Evidence SQL: SELECT CAST(SUM(CASE WHEN SEX='F' THEN 1 ELSE 0 END) AS REAL)*100/
 </details>
 
 <details id="q1205">
-<summary><b>q1205</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 12 步 / 25 工具 · 256,876 tok · 5 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1205</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 12 步 / 25 工具 · 256,876 tok · 4 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Was the patient with the number 57266's uric acid within a normal range?
 
@@ -2503,7 +2503,7 @@ Evidence SQL: SELECT COUNT(*) AS cnt FROM Laboratory l JOIN Examination e ON l.I
 </details>
 
 <details id="q1254">
-<summary><b>q1254</b> · thrombosis_prediction · ✅ <b>PASS</b> · 13 步 / 19 工具 · 229,634 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1254</b> · thrombosis_prediction · ✅ <b>PASS</b> · 13 步 / 19 工具 · 229,634 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many patients with a normal Ig A level came to the hospital after 1990/1/1?
 
@@ -2569,7 +2569,7 @@ Evidence SQL: SELECT COUNT(*) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON 
 </details>
 
 <details id="q1255">
-<summary><b>q1255</b> · thrombosis_prediction · ✅ <b>PASS</b> · 5 步 / 7 工具 · 54,373 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1255</b> · thrombosis_prediction · ✅ <b>PASS</b> · 5 步 / 7 工具 · 54,373 tok · 文本一致</summary>
 
 **问题**：For the patients with an abnormal Ig M level, what is the most common disease they are diagnosed with?
 
@@ -2621,7 +2621,7 @@ Evidence SQL: SELECT p.Diagnosis AS most_common_disease FROM Laboratory l JOIN P
 </details>
 
 <details id="q1256">
-<summary><b>q1256</b> · thrombosis_prediction · ✅ <b>PASS</b> · 7 步 / 12 工具 · 97,444 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1256</b> · thrombosis_prediction · ✅ <b>PASS</b> · 7 步 / 12 工具 · 97,444 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many patients with a abnormal C-reactive protein don't have their data recorded?
 
@@ -2682,7 +2682,7 @@ Evidence SQL: SELECT COUNT(*) FROM Laboratory L JOIN Patient P ON L.ID = P.ID WH
 </details>
 
 <details id="q1257">
-<summary><b>q1257</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 7 工具 · 40,963 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1257</b> · thrombosis_prediction · ✅ <b>PASS</b> · 4 步 / 7 工具 · 40,963 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the patients whose creatinine level is abnormal, how many of them aren't 70 yet?
 
@@ -2723,7 +2723,7 @@ Evidence SQL: SELECT COUNT(DISTINCT T1.ID) AS cnt FROM Patient T1 INNER JOIN Lab
 </details>
 
 <details id="q1265">
-<summary><b>q1265</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 7 步 / 13 工具 · 103,784 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1265</b> · thrombosis_prediction · ❌ <b>FAIL</b> · 🔁 翻盘 · 7 步 / 13 工具 · 103,784 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：How many patients have a normal level of anti-ribonuclear protein and have been admitted to the hospital?
 

@@ -84,7 +84,7 @@ bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/r
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
-- 2 路 × 4 题/批（内存约束）；全量留档 **420 轮**；结果 **覆盖 754/754 · JRA 753/754（99.87%）**；流程分 MC 0.996 / EOC 0.980 / ECR 0.981。
+- 2 路 × 4 题/批（内存约束）；全量留档 **190 个正式轮**（开发轮已清理）；结果 **覆盖 754/754 · JRA 753/754（99.87%）**；流程分 MC 0.996 / EOC 0.980 / ECR 0.981。
 - 判分口径 = **上游 scorer**（CA/FA/JRA + MC/EOC/ECR/EE），不是 BIRD 那套三层 gold/SOP 判据（COB 清单声明 `"grade": "eval/grade.sh"`，`tsm grade` 委托同一适配器）；`stats.mjs` 跨轮去重取最新。
 
 **纪律**（迁移期）：

@@ -415,7 +415,7 @@ LE  emailservice-deploy（载体）
                             S: phase / restarts / events（离群行）
                             read: GetResources(pods, label_selector=app=emailservice)</pre>
 <p>图只存 <b>schema 级</b>（LE / PE / 锚 / 读法）；实例数据（名字、状态、报文）一律经基准工具实查——<b>模型是导航，不是数据</b>。</p></div>
-<div class="note">这题的链 = 三级协作的结果：清单点名 <code>emailservice</code> 缺 pod → 受害者信号（endpoints / 连通性）→ workload 态 0/1 → 事件 <code>FailedCreate</code>（SA 缺）→ <code>GetAppYAML</code> 收口 = 证据链闭合（JRA / MC / EOC / ECR 全 1）。<a href="DETAIL/boutique-admission.md#case-5">明细</a> · <a href="results/1013_1458_chainhead-verify2c/raw/1013_1458_boutique-admission-5/">raw 日志</a></div>
+<div class="note">这题的链 = 三级协作的结果：清单点名 <code>emailservice</code> 缺 pod → 受害者信号（endpoints / 连通性）→ workload 态 0/1 → 事件 <code>FailedCreate</code>（SA 缺）→ <code>GetAppYAML</code> 收口 = 证据链闭合（JRA / MC / EOC / ECR 全 1）。<a href="DETAIL/boutique-admission.md#case-5">明细</a> · <a href="results/1021_0308_tsm-v1-b122/raw/1021_0309_boutique-admission-5/">raw 日志</a></div>
 `;
 
 const overviewHtml = `<!DOCTYPE html>

@@ -7,58 +7,58 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q340](#q340) | ✅ PASS | ✅ 正确 | 7 | 8 | 171,706 | 4 轮（最新 0929_1308_card_games_q340） | 结果集一致（与该题 gold 同集） |
-| [q341](#q341) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 66,329 | 3 轮（最新 0929_1133_qids_340_341_344_345_346） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q344](#q344) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,333 | 2 轮（最新 0929_1133_qids_340_341_344_345_346） | 数值一致（容差 1e-9） |
-| [q345](#q345) | ✅ PASS | ✅ 正确 | 4 | 6 | 39,379 | 4 轮（最新 0929_1133_qids_340_341_344_345_346） | 文本一致 |
-| [q346](#q346) | ✅ PASS | ✅ 正确 | 7 | 9 | 93,414 | 3 轮（最新 0929_1133_qids_340_341_344_345_346） | 结果集一致（与该题 gold 同集） |
-| [q347](#q347) | ✅ PASS | ✅ 正确 | 8 | 15 | 147,805 | 2 轮（最新 0929_1200_card_games_b2_11） | 结果集一致（与该题 gold 同集） |
-| [q349](#q349) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 8 | 68,495 | 2 轮（最新 0929_1200_card_games_b2_11） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q352](#q352) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 53,733 | 2 轮（最新 0929_1200_card_games_b2_11） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q356](#q356) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,737 | 3 轮（最新 0929_1303_card_games_sec4） | 数值一致（容差 1e-9） |
-| [q358](#q358) | ✅ PASS | ✅ 正确 | 4 | 6 | 41,240 | 2 轮（最新 0929_1200_card_games_b2_11） | 文本一致 |
-| [q366](#q366) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 7 | 58,877 | 3 轮（最新 0929_1200_card_games_b2_11） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q368](#q368) | ✅ PASS | ✅ 正确 | 7 | 9 | 88,147 | 2 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 0.0001） |
-| [q371](#q371) | ❌ FAIL | 🔁 翻盘 | 4 | 6 | 39,912 | 3 轮（最新 0929_1303_card_games_sec4） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q377](#q377) | ✅ PASS | ✅ 正确 | 6 | 8 | 68,963 | 2 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q379](#q379) | ✅ PASS | ✅ 正确 | 8 | 12 | 114,694 | 2 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q383](#q383) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 39,013 | 3 轮（最新 0929_1200_card_games_b2_11） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q391](#q391) | ✅ PASS | ✅ 正确 | 8 | 15 | 115,930 | 3 轮（最新 0929_1200_card_games_b2_11） | 文本一致 |
-| [q397](#q397) | ✅ PASS | ✅ 正确 | 6 | 9 | 86,314 | 3 轮（最新 0929_1200_card_games_b2_11） | 文本一致 |
-| [q402](#q402) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 57,724 | 3 轮（最新 0929_1200_card_games_b2_11） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q405](#q405) | ✅ PASS | ✅ 正确 | 5 | 10 | 42,488 | 2 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q407](#q407) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 9 | 49,158 | 3 轮（最新 0929_1200_card_games_b2_11） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q408](#q408) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,885 | 3 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q409](#q409) | ✅ PASS | ✅ 正确 | 17 | 28 | 397,982 | 2 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q412](#q412) | ✅ PASS | ✅ 正确 | 8 | 14 | 115,988 | 3 轮（最新 0929_1200_card_games_b2_11） | 文本一致 |
-| [q414](#q414) | ✅ PASS | ✅ 正确 | 6 | 10 | 59,813 | 2 轮（最新 0929_1200_card_games_b2_11） | 文本一致 |
-| [q415](#q415) | ✅ PASS | ✅ 正确 | 5 | 8 | 53,604 | 3 轮（最新 0929_1200_card_games_b2_11） | 数值一致（容差 1e-9） |
-| [q416](#q416) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 54,318 | 4 轮（最新 0929_1251_card_games_rerun26b） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
-| [q422](#q422) | ✅ PASS | ✅ 正确 | 6 | 9 | 68,583 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q424](#q424) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,341 | 4 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 0.0001） |
-| [q427](#q427) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,623 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q440](#q440) | ✅ PASS | ✅ 正确 | 5 | 9 | 48,953 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q459](#q459) | ✅ PASS | ✅ 正确 | 5 | 6 | 53,007 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q462](#q462) | ✅ PASS | ✅ 正确 | 6 | 11 | 75,550 | 4 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q465](#q465) | ✅ PASS | ✅ 正确 | 7 | 11 | 106,065 | 4 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q466](#q466) | ✅ PASS | ✅ 正确 | 8 | 12 | 111,564 | 4 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
-| [q468](#q468) | ✅ PASS | ✅ 正确 | 6 | 9 | 60,552 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q469](#q469) | ✅ PASS | ✅ 正确 | 8 | 10 | 122,139 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q472](#q472) | ✅ PASS | ✅ 正确 | 6 | 8 | 54,231 | 4 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
-| [q473](#q473) | ✅ PASS | ✅ 正确 | 4 | 6 | 41,597 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q474](#q474) | ✅ PASS | ✅ 正确 | 5 | 7 | 43,100 | 4 轮（最新 0929_1303_card_games_sec4） | 数值一致（容差 1e-9） |
-| [q477](#q477) | ✅ PASS | ✅ 正确 | 5 | 8 | 59,531 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q479](#q479) | ✅ PASS | ✅ 正确 | 6 | 10 | 74,721 | 3 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
-| [q480](#q480) | ✅ PASS | ✅ 正确 | 5 | 8 | 58,541 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q483](#q483) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 9 | 77,610 | 4 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q484](#q484) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 8 | 60,236 | 4 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q486](#q486) | ✅ PASS | ✅ 正确 | 6 | 8 | 71,495 | 3 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 0.001） |
-| [q487](#q487) | ✅ PASS | ✅ 正确 | 7 | 11 | 94,855 | 3 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
-| [q518](#q518) | ✅ PASS | ✅ 正确 | 8 | 13 | 138,255 | 6 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q522](#q522) | ✅ PASS | ✅ 正确 | 6 | 9 | 77,228 | 3 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q528](#q528) | ✅ PASS | ✅ 正确 | 11 | 18 | 217,649 | 6 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
-| [q529](#q529) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 8 | 53,719 | 4 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q530](#q530) | ✅ PASS | ✅ 正确 | 5 | 9 | 62,824 | 7 轮（最新 0929_1251_card_games_rerun26b） | 结果集一致（与该题 gold 同集） |
+| [q340](#q340) | ✅ PASS | ✅ 正确 | 7 | 8 | 171,706 | 3 轮（最新 0929_1308_card_games_q340） | 结果集一致（与该题 gold 同集） |
+| [q341](#q341) | ❌ FAIL | 🔁 翻盘 | 6 | 8 | 66,329 | 0929_1133_qids_340_341_344_345_346 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q344](#q344) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,333 | 0929_1133_qids_340_341_344_345_346 | 数值一致（容差 1e-9） |
+| [q345](#q345) | ✅ PASS | ✅ 正确 | 4 | 6 | 39,379 | 0929_1133_qids_340_341_344_345_346 | 文本一致 |
+| [q346](#q346) | ✅ PASS | ✅ 正确 | 7 | 9 | 93,414 | 0929_1133_qids_340_341_344_345_346 | 结果集一致（与该题 gold 同集） |
+| [q347](#q347) | ✅ PASS | ✅ 正确 | 8 | 15 | 147,805 | 0929_1200_card_games_b2_11 | 结果集一致（与该题 gold 同集） |
+| [q349](#q349) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 8 | 68,495 | 0929_1200_card_games_b2_11 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q352](#q352) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 53,733 | 0929_1200_card_games_b2_11 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q356](#q356) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,737 | 2 轮（最新 0929_1303_card_games_sec4） | 数值一致（容差 1e-9） |
+| [q358](#q358) | ✅ PASS | ✅ 正确 | 4 | 6 | 41,240 | 0929_1200_card_games_b2_11 | 文本一致 |
+| [q366](#q366) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 7 | 58,877 | 0929_1200_card_games_b2_11 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q368](#q368) | ✅ PASS | ✅ 正确 | 7 | 9 | 88,147 | 0929_1200_card_games_b2_11 | 数值一致（容差 0.0001） |
+| [q371](#q371) | ❌ FAIL | 🔁 翻盘 | 4 | 6 | 39,912 | 2 轮（最新 0929_1303_card_games_sec4） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q377](#q377) | ✅ PASS | ✅ 正确 | 6 | 8 | 68,963 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q379](#q379) | ✅ PASS | ✅ 正确 | 8 | 12 | 114,694 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q383](#q383) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 39,013 | 0929_1200_card_games_b2_11 | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q391](#q391) | ✅ PASS | ✅ 正确 | 8 | 15 | 115,930 | 0929_1200_card_games_b2_11 | 文本一致 |
+| [q397](#q397) | ✅ PASS | ✅ 正确 | 6 | 9 | 86,314 | 0929_1200_card_games_b2_11 | 文本一致 |
+| [q402](#q402) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 57,724 | 0929_1200_card_games_b2_11 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q405](#q405) | ✅ PASS | ✅ 正确 | 5 | 10 | 42,488 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q407](#q407) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 9 | 49,158 | 0929_1200_card_games_b2_11 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q408](#q408) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,885 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q409](#q409) | ✅ PASS | ✅ 正确 | 17 | 28 | 397,982 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q412](#q412) | ✅ PASS | ✅ 正确 | 8 | 14 | 115,988 | 0929_1200_card_games_b2_11 | 文本一致 |
+| [q414](#q414) | ✅ PASS | ✅ 正确 | 6 | 10 | 59,813 | 0929_1200_card_games_b2_11 | 文本一致 |
+| [q415](#q415) | ✅ PASS | ✅ 正确 | 5 | 8 | 53,604 | 0929_1200_card_games_b2_11 | 数值一致（容差 1e-9） |
+| [q416](#q416) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 54,318 | 2 轮（最新 0929_1251_card_games_rerun26b） | 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题） |
+| [q422](#q422) | ✅ PASS | ✅ 正确 | 6 | 9 | 68,583 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q424](#q424) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,341 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 0.0001） |
+| [q427](#q427) | ✅ PASS | ✅ 正确 | 6 | 8 | 55,623 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q440](#q440) | ✅ PASS | ✅ 正确 | 5 | 9 | 48,953 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q459](#q459) | ✅ PASS | ✅ 正确 | 5 | 6 | 53,007 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q462](#q462) | ✅ PASS | ✅ 正确 | 6 | 11 | 75,550 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q465](#q465) | ✅ PASS | ✅ 正确 | 7 | 11 | 106,065 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q466](#q466) | ✅ PASS | ✅ 正确 | 8 | 12 | 111,564 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
+| [q468](#q468) | ✅ PASS | ✅ 正确 | 6 | 9 | 60,552 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q469](#q469) | ✅ PASS | ✅ 正确 | 8 | 10 | 122,139 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q472](#q472) | ✅ PASS | ✅ 正确 | 6 | 8 | 54,231 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
+| [q473](#q473) | ✅ PASS | ✅ 正确 | 4 | 6 | 41,597 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q474](#q474) | ✅ PASS | ✅ 正确 | 5 | 7 | 43,100 | 3 轮（最新 0929_1303_card_games_sec4） | 数值一致（容差 1e-9） |
+| [q477](#q477) | ✅ PASS | ✅ 正确 | 5 | 8 | 59,531 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q479](#q479) | ✅ PASS | ✅ 正确 | 6 | 10 | 74,721 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
+| [q480](#q480) | ✅ PASS | ✅ 正确 | 5 | 8 | 58,541 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q483](#q483) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 9 | 77,610 | 2 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q484](#q484) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 8 | 60,236 | 2 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q486](#q486) | ✅ PASS | ✅ 正确 | 6 | 8 | 71,495 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 0.001） |
+| [q487](#q487) | ✅ PASS | ✅ 正确 | 7 | 11 | 94,855 | 2 轮（最新 0929_1251_card_games_rerun26b） | 数值一致（容差 1e-9） |
+| [q518](#q518) | ✅ PASS | ✅ 正确 | 8 | 13 | 138,255 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q522](#q522) | ✅ PASS | ✅ 正确 | 6 | 9 | 77,228 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q528](#q528) | ✅ PASS | ✅ 正确 | 11 | 18 | 217,649 | 2 轮（最新 0929_1251_card_games_rerun26b） | 文本一致 |
+| [q529](#q529) | ⚠️ UNCERTAIN | 🔁 翻盘 | 6 | 8 | 53,719 | 2 轮（最新 0929_1251_card_games_rerun26b） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q530](#q530) | ✅ PASS | ✅ 正确 | 5 | 9 | 62,824 | 2 轮（最新 0929_1251_card_games_rerun26b） | 结果集一致（与该题 gold 同集） |
 
 ## 本库数据集缺陷与裁定
 
@@ -80,7 +80,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q340">
-<summary><b>q340</b> · card_games · ✅ <b>PASS</b> · 7 步 / 8 工具 · 171,706 tok · 4 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q340</b> · card_games · ✅ <b>PASS</b> · 7 步 / 8 工具 · 171,706 tok · 3 轮 · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Which are the cards that have incredibly powerful foils.
 
@@ -147,7 +147,7 @@ Evidence SQL: SELECT id FROM cards WHERE cardKingdomFoilId IS NOT NULL AND cardK
 </details>
 
 <details id="q341">
-<summary><b>q341</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 66,329 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q341</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 8 工具 · 66,329 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What are the borderless cards available without powerful foils?
 
@@ -192,7 +192,7 @@ Evidence SQL: SELECT COUNT(DISTINCT name) FROM cards WHERE borderColor = 'border
 </details>
 
 <details id="q344">
-<summary><b>q344</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,333 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q344</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,333 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：List all the mythic rarity print cards banned in gladiator format.
 
@@ -238,7 +238,7 @@ Evidence SQL: SELECT group_concat(id, ' | ') FROM (SELECT c.id FROM cards c JOIN
 </details>
 
 <details id="q345">
-<summary><b>q345</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 39,379 tok · 4 轮 · 文本一致</summary>
+<summary><b>q345</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 39,379 tok · 文本一致</summary>
 
 **问题**：For artifact type of cards that do not have multiple faces on the same card, state its legalities status for vintage play format.
 
@@ -284,7 +284,7 @@ Evidence SQL: SELECT l.status, COUNT(DISTINCT c.uuid) AS cnt FROM cards c JOIN l
 </details>
 
 <details id="q346">
-<summary><b>q346</b> · card_games · ✅ <b>PASS</b> · 7 步 / 9 工具 · 93,414 tok · 3 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q346</b> · card_games · ✅ <b>PASS</b> · 7 步 / 9 工具 · 93,414 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：List all the card id and artist with unknown power which are legal for commander play format.
 
@@ -363,7 +363,7 @@ Evidence SQL: SELECT DISTINCT c.id AS card_id, c.artist FROM cards c JOIN legali
 </details>
 
 <details id="q347">
-<summary><b>q347</b> · card_games · ✅ <b>PASS</b> · 8 步 / 15 工具 · 147,805 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q347</b> · card_games · ✅ <b>PASS</b> · 8 步 / 15 工具 · 147,805 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Find all cards illustrated by Stephen Daniel and describe the text of the ruling of these cards. State if these cards have missing or degraded properties and values.
 
@@ -423,7 +423,7 @@ Evidence SQL: SELECT c.name AS card, c.hasContentWarning AS missing_or_degraded,
 </details>
 
 <details id="q349">
-<summary><b>q349</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 8 工具 · 68,495 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q349</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 8 工具 · 68,495 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Name the card and artist with the most ruling information. Also state if the card is a promotional printing.
 
@@ -483,7 +483,7 @@ FROM top t;
 </details>
 
 <details id="q352">
-<summary><b>q352</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 53,733 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q352</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 53,733 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Calculate the percentage of the cards availabe in Chinese Simplified.
 
@@ -540,7 +540,7 @@ Evidence SQL: SELECT ROUND(CAST(COUNT(DISTINCT uuid) AS REAL) * 100.0 / (SELECT 
 </details>
 
 <details id="q356">
-<summary><b>q356</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,737 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q356</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,737 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many cards have infinite power?
 
@@ -589,7 +589,7 @@ Evidence SQL: SELECT COUNT(*) AS infinite_power_cards FROM cards WHERE power = '
 </details>
 
 <details id="q358">
-<summary><b>q358</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 41,240 tok · 2 轮 · 文本一致</summary>
+<summary><b>q358</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 41,240 tok · 文本一致</summary>
 
 **问题**：What is the border color of card "Ancestor's Chosen"?
 
@@ -631,7 +631,7 @@ Evidence SQL: SELECT DISTINCT name, borderColor FROM cards WHERE name = 'Ancesto
 </details>
 
 <details id="q366">
-<summary><b>q366</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 7 工具 · 58,877 tok · 3 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q366</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 7 工具 · 58,877 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the rule of playing card "Benalish Knight"?
 
@@ -678,7 +678,7 @@ Evidence SQL: SELECT DISTINCT substr(keywords, instr(keywords, ',') + 1) || ' | 
 </details>
 
 <details id="q368">
-<summary><b>q368</b> · card_games · ✅ <b>PASS</b> · 7 步 / 9 工具 · 88,147 tok · 2 轮 · 数值一致（容差 0.0001）</summary>
+<summary><b>q368</b> · card_games · ✅ <b>PASS</b> · 7 步 / 9 工具 · 88,147 tok · 数值一致（容差 0.0001）</summary>
 
 **问题**：What is the percentage of borderless cards?
 
@@ -722,7 +722,7 @@ SELECT COUNT(DISTINCT CASE WHEN borderColor = 'borderless' THEN uuid END) * 100.
 </details>
 
 <details id="q371">
-<summary><b>q371</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 6 工具 · 39,912 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q371</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 6 工具 · 39,912 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the percentage of cards whose language is French among the Story Spotlight cards?
 
@@ -775,7 +775,7 @@ Evidence SQL: SELECT COUNT(DISTINCT CASE WHEN f.language = 'French' THEN c.uuid 
 </details>
 
 <details id="q377">
-<summary><b>q377</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 68,963 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q377</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 68,963 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many cards with original type of "Summon - Angel" have subtype other than "Angel"?
 
@@ -815,7 +815,7 @@ Evidence SQL: SELECT COUNT(*) FROM cards WHERE originalType = 'Summon - Angel' A
 </details>
 
 <details id="q379">
-<summary><b>q379</b> · card_games · ✅ <b>PASS</b> · 8 步 / 12 工具 · 114,694 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q379</b> · card_games · ✅ <b>PASS</b> · 8 步 / 12 工具 · 114,694 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What are the cards belong to duel deck a? List the ID.
 
@@ -872,7 +872,7 @@ Evidence SQL: SELECT id FROM cards WHERE duelDeck = 'a' ORDER BY id
 </details>
 
 <details id="q383">
-<summary><b>q383</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 39,013 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q383</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 39,013 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：How many of the banned cards are white border?
 
@@ -921,7 +921,7 @@ Evidence SQL: SELECT COUNT(DISTINCT c.uuid) AS white_banned_cards FROM cards c J
 </details>
 
 <details id="q391">
-<summary><b>q391</b> · card_games · ✅ <b>PASS</b> · 8 步 / 15 工具 · 115,930 tok · 3 轮 · 文本一致</summary>
+<summary><b>q391</b> · card_games · ✅ <b>PASS</b> · 8 步 / 15 工具 · 115,930 tok · 文本一致</summary>
 
 **问题**：Among the Artifact cards, which are black color and comes with foreign languague translation?
 
@@ -1000,7 +1000,7 @@ Evidence SQL: SELECT DISTINCT c.name FROM cards c JOIN foreign_data f ON f.uuid 
 </details>
 
 <details id="q397">
-<summary><b>q397</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 86,314 tok · 3 轮 · 文本一致</summary>
+<summary><b>q397</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 86,314 tok · 文本一致</summary>
 
 **问题**：What is the mana cost of cards with a normal layout, a 2003 frame version, with a black border color, and available in paper and mtgo?
 
@@ -1043,7 +1043,7 @@ Evidence SQL: SELECT manaCost, COUNT(*) AS printing_count FROM cards WHERE layou
 </details>
 
 <details id="q402">
-<summary><b>q402</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 57,724 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q402</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 57,724 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the percentage of Story Spotlight cards that do not have a text box? List them by their ID.
 
@@ -1091,7 +1091,7 @@ Evidence SQL: SELECT COUNT(*) AS story_spotlight_cards, SUM(CASE WHEN isTextless
 </details>
 
 <details id="q405">
-<summary><b>q405</b> · card_games · ✅ <b>PASS</b> · 5 步 / 10 工具 · 42,488 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q405</b> · card_games · ✅ <b>PASS</b> · 5 步 / 10 工具 · 42,488 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many Brazilian Portuguese translated sets are inside the Commander block?
 
@@ -1136,7 +1136,7 @@ Evidence SQL: SELECT COUNT(DISTINCT s.code) FROM sets s JOIN set_translations t 
 </details>
 
 <details id="q407">
-<summary><b>q407</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 9 工具 · 49,158 tok · 3 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q407</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 9 工具 · 49,158 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：Lists all types of cards in German.
 
@@ -1193,7 +1193,7 @@ Evidence SQL: SELECT COUNT(DISTINCT type) AS german_card_types FROM foreign_data
 </details>
 
 <details id="q408">
-<summary><b>q408</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,885 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q408</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,885 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many unknown power cards contain info about the triggered ability
 
@@ -1243,7 +1243,7 @@ WHERE (c.power IS NULL OR c.power = '*')
 </details>
 
 <details id="q409">
-<summary><b>q409</b> · card_games · ✅ <b>PASS</b> · 17 步 / 28 工具 · 397,982 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q409</b> · card_games · ✅ <b>PASS</b> · 17 步 / 28 工具 · 397,982 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Indicates the number of cards with pre-modern format, ruling text "This is a triggered mana ability." that do not have multiple faces.
 
@@ -1317,7 +1317,7 @@ Evidence SQL: SELECT COUNT(*) AS n FROM cards c WHERE c.side IS NULL AND c.uuid 
 </details>
 
 <details id="q412">
-<summary><b>q412</b> · card_games · ✅ <b>PASS</b> · 8 步 / 14 工具 · 115,988 tok · 3 轮 · 文本一致</summary>
+<summary><b>q412</b> · card_games · ✅ <b>PASS</b> · 8 步 / 14 工具 · 115,988 tok · 文本一致</summary>
 
 **问题**：What is the foreign name of the card in French of type Creature, normal layout and black border color, by artist Matthew D. Wilson?
 
@@ -1371,7 +1371,7 @@ Evidence SQL: SELECT DISTINCT fd.name AS french_name FROM cards c JOIN foreign_d
 </details>
 
 <details id="q414">
-<summary><b>q414</b> · card_games · ✅ <b>PASS</b> · 6 步 / 10 工具 · 59,813 tok · 2 轮 · 文本一致</summary>
+<summary><b>q414</b> · card_games · ✅ <b>PASS</b> · 6 步 / 10 工具 · 59,813 tok · 文本一致</summary>
 
 **问题**：What language is the set of 180 cards that belongs to the Ravnica block translated into?
 
@@ -1422,7 +1422,7 @@ Evidence SQL: SELECT st.language FROM sets s JOIN set_translations st ON st.setC
 </details>
 
 <details id="q415">
-<summary><b>q415</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 53,604 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q415</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 53,604 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What percentage of cards with format commander and legal status do not have a content warning?
 
@@ -1475,7 +1475,7 @@ Evidence SQL: SELECT 100.0 * SUM(CASE WHEN c.hasContentWarning = 0 THEN 1 ELSE 0
 </details>
 
 <details id="q416">
-<summary><b>q416</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 54,318 tok · 4 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
+<summary><b>q416</b> · card_games · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 54,318 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题 · 难题）</summary>
 
 **问题**：What percentage of cards without power are in French?
 
@@ -1522,7 +1522,7 @@ Evidence SQL: SELECT (SELECT COUNT(DISTINCT f.uuid) FROM foreign_data f JOIN car
 </details>
 
 <details id="q422">
-<summary><b>q422</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 68,583 tok · 3 轮 · 文本一致</summary>
+<summary><b>q422</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 68,583 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What is the language of the card with the multiverse number 149934?
 
@@ -1565,7 +1565,7 @@ Evidence SQL: SELECT language FROM foreign_data WHERE multiverseid = 149934
 </details>
 
 <details id="q424">
-<summary><b>q424</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,341 tok · 4 轮 · 数值一致（容差 0.0001）</summary>
+<summary><b>q424</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,341 tok · 2 轮 · 数值一致（容差 0.0001）</summary>
 
 **问题**：What proportion of cards do not have a text box with a normal layout?
 
@@ -1622,7 +1622,7 @@ Evidence SQL: SELECT ROUND(100.0 * SUM(CASE WHEN isTextless = 1 AND layout = 'no
 </details>
 
 <details id="q427">
-<summary><b>q427</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,623 tok · 3 轮 · 文本一致</summary>
+<summary><b>q427</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 55,623 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What languages are available in the set known as Archenemy on the magic card market and having the code ARC?
 
@@ -1669,7 +1669,7 @@ Evidence SQL: SELECT GROUP_CONCAT(language, ', ') FROM (SELECT t.language FROM s
 </details>
 
 <details id="q440">
-<summary><b>q440</b> · card_games · ✅ <b>PASS</b> · 5 步 / 9 工具 · 48,953 tok · 3 轮 · 文本一致</summary>
+<summary><b>q440</b> · card_games · ✅ <b>PASS</b> · 5 步 / 9 工具 · 48,953 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Which foreign language used by "A Pedra Fellwar"?
 
@@ -1725,7 +1725,7 @@ Evidence SQL: SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra F
 </details>
 
 <details id="q459">
-<summary><b>q459</b> · card_games · ✅ <b>PASS</b> · 5 步 / 6 工具 · 53,007 tok · 3 轮 · 文本一致</summary>
+<summary><b>q459</b> · card_games · ✅ <b>PASS</b> · 5 步 / 6 工具 · 53,007 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Which card costs more converted mana, "Serra Angel" or "Shrine Keeper"?
 
@@ -1772,7 +1772,7 @@ Evidence SQL: SELECT name FROM cards WHERE name IN ('Serra Angel','Shrine Keeper
 </details>
 
 <details id="q462">
-<summary><b>q462</b> · card_games · ✅ <b>PASS</b> · 6 步 / 11 工具 · 75,550 tok · 4 轮 · 文本一致</summary>
+<summary><b>q462</b> · card_games · ✅ <b>PASS</b> · 6 步 / 11 工具 · 75,550 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What's the Italian name of the set of cards with "Ancestor's Chosen" is in?
 
@@ -1815,7 +1815,7 @@ Evidence SQL: SELECT st.setCode, st.language, st.translation FROM set_translatio
 </details>
 
 <details id="q465">
-<summary><b>q465</b> · card_games · ✅ <b>PASS</b> · 7 步 / 11 工具 · 106,065 tok · 4 轮 · 文本一致</summary>
+<summary><b>q465</b> · card_games · ✅ <b>PASS</b> · 7 步 / 11 工具 · 106,065 tok · 2 轮 · 文本一致</summary>
 
 **问题**：For the set of cards with "Ancestor's Chosen" in it, is there a Korean version of it?
 
@@ -1880,7 +1880,7 @@ WHERE c.name = 'Ancestor''s Chosen' AND st.language = 'Korean'
 </details>
 
 <details id="q466">
-<summary><b>q466</b> · card_games · ✅ <b>PASS</b> · 8 步 / 12 工具 · 111,564 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q466</b> · card_games · ✅ <b>PASS</b> · 8 步 / 12 工具 · 111,564 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the cards in the set "Hauptset Zehnte Edition", how many of them are designed by Adam Rex?
 
@@ -1926,7 +1926,7 @@ Evidence SQL: SELECT COUNT(*) FROM cards WHERE setCode = '10E' AND artist = 'Ada
 </details>
 
 <details id="q468">
-<summary><b>q468</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 60,552 tok · 3 轮 · 文本一致</summary>
+<summary><b>q468</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 60,552 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What is the Simplified Chinese translation of the name of the set "Eighth Edition"?
 
@@ -1968,7 +1968,7 @@ Evidence SQL: SELECT t.translation FROM sets s JOIN set_translations t ON t.setC
 </details>
 
 <details id="q469">
-<summary><b>q469</b> · card_games · ✅ <b>PASS</b> · 8 步 / 10 工具 · 122,139 tok · 3 轮 · 文本一致</summary>
+<summary><b>q469</b> · card_games · ✅ <b>PASS</b> · 8 步 / 10 工具 · 122,139 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Did the set of cards with "Angel of Mercy" appear on Magic: The Gathering Online?
 
@@ -2037,7 +2037,7 @@ WHERE c.name = 'Angel of Mercy'
 </details>
 
 <details id="q472">
-<summary><b>q472</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 54,231 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q472</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 54,231 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the sets in the block "Ice Age", how many of them have an Italian translation?
 
@@ -2075,7 +2075,7 @@ Evidence SQL: SELECT COUNT(DISTINCT s.code) AS sets_with_italian_translation FRO
 </details>
 
 <details id="q473">
-<summary><b>q473</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 41,597 tok · 3 轮 · 文本一致</summary>
+<summary><b>q473</b> · card_games · ✅ <b>PASS</b> · 4 步 / 6 工具 · 41,597 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Is the set of cards with Adarkar Valkyrie only available outside the United States?
 
@@ -2130,7 +2130,7 @@ Evidence SQL: SELECT DISTINCT s.code, s.name, s.isForeignOnly FROM cards c JOIN 
 </details>
 
 <details id="q474">
-<summary><b>q474</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 43,100 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q474</b> · card_games · ✅ <b>PASS</b> · 5 步 / 7 工具 · 43,100 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the sets of cards that have an Italian translation, how many of them have a base set number of under 100?
 
@@ -2170,7 +2170,7 @@ Evidence SQL: SELECT COUNT(DISTINCT s.code) AS n FROM sets s JOIN set_translatio
 </details>
 
 <details id="q477">
-<summary><b>q477</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 59,531 tok · 3 轮 · 文本一致</summary>
+<summary><b>q477</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 59,531 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Which of these artists have designed a card in the set Coldsnap, Jeremy Jarvis, Aaron Miller or Chippy?
 
@@ -2223,7 +2223,7 @@ Evidence SQL: SELECT DISTINCT c.artist FROM cards c WHERE c.setCode = (SELECT co
 </details>
 
 <details id="q479">
-<summary><b>q479</b> · card_games · ✅ <b>PASS</b> · 6 步 / 10 工具 · 74,721 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q479</b> · card_games · ✅ <b>PASS</b> · 6 步 / 10 工具 · 74,721 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the cards with converted mana cost higher than 5 in the set Coldsnap, how many of them have unknown power?
 
@@ -2291,7 +2291,7 @@ Evidence SQL: SELECT COUNT(*) AS unknown_power_cards FROM cards c JOIN sets s ON
 </details>
 
 <details id="q480">
-<summary><b>q480</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 58,541 tok · 3 轮 · 文本一致</summary>
+<summary><b>q480</b> · card_games · ✅ <b>PASS</b> · 5 步 / 8 工具 · 58,541 tok · 2 轮 · 文本一致</summary>
 
 **问题**：What is the Italian flavor text of the card "Ancestor's Chosen"?
 
@@ -2340,7 +2340,7 @@ Evidence SQL: SELECT c.name, c.setCode, s.name AS set_name, fd.language, fd.flav
 </details>
 
 <details id="q483">
-<summary><b>q483</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 9 工具 · 77,610 tok · 4 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q483</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 9 工具 · 77,610 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please list the Italian text ruling of all the cards in the set Coldsnap.
 
@@ -2539,7 +2539,7 @@ Evidence SQL: SELECT COUNT(*) FROM cards c JOIN sets s ON c.setCode = s.code JOI
 </details>
 
 <details id="q484">
-<summary><b>q484</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 8 工具 · 60,236 tok · 4 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q484</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 8 工具 · 60,236 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please list the Italian names of the cards in the set Coldsnap with the highest converted mana cost.
 
@@ -2597,7 +2597,7 @@ Evidence SQL: SELECT GROUP_CONCAT(fd.name, ' | ') AS italian_names FROM cards c 
 </details>
 
 <details id="q486">
-<summary><b>q486</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 71,495 tok · 3 轮 · 数值一致（容差 0.001）</summary>
+<summary><b>q486</b> · card_games · ✅ <b>PASS</b> · 6 步 / 8 工具 · 71,495 tok · 2 轮 · 数值一致（容差 0.001）</summary>
 
 **问题**：What is the percentage of the cards with a converted mana cost of 7 in the set Coldsnap?
 
@@ -2638,7 +2638,7 @@ Evidence SQL: SELECT COUNT(DISTINCT CASE WHEN c.convertedManaCost = 7 THEN c.uui
 </details>
 
 <details id="q487">
-<summary><b>q487</b> · card_games · ✅ <b>PASS</b> · 7 步 / 11 工具 · 94,855 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q487</b> · card_games · ✅ <b>PASS</b> · 7 步 / 11 工具 · 94,855 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the percentage of incredibly powerful cards in the set Coldsnap?
 
@@ -2698,7 +2698,7 @@ Evidence SQL: SELECT COUNT(DISTINCT CASE WHEN cardKingdomFoilId IS NOT NULL AND 
 </details>
 
 <details id="q518">
-<summary><b>q518</b> · card_games · ✅ <b>PASS</b> · 8 步 / 13 工具 · 138,255 tok · 6 轮 · 文本一致</summary>
+<summary><b>q518</b> · card_games · ✅ <b>PASS</b> · 8 步 / 13 工具 · 138,255 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Which of the play format has the highest number of banned status? Indicate the play format and the names of all the card meet the condition.
 
@@ -2770,7 +2770,7 @@ Evidence SQL: SELECT l.format AS format, c.name AS card_name FROM legalities l J
 </details>
 
 <details id="q522">
-<summary><b>q522</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 77,228 tok · 3 轮 · 文本一致</summary>
+<summary><b>q522</b> · card_games · ✅ <b>PASS</b> · 6 步 / 9 工具 · 77,228 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Which cards are ranked 1st on EDHRec? List all of the cards name and its banned play format.
 
@@ -2809,7 +2809,7 @@ Evidence SQL: SELECT DISTINCT c.name AS card_name, l.format AS banned_play_forma
 </details>
 
 <details id="q528">
-<summary><b>q528</b> · card_games · ✅ <b>PASS</b> · 11 步 / 18 工具 · 217,649 tok · 6 轮 · 文本一致</summary>
+<summary><b>q528</b> · card_games · ✅ <b>PASS</b> · 11 步 / 18 工具 · 217,649 tok · 2 轮 · 文本一致</summary>
 
 **问题**：List the names of all the cards in the set Hour of Devastation and find the formats in which these cards are legal.
 
@@ -2894,7 +2894,7 @@ Evidence SQL: WITH p AS (SELECT c.name AS name, (SELECT GROUP_CONCAT(format,',')
 </details>
 
 <details id="q529">
-<summary><b>q529</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 8 工具 · 53,719 tok · 4 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q529</b> · card_games · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 6 步 / 8 工具 · 53,719 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Find and list the names of sets which doesn't have Japanese translation but have Korean translation.
 
@@ -2933,7 +2933,7 @@ Evidence SQL: SELECT s.name FROM sets s WHERE EXISTS (SELECT 1 FROM set_translat
 </details>
 
 <details id="q530">
-<summary><b>q530</b> · card_games · ✅ <b>PASS</b> · 5 步 / 9 工具 · 62,824 tok · 7 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q530</b> · card_games · ✅ <b>PASS</b> · 5 步 / 9 工具 · 62,824 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：List all the frame styles and cards Allen Williams worked on and find any banned cards if there are any.
 

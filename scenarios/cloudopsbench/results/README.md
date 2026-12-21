@@ -3,7 +3,7 @@
 English | [中文](README.zh.md)
 
 > This directory archives `cloudopsbench`'s **run results** — structured like `birdminidev/results/`: **traceable raw + round summaries + per-case detail + cross-round statistics**, updated as runs happen.
-> Produced by: running questions (`dsh_cob/run_one.sh`; batches run serially, one case at a time — the full 754-case marathon is done, 230 rounds archived) → `eval/grade.sh` (the upstream evaluation.py scores) → `eval/stats.mjs` (rebuilds [STATS.md](STATS.md) + [../DETAIL.md](../DETAIL.md) + `../DETAIL/<family>.md`).
+> Produced by: running questions (`dsh_cob/run_one.sh`; batches run serially, one case at a time — the full 754-case run is archived as **190 formal `tsm-v1-*` rounds**; superseded development rounds were pruned 2026-12-21) → `eval/grade.sh` (the upstream evaluation.py scores) → `eval/stats.mjs` (rebuilds [STATS.md](STATS.md) + [../DETAIL.md](../DETAIL.md) + `../DETAIL/<family>.md`).
 
 ## Structure
 

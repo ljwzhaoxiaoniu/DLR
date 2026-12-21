@@ -60,7 +60,7 @@ dlr-state 形态 = **3 工具**（`state_model_query` 症状→模型切片 / `d
 
 ## 三、应用结果（本场景的模型）
 
-> 数据截至留档**轮次 420**；口径 = 上游 scorer 输出、去重取最新（详见 [DETAIL.md](DETAIL.md) / `results/STATS.md`）。
+> 数据截至留档**正式轮 190 轮**（`tsm-v1-*`；开发轮已于 2026-12-21 清理）；口径 = 上游 scorer 输出、去重取最新（详见 [DETAIL.md](DETAIL.md) / `results/STATS.md`）。
 
 - **覆盖 754/754（100%）**；**JRA 753/754（99.87%）** · CA 753 · FA 754 · **ECR 740/754（98.1%）**；
 - 流程分（均值）：**MC 0.996 · EOC 0.980 · ECR 0.981** · steps 16.1 · invalid 0.8%；
@@ -100,7 +100,7 @@ node scenarios/cloudopsbench/eval/stats.mjs         # 重建 STATS.md / DETAIL.m
 
 ## 五、实测结果
 
-> 与 §三 同源（去重取最新 · 轮次 420）；明细见 `results/STATS.md`。
+> 与 §三 同源（去重取最新 · 正式轮 190 轮留档）；明细见 `results/STATS.md`。
 
 | 指标 | 值 |
 |---|---|

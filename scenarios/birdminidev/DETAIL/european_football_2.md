@@ -7,57 +7,57 @@
 
 | 题号 | 判定 | 评定 | 步数 | 工具 | tokens | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|
-| [q1025](#q1025) | ✅ PASS | ✅ 正确 | 5 | 8 | 65,472 | 3 轮（最新 0928_2045_qids_1025_1028_1029_1030_1031） | 文本一致 |
-| [q1028](#q1028) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 89,955 | 4 轮（最新 0928_2045_qids_1025_1028_1029_1030_1031） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1029](#q1029) | ❌ FAIL | 🔁 翻盘 | 5 | 9 | 50,816 | 3 轮（最新 0928_2045_qids_1025_1028_1029_1030_1031） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1030](#q1030) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,127 | 3 轮（最新 0928_2045_qids_1025_1028_1029_1030_1031） | 文本一致 |
-| [q1031](#q1031) | ✅ PASS | ✅ 正确 | 5 | 8 | 63,210 | 4 轮（最新 0928_2048_qids_1031） | 数值一致（容差 1e-9） |
-| [q1032](#q1032) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,014 | 4 轮（最新 0928_2047_qids_1032_1035_1036_1037_1039） | 数值一致（容差 1e-9） |
-| [q1035](#q1035) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,369 | 3 轮（最新 0928_2047_qids_1032_1035_1036_1037_1039） | 数值一致（容差 1e-9） |
-| [q1036](#q1036) | ✅ PASS | ✅ 正确 | 5 | 8 | 51,222 | 4 轮（最新 0928_2047_qids_1032_1035_1036_1037_1039） | 文本一致 |
-| [q1037](#q1037) | ❌ FAIL | 🔁 翻盘 | 10 | 24 | 199,940 | 3 轮（最新 0928_2047_qids_1032_1035_1036_1037_1039） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1039](#q1039) | ✅ PASS | ✅ 正确 | 6 | 10 | 74,702 | 3 轮（最新 0928_2047_qids_1032_1035_1036_1037_1039） | 数值一致（容差 1e-9） |
-| [q1040](#q1040) | ✅ PASS | ✅ 正确 | 5 | 7 | 59,139 | 2 轮（最新 0928_2113_qids_1040_1042_1044_1048_1057） | 文本一致 |
-| [q1042](#q1042) | ✅ PASS | ✅ 正确 | 4 | 6 | 48,162 | 2 轮（最新 0928_2113_qids_1040_1042_1044_1048_1057） | 文本一致 |
-| [q1044](#q1044) | ✅ PASS | ✅ 正确 | 5 | 6 | 42,606 | 2 轮（最新 0928_2113_qids_1040_1042_1044_1048_1057） | 文本一致 |
-| [q1048](#q1048) | ✅ PASS | ✅ 正确 | 5 | 7 | 55,718 | 2 轮（最新 0928_2113_qids_1040_1042_1044_1048_1057） | 数值一致（容差 1e-9） |
-| [q1057](#q1057) | ✅ PASS | ✅ 正确 | 8 | 12 | 130,070 | 2 轮（最新 0928_2113_qids_1040_1042_1044_1048_1057） | 数值一致（容差 1e-9） |
-| [q1058](#q1058) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 9 | 60,923 | 2 轮（最新 0928_2116_qids_1058_1068_1076_1078_1079） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q1068](#q1068) | ✅ PASS | ✅ 正确 | 5 | 8 | 59,225 | 2 轮（最新 0928_2116_qids_1058_1068_1076_1078_1079） | 数值一致（容差 0.001） |
-| [q1076](#q1076) | ✅ PASS | ✅ 正确 | 5 | 7 | 57,549 | 2 轮（最新 0928_2116_qids_1058_1068_1076_1078_1079） | 数值一致（容差 1e-9） |
-| [q1078](#q1078) | ✅ PASS | ✅ 正确 | 5 | 6 | 43,717 | 2 轮（最新 0928_2116_qids_1058_1068_1076_1078_1079） | 文本一致 |
-| [q1079](#q1079) | ✅ PASS | ✅ 正确 | 5 | 7 | 42,937 | 2 轮（最新 0928_2116_qids_1058_1068_1076_1078_1079） | 文本一致 |
-| [q1080](#q1080) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 56,178 | 2 轮（最新 0928_2124_qids_1080_1084_1088_1091_1092） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1084](#q1084) | ✅ PASS | ✅ 正确 | 7 | 12 | 95,664 | 2 轮（最新 0928_2124_qids_1080_1084_1088_1091_1092） | 数值一致（容差 1e-9） |
-| [q1088](#q1088) | ✅ PASS | ✅ 正确 | 5 | 9 | 74,068 | 2 轮（最新 0928_2124_qids_1080_1084_1088_1091_1092） | 结果集一致（与该题 gold 同集） |
-| [q1091](#q1091) | ✅ PASS | ✅ 正确 | 6 | 9 | 81,847 | 2 轮（最新 0928_2124_qids_1080_1084_1088_1091_1092） | 数值一致（容差 1e-9） |
-| [q1092](#q1092) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,911 | 2 轮（最新 0928_2124_qids_1080_1084_1088_1091_1092） | 文本一致 |
-| [q1094](#q1094) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 61,779 | 3 轮（最新 0928_2128_qids_1094_1096_1098_1102_1103） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1096](#q1096) | ✅ PASS | ✅ 正确 | 7 | 13 | 93,456 | 2 轮（最新 0928_2128_qids_1094_1096_1098_1102_1103） | 数值一致（容差 0.0001） |
-| [q1098](#q1098) | ✅ PASS | ✅ 正确 | 6 | 9 | 63,015 | 2 轮（最新 0928_2128_qids_1094_1096_1098_1102_1103） | 数值一致（容差 1e-9） |
-| [q1102](#q1102) | ✅ PASS | ✅ 正确 | 5 | 7 | 57,245 | 2 轮（最新 0928_2128_qids_1094_1096_1098_1102_1103） | 文本一致 |
-| [q1103](#q1103) | ✅ PASS | ✅ 正确 | 4 | 8 | 42,909 | 2 轮（最新 0928_2128_qids_1094_1096_1098_1102_1103） | 数值一致（容差 1e-9） |
-| [q1105](#q1105) | ✅ PASS | ✅ 正确 | 5 | 9 | 55,190 | 2 轮（最新 0928_2132_qids_1105_1107_1110_1113_1114） | 文本一致 |
-| [q1107](#q1107) | ⚠️ UNCERTAIN | 🔁 翻盘 | 15 | 17 | 219,218 | 3 轮（最新 0928_2132_qids_1105_1107_1110_1113_1114） | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
-| [q1110](#q1110) | ✅ PASS | ✅ 正确 | 5 | 8 | 53,549 | 2 轮（最新 0928_2132_qids_1105_1107_1110_1113_1114） | 文本一致 |
-| [q1113](#q1113) | ✅ PASS | ✅ 正确 | 5 | 7 | 50,655 | 3 轮（最新 0928_2137_qids_1113_1114） | 文本一致 |
-| [q1114](#q1114) | ✅ PASS | ✅ 正确 | 6 | 9 | 68,650 | 4 轮（最新 0928_2140_qids_1114） | 数值一致（容差 1e-9） |
-| [q1115](#q1115) | ❌ FAIL | 🔁 翻盘 | 7 | 10 | 94,991 | 2 轮（最新 0928_2153_qids_1115_1116_1122_1124_1130） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1116](#q1116) | ✅ PASS | ✅ 正确 | 5 | 8 | 43,296 | 2 轮（最新 0928_2153_qids_1115_1116_1122_1124_1130） | 文本一致 |
-| [q1122](#q1122) | ✅ PASS | ✅ 正确 | 5 | 8 | 54,883 | 3 轮（最新 0928_2200_qids_1122） | 文本一致 |
-| [q1124](#q1124) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 74,566 | 3 轮（最新 0928_2153_qids_1115_1116_1122_1124_1130） | 与 gold 不符；按 SOP 裁定为正确（难题） |
-| [q1130](#q1130) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,595 | 2 轮（最新 0928_2153_qids_1115_1116_1122_1124_1130） | 文本一致 |
-| [q1133](#q1133) | ❌ FAIL | 🔁 翻盘 | 9 | 13 | 107,918 | 2 轮（最新 0928_2201_qids_1133_1134_1135_1136_1139） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1134](#q1134) | ✅ PASS | ✅ 正确 | 5 | 7 | 60,026 | 3 轮（最新 0928_2201_qids_1133_1134_1135_1136_1139） | 数值一致（容差 1e-9） |
-| [q1135](#q1135) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 59,652 | 3 轮（最新 0928_2201_qids_1133_1134_1135_1136_1139） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1136](#q1136) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 43,085 | 3 轮（最新 0929_1118_qids_72_716_1136） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1139](#q1139) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,512 | 2 轮（最新 0928_2201_qids_1133_1134_1135_1136_1139） | 数值一致（容差 1e-9） |
-| [q1141](#q1141) | ✅ PASS | ✅ 正确 | 5 | 9 | 57,303 | 2 轮（最新 0928_2205_qids_1141_1144_1145_1146_1147） | 文本一致 |
-| [q1144](#q1144) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 57,723 | 3 轮（最新 0928_2205_qids_1141_1144_1145_1146_1147） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
-| [q1145](#q1145) | ✅ PASS | ✅ 正确 | 6 | 9 | 81,901 | 2 轮（最新 0928_2205_qids_1141_1144_1145_1146_1147） | 文本一致 |
-| [q1146](#q1146) | ✅ PASS | ✅ 正确 | 5 | 7 | 67,668 | 3 轮（最新 0928_2208_qids_1146_1148） | 文本一致 |
-| [q1147](#q1147) | ✅ PASS | ✅ 正确 | 4 | 7 | 45,703 | 2 轮（最新 0928_2205_qids_1141_1144_1145_1146_1147） | 文本一致 |
-| [q1148](#q1148) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 76,158 | 3 轮（最新 0928_2211_qids_1148） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1025](#q1025) | ✅ PASS | ✅ 正确 | 5 | 8 | 65,472 | 0928_2045_qids_1025_1028_1029_1030_1031 | 文本一致 |
+| [q1028](#q1028) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 89,955 | 0928_2045_qids_1025_1028_1029_1030_1031 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1029](#q1029) | ❌ FAIL | 🔁 翻盘 | 5 | 9 | 50,816 | 0928_2045_qids_1025_1028_1029_1030_1031 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1030](#q1030) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,127 | 0928_2045_qids_1025_1028_1029_1030_1031 | 文本一致 |
+| [q1031](#q1031) | ✅ PASS | ✅ 正确 | 5 | 8 | 63,210 | 2 轮（最新 0928_2048_qids_1031） | 数值一致（容差 1e-9） |
+| [q1032](#q1032) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,014 | 0928_2047_qids_1032_1035_1036_1037_1039 | 数值一致（容差 1e-9） |
+| [q1035](#q1035) | ✅ PASS | ✅ 正确 | 5 | 7 | 53,369 | 0928_2047_qids_1032_1035_1036_1037_1039 | 数值一致（容差 1e-9） |
+| [q1036](#q1036) | ✅ PASS | ✅ 正确 | 5 | 8 | 51,222 | 0928_2047_qids_1032_1035_1036_1037_1039 | 文本一致 |
+| [q1037](#q1037) | ❌ FAIL | 🔁 翻盘 | 10 | 24 | 199,940 | 0928_2047_qids_1032_1035_1036_1037_1039 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1039](#q1039) | ✅ PASS | ✅ 正确 | 6 | 10 | 74,702 | 0928_2047_qids_1032_1035_1036_1037_1039 | 数值一致（容差 1e-9） |
+| [q1040](#q1040) | ✅ PASS | ✅ 正确 | 5 | 7 | 59,139 | 0928_2113_qids_1040_1042_1044_1048_1057 | 文本一致 |
+| [q1042](#q1042) | ✅ PASS | ✅ 正确 | 4 | 6 | 48,162 | 0928_2113_qids_1040_1042_1044_1048_1057 | 文本一致 |
+| [q1044](#q1044) | ✅ PASS | ✅ 正确 | 5 | 6 | 42,606 | 0928_2113_qids_1040_1042_1044_1048_1057 | 文本一致 |
+| [q1048](#q1048) | ✅ PASS | ✅ 正确 | 5 | 7 | 55,718 | 0928_2113_qids_1040_1042_1044_1048_1057 | 数值一致（容差 1e-9） |
+| [q1057](#q1057) | ✅ PASS | ✅ 正确 | 8 | 12 | 130,070 | 0928_2113_qids_1040_1042_1044_1048_1057 | 数值一致（容差 1e-9） |
+| [q1058](#q1058) | ⚠️ UNCERTAIN | 🔁 翻盘 | 5 | 9 | 60,923 | 0928_2116_qids_1058_1068_1076_1078_1079 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q1068](#q1068) | ✅ PASS | ✅ 正确 | 5 | 8 | 59,225 | 0928_2116_qids_1058_1068_1076_1078_1079 | 数值一致（容差 0.001） |
+| [q1076](#q1076) | ✅ PASS | ✅ 正确 | 5 | 7 | 57,549 | 0928_2116_qids_1058_1068_1076_1078_1079 | 数值一致（容差 1e-9） |
+| [q1078](#q1078) | ✅ PASS | ✅ 正确 | 5 | 6 | 43,717 | 0928_2116_qids_1058_1068_1076_1078_1079 | 文本一致 |
+| [q1079](#q1079) | ✅ PASS | ✅ 正确 | 5 | 7 | 42,937 | 0928_2116_qids_1058_1068_1076_1078_1079 | 文本一致 |
+| [q1080](#q1080) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 56,178 | 0928_2124_qids_1080_1084_1088_1091_1092 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1084](#q1084) | ✅ PASS | ✅ 正确 | 7 | 12 | 95,664 | 0928_2124_qids_1080_1084_1088_1091_1092 | 数值一致（容差 1e-9） |
+| [q1088](#q1088) | ✅ PASS | ✅ 正确 | 5 | 9 | 74,068 | 0928_2124_qids_1080_1084_1088_1091_1092 | 结果集一致（与该题 gold 同集） |
+| [q1091](#q1091) | ✅ PASS | ✅ 正确 | 6 | 9 | 81,847 | 0928_2124_qids_1080_1084_1088_1091_1092 | 数值一致（容差 1e-9） |
+| [q1092](#q1092) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,911 | 0928_2124_qids_1080_1084_1088_1091_1092 | 文本一致 |
+| [q1094](#q1094) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 61,779 | 0928_2128_qids_1094_1096_1098_1102_1103 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1096](#q1096) | ✅ PASS | ✅ 正确 | 7 | 13 | 93,456 | 0928_2128_qids_1094_1096_1098_1102_1103 | 数值一致（容差 0.0001） |
+| [q1098](#q1098) | ✅ PASS | ✅ 正确 | 6 | 9 | 63,015 | 0928_2128_qids_1094_1096_1098_1102_1103 | 数值一致（容差 1e-9） |
+| [q1102](#q1102) | ✅ PASS | ✅ 正确 | 5 | 7 | 57,245 | 0928_2128_qids_1094_1096_1098_1102_1103 | 文本一致 |
+| [q1103](#q1103) | ✅ PASS | ✅ 正确 | 4 | 8 | 42,909 | 0928_2128_qids_1094_1096_1098_1102_1103 | 数值一致（容差 1e-9） |
+| [q1105](#q1105) | ✅ PASS | ✅ 正确 | 5 | 9 | 55,190 | 0928_2132_qids_1105_1107_1110_1113_1114 | 文本一致 |
+| [q1107](#q1107) | ⚠️ UNCERTAIN | 🔁 翻盘 | 15 | 17 | 219,218 | 0928_2132_qids_1105_1107_1110_1113_1114 | 抽不出可比对的值；按 SOP 裁定为正确（数据集问题） |
+| [q1110](#q1110) | ✅ PASS | ✅ 正确 | 5 | 8 | 53,549 | 0928_2132_qids_1105_1107_1110_1113_1114 | 文本一致 |
+| [q1113](#q1113) | ✅ PASS | ✅ 正确 | 5 | 7 | 50,655 | 2 轮（最新 0928_2137_qids_1113_1114） | 文本一致 |
+| [q1114](#q1114) | ✅ PASS | ✅ 正确 | 6 | 9 | 68,650 | 3 轮（最新 0928_2140_qids_1114） | 数值一致（容差 1e-9） |
+| [q1115](#q1115) | ❌ FAIL | 🔁 翻盘 | 7 | 10 | 94,991 | 0928_2153_qids_1115_1116_1122_1124_1130 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1116](#q1116) | ✅ PASS | ✅ 正确 | 5 | 8 | 43,296 | 0928_2153_qids_1115_1116_1122_1124_1130 | 文本一致 |
+| [q1122](#q1122) | ✅ PASS | ✅ 正确 | 5 | 8 | 54,883 | 2 轮（最新 0928_2200_qids_1122） | 文本一致 |
+| [q1124](#q1124) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 74,566 | 0928_2153_qids_1115_1116_1122_1124_1130 | 与 gold 不符；按 SOP 裁定为正确（难题） |
+| [q1130](#q1130) | ✅ PASS | ✅ 正确 | 4 | 6 | 38,595 | 0928_2153_qids_1115_1116_1122_1124_1130 | 文本一致 |
+| [q1133](#q1133) | ❌ FAIL | 🔁 翻盘 | 9 | 13 | 107,918 | 0928_2201_qids_1133_1134_1135_1136_1139 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1134](#q1134) | ✅ PASS | ✅ 正确 | 5 | 7 | 60,026 | 0928_2201_qids_1133_1134_1135_1136_1139 | 数值一致（容差 1e-9） |
+| [q1135](#q1135) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 59,652 | 0928_2201_qids_1133_1134_1135_1136_1139 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1136](#q1136) | ❌ FAIL | 🔁 翻盘 | 4 | 7 | 43,085 | 2 轮（最新 0929_1118_qids_72_716_1136） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1139](#q1139) | ✅ PASS | ✅ 正确 | 5 | 7 | 65,512 | 0928_2201_qids_1133_1134_1135_1136_1139 | 数值一致（容差 1e-9） |
+| [q1141](#q1141) | ✅ PASS | ✅ 正确 | 5 | 9 | 57,303 | 0928_2205_qids_1141_1144_1145_1146_1147 | 文本一致 |
+| [q1144](#q1144) | ❌ FAIL | 🔁 翻盘 | 5 | 8 | 57,723 | 0928_2205_qids_1141_1144_1145_1146_1147 | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
+| [q1145](#q1145) | ✅ PASS | ✅ 正确 | 6 | 9 | 81,901 | 0928_2205_qids_1141_1144_1145_1146_1147 | 文本一致 |
+| [q1146](#q1146) | ✅ PASS | ✅ 正确 | 5 | 7 | 67,668 | 2 轮（最新 0928_2208_qids_1146_1148） | 文本一致 |
+| [q1147](#q1147) | ✅ PASS | ✅ 正确 | 4 | 7 | 45,703 | 0928_2205_qids_1141_1144_1145_1146_1147 | 文本一致 |
+| [q1148](#q1148) | ❌ FAIL | 🔁 翻盘 | 6 | 9 | 76,158 | 2 轮（最新 0928_2211_qids_1148） | 与 gold 不符；按 SOP 裁定为正确（数据集问题） |
 
 ## 本库数据集缺陷与裁定
 
@@ -81,7 +81,7 @@
 ## 逐题明细（怎么对的）
 
 <details id="q1025">
-<summary><b>q1025</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 65,472 tok · 3 轮 · 文本一致</summary>
+<summary><b>q1025</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 65,472 tok · 文本一致</summary>
 
 **问题**：Give the name of the league had the most goals in the 2016 season?
 
@@ -147,7 +147,7 @@ Evidence SQL: SELECT l.name FROM Match m JOIN League l ON m.league_id = l.id WHE
 </details>
 
 <details id="q1028">
-<summary><b>q1028</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 89,955 tok · 4 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1028</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 89,955 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：In Scotland Premier League, which away team won the most during the 2010 season?
 
@@ -206,7 +206,7 @@ Evidence SQL: SELECT t.team_long_name, COUNT(*) AS away_wins FROM Match m JOIN L
 </details>
 
 <details id="q1029">
-<summary><b>q1029</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 9 工具 · 50,816 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1029</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 9 工具 · 50,816 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What are the speed in which attacks are put together of the top 4 teams with the highest build Up Play Speed?
 
@@ -256,7 +256,7 @@ Evidence SQL: SELECT buildUpPlaySpeed FROM Team_Attributes WHERE buildUpPlaySpee
 </details>
 
 <details id="q1030">
-<summary><b>q1030</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,127 tok · 3 轮 · 文本一致</summary>
+<summary><b>q1030</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,127 tok · 文本一致</summary>
 
 **问题**：Give the name of the league had the most matches end as draw in the 2016 season?
 
@@ -311,7 +311,7 @@ Evidence SQL: SELECT l.name AS league_name FROM Match m JOIN League l ON m.leagu
 </details>
 
 <details id="q1031">
-<summary><b>q1031</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 63,210 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1031</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 63,210 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：At present, calculate for the player's age who have a sprint speed of no less than 97 between 2013 to 2015.
 
@@ -361,7 +361,7 @@ Evidence SQL: SELECT DISTINCT CAST(strftime('%Y','now') AS INTEGER) - CAST(strft
 </details>
 
 <details id="q1032">
-<summary><b>q1032</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,014 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1032</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,014 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Give the name of the league with the highest matches of all time and how many matches were played in the said league.
 
@@ -413,7 +413,7 @@ Evidence SQL: SELECT l.name AS league_name, COUNT(*) AS matches_played FROM Matc
 </details>
 
 <details id="q1035">
-<summary><b>q1035</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,369 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1035</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 53,369 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Give the team_fifa_api_id of teams with more than 50 but less than 60 build-up play speed.
 
@@ -453,7 +453,7 @@ Evidence SQL: SELECT DISTINCT team_fifa_api_id FROM Team_Attributes WHERE buildU
 </details>
 
 <details id="q1036">
-<summary><b>q1036</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 51,222 tok · 4 轮 · 文本一致</summary>
+<summary><b>q1036</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 51,222 tok · 文本一致</summary>
 
 **问题**：List the long name of teams with above-average build-up play passing in 2012.
 
@@ -499,7 +499,7 @@ Evidence SQL: SELECT DISTINCT t.team_long_name FROM Team t JOIN Team_Attributes 
 </details>
 
 <details id="q1037">
-<summary><b>q1037</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 10 步 / 24 工具 · 199,940 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1037</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 10 步 / 24 工具 · 199,940 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Calculate the percentage of players who prefer left foot, who were born between 1987 and 1992.
 
@@ -576,7 +576,7 @@ WHERE p.birthday BETWEEN '1987-01-01 00:00:00' AND '1992-12-31 00:00:00';
 </details>
 
 <details id="q1039">
-<summary><b>q1039</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 10 工具 · 74,702 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1039</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 10 工具 · 74,702 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Find the average number of long-shot done by Ahmed Samir Farag.
 
@@ -620,7 +620,7 @@ Evidence SQL: SELECT AVG(pa.long_shots) AS avg_long_shots FROM Player p JOIN Pla
 </details>
 
 <details id="q1040">
-<summary><b>q1040</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 59,139 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1040</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 59,139 tok · 文本一致</summary>
 
 **问题**：List the top 10 players' names whose heights are above 180 in descending order of average heading accuracy.
 
@@ -678,7 +678,7 @@ Evidence SQL: SELECT p.player_name, AVG(pa.heading_accuracy) AS avg_heading_accu
 </details>
 
 <details id="q1042">
-<summary><b>q1042</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 6 工具 · 48,162 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1042</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 6 工具 · 48,162 tok · 文本一致</summary>
 
 **问题**：List the name of leagues in which the average goals by the home team is higher than the away team in the 2009/2010 season.
 
@@ -715,7 +715,7 @@ Evidence SQL: SELECT l.name FROM Match m JOIN League l ON m.league_id = l.id WHE
 </details>
 
 <details id="q1044">
-<summary><b>q1044</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 6 工具 · 42,606 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1044</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 6 工具 · 42,606 tok · 文本一致</summary>
 
 **问题**：List the football players with a birthyear of 1970 and a birthmonth of October.
 
@@ -752,7 +752,7 @@ Evidence SQL: SELECT DISTINCT player_name FROM Player WHERE strftime('%Y', birth
 </details>
 
 <details id="q1048">
-<summary><b>q1048</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 55,718 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1048</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 55,718 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the overall rating of the football player Gabriel Tamas in year 2011?
 
@@ -803,7 +803,7 @@ Evidence SQL: SELECT pa.overall_rating FROM Player p JOIN Player_Attributes pa O
 </details>
 
 <details id="q1057">
-<summary><b>q1057</b> · european_football_2 · ✅ <b>PASS</b> · 8 步 / 12 工具 · 130,070 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1057</b> · european_football_2 · ✅ <b>PASS</b> · 8 步 / 12 工具 · 130,070 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Calculate the average home team goal in the 2010/2011 season in the country of Poland.
 
@@ -861,7 +861,7 @@ Evidence SQL: SELECT CAST(AVG(m.home_team_goal) AS REAL) AS avg_home_goal FROM M
 </details>
 
 <details id="q1058">
-<summary><b>q1058</b> · european_football_2 · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 9 工具 · 60,923 tok · 2 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1058</b> · european_football_2 · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 5 步 / 9 工具 · 60,923 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Who has the highest average finishing rate between the highest and shortest football player?
 
@@ -910,7 +910,7 @@ Evidence SQL: SELECT p.player_name, p.height, AVG(pa.finishing) AS avg_finishing
 </details>
 
 <details id="q1068">
-<summary><b>q1068</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 59,225 tok · 2 轮 · 数值一致（容差 0.001）</summary>
+<summary><b>q1068</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 59,225 tok · 数值一致（容差 0.001）</summary>
 
 **问题**：From 2010 to 2015, what was the average overall rating of players who are higher than 170?
 
@@ -955,7 +955,7 @@ Evidence SQL: SELECT AVG(T2.overall_rating) AS avg_overall_rating FROM Player AS
 </details>
 
 <details id="q1076">
-<summary><b>q1076</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 57,549 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1076</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 57,549 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the difference of the average ball control score between Abdou Diallo and Aaron Appindangoye
 ?
@@ -1002,7 +1002,7 @@ Evidence SQL: SELECT ABS(
 </details>
 
 <details id="q1078">
-<summary><b>q1078</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 6 工具 · 43,717 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1078</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 6 工具 · 43,717 tok · 文本一致</summary>
 
 **问题**：Which player is older, Aaron Lennon or Abdelaziz Barrada?
 
@@ -1037,7 +1037,7 @@ Evidence SQL: SELECT player_name FROM Player WHERE player_name IN ('Aaron Lennon
 </details>
 
 <details id="q1079">
-<summary><b>q1079</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 42,937 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1079</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 42,937 tok · 文本一致</summary>
 
 **问题**：Which player is the tallest?
 
@@ -1077,7 +1077,7 @@ Evidence SQL: SELECT player_name FROM Player ORDER BY height DESC LIMIT 1
 </details>
 
 <details id="q1080">
-<summary><b>q1080</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 56,178 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1080</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 56,178 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Among the players whose preferred foot was the left foot when attacking, how many of them would remain in his position when the team attacked?
 
@@ -1125,7 +1125,7 @@ Evidence SQL: SELECT COUNT(DISTINCT player_api_id) AS left_foot_low_work_rate_pl
 </details>
 
 <details id="q1084">
-<summary><b>q1084</b> · european_football_2 · ✅ <b>PASS</b> · 7 步 / 12 工具 · 95,664 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1084</b> · european_football_2 · ✅ <b>PASS</b> · 7 步 / 12 工具 · 95,664 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：Among the players born before the year 1986, how many of them would remain in his position and defense while the team attacked?
 
@@ -1173,7 +1173,7 @@ Evidence SQL: SELECT COUNT(DISTINCT p.player_api_id) AS n_players FROM Player AS
 </details>
 
 <details id="q1088">
-<summary><b>q1088</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 74,068 tok · 2 轮 · 结果集一致（与该题 gold 同集）</summary>
+<summary><b>q1088</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 74,068 tok · 结果集一致（与该题 gold 同集）</summary>
 
 **问题**：Please list the names of the players whose volley score and dribbling score are over 70.
 
@@ -1221,7 +1221,7 @@ Evidence SQL: SELECT DISTINCT p.player_name FROM Player p JOIN Player_Attributes
 </details>
 
 <details id="q1091">
-<summary><b>q1091</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 81,847 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1091</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 81,847 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：How many matches were held in the Belgium Jupiler League in April, 2009?
 
@@ -1266,7 +1266,7 @@ Evidence SQL: SELECT COUNT(*) AS match_count FROM Match m JOIN League l ON m.lea
 </details>
 
 <details id="q1092">
-<summary><b>q1092</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,911 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1092</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,911 tok · 文本一致</summary>
 
 **问题**：Give the name of the league had the most matches in the 2008/2009 season?
 
@@ -1318,7 +1318,7 @@ Evidence SQL: SELECT l.name AS league_name FROM Match m JOIN League l ON m.leagu
 </details>
 
 <details id="q1094">
-<summary><b>q1094</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 61,779 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1094</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 61,779 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：How much higher in percentage is Ariel Borysiuk's overall rating than that of Paulin Puel?
 
@@ -1384,7 +1384,7 @@ FROM (SELECT pa.overall_rating AS rating
 </details>
 
 <details id="q1096">
-<summary><b>q1096</b> · european_football_2 · ✅ <b>PASS</b> · 7 步 / 13 工具 · 93,456 tok · 2 轮 · 数值一致（容差 0.0001）</summary>
+<summary><b>q1096</b> · european_football_2 · ✅ <b>PASS</b> · 7 步 / 13 工具 · 93,456 tok · 数值一致（容差 0.0001）</summary>
 
 **问题**：Calculate the average overall rating of Pietro Marino.
 
@@ -1434,7 +1434,7 @@ Evidence SQL: SELECT ROUND(AVG(CAST(pa.overall_rating AS REAL)), 2) AS avg_overa
 </details>
 
 <details id="q1098">
-<summary><b>q1098</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 63,015 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1098</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 63,015 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is Ajax's highest chance creation passing score and what is it classified as?
 
@@ -1476,7 +1476,7 @@ Evidence SQL: SELECT t.team_long_name, ta.chanceCreationPassing AS max_chanceCre
 </details>
 
 <details id="q1102">
-<summary><b>q1102</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 57,245 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1102</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 57,245 tok · 文本一致</summary>
 
 **问题**：For the players who had a 77 points overall rating on 2016/6/23, who was the oldest? Give the name of the player.
 
@@ -1514,7 +1514,7 @@ Evidence SQL: SELECT p.player_name, p.birthday FROM Player p JOIN Player_Attribu
 </details>
 
 <details id="q1103">
-<summary><b>q1103</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 8 工具 · 42,909 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1103</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 8 工具 · 42,909 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What was the overall rating for Aaron Mooy on 2016/2/4?
 
@@ -1556,7 +1556,7 @@ Evidence SQL: SELECT a.overall_rating FROM Player p JOIN Player_Attributes a ON 
 </details>
 
 <details id="q1105">
-<summary><b>q1105</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 55,190 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1105</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 55,190 tok · 文本一致</summary>
 
 **问题**：How was Francesco Migliore's attacking work rate on 2015/5/1?
 
@@ -1604,7 +1604,7 @@ WHERE p.player_name = 'Francesco Migliore'
 </details>
 
 <details id="q1107">
-<summary><b>q1107</b> · european_football_2 · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 15 步 / 17 工具 · 219,218 tok · 3 轮 · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1107</b> · european_football_2 · ⚠️ <b>UNCERTAIN</b> · 🔁 翻盘 · 15 步 / 17 工具 · 219,218 tok · 抽不出可比对的值；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：When was the first time did Kevin Constant have his highest crossing score? Give the date.
 
@@ -1675,7 +1675,7 @@ Evidence SQL: SELECT p.player_name, pa.crossing, pa.date FROM Player_Attributes 
 </details>
 
 <details id="q1110">
-<summary><b>q1110</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 53,549 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1110</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 53,549 tok · 文本一致</summary>
 
 **问题**：Tell the build Up play passing class for "FC Lorient" on 2010/2/22.
 
@@ -1715,7 +1715,7 @@ Evidence SQL: SELECT ta.buildUpPlayPassingClass FROM Team t JOIN Team_Attributes
 </details>
 
 <details id="q1113">
-<summary><b>q1113</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 50,655 tok · 3 轮 · 文本一致</summary>
+<summary><b>q1113</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 50,655 tok · 2 轮 · 文本一致</summary>
 
 **问题**：For the team "Hannover 96", what was its defence aggression class on 2015/9/10?
 
@@ -1754,7 +1754,7 @@ Evidence SQL: SELECT ta.defenceAggressionClass FROM Team t JOIN Team_Attributes 
 </details>
 
 <details id="q1114">
-<summary><b>q1114</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 68,650 tok · 4 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1114</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 68,650 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
 
 **问题**：What was the average overall rating for Marko Arnautovic from 2007/2/22 to 2016/4/21?
 
@@ -1802,7 +1802,7 @@ Evidence SQL: SELECT AVG(pa.overall_rating) AS avg_overall_rating FROM Player_At
 </details>
 
 <details id="q1115">
-<summary><b>q1115</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 7 步 / 10 工具 · 94,991 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1115</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 7 步 / 10 工具 · 94,991 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What percentage is Landon Donovan's overall rating higher than Jordan Bowery on 2013/7/12?
 
@@ -1844,7 +1844,7 @@ Evidence SQL: SELECT ROUND((d.overall_rating - b.overall_rating) * 100.0 / b.ove
 </details>
 
 <details id="q1116">
-<summary><b>q1116</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 43,296 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1116</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 43,296 tok · 文本一致</summary>
 
 **问题**：List down most tallest players' name.
 
@@ -1882,7 +1882,7 @@ Evidence SQL: SELECT player_name FROM Player WHERE height = (SELECT MAX(height) 
 </details>
 
 <details id="q1122">
-<summary><b>q1122</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 54,883 tok · 3 轮 · 文本一致</summary>
+<summary><b>q1122</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 8 工具 · 54,883 tok · 2 轮 · 文本一致</summary>
 
 **问题**：State the name of the most strongest player.
 
@@ -1926,7 +1926,7 @@ Evidence SQL: SELECT p.player_name FROM Player AS p JOIN Player_Attributes AS pa
 </details>
 
 <details id="q1124">
-<summary><b>q1124</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 74,566 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（难题）</summary>
+<summary><b>q1124</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 74,566 tok · 与 gold 不符；按 SOP 裁定为正确（难题）</summary>
 
 **问题**：Who are the players that tend to be attacking when their mates were doing attack moves? List down their name.
 
@@ -1978,7 +1978,7 @@ Evidence SQL: SELECT COUNT(DISTINCT p.player_name) FROM Player p JOIN Player_Att
 </details>
 
 <details id="q1130">
-<summary><b>q1130</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,595 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1130</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 6 工具 · 38,595 tok · 文本一致</summary>
 
 **问题**：What are the short name of team who played safe while creating chance of passing?
 
@@ -2025,7 +2025,7 @@ Evidence SQL: SELECT DISTINCT t.team_short_name FROM Team_Attributes ta JOIN Tea
 </details>
 
 <details id="q1133">
-<summary><b>q1133</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 9 步 / 13 工具 · 107,918 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1133</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 9 步 / 13 工具 · 107,918 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：How many football players born after the 1990s have the first name "Aaron"?
 
@@ -2076,7 +2076,7 @@ Evidence SQL: SELECT COUNT(*) AS aaron_after_1990 FROM Player WHERE player_name 
 </details>
 
 <details id="q1134">
-<summary><b>q1134</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 60,026 tok · 3 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1134</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 60,026 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What is the difference between players 6 and 23's jumping scores?
 
@@ -2116,7 +2116,7 @@ Evidence SQL: SELECT (SELECT jumping FROM Player_Attributes WHERE id = 6) - (SEL
 </details>
 
 <details id="q1135">
-<summary><b>q1135</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 59,652 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1135</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 59,652 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please provide top four football players' IDs who are among the lowest potential players and prefer to use the right foot when attacking.
 
@@ -2160,7 +2160,7 @@ Evidence SQL: SELECT player_api_id FROM Player_Attributes WHERE preferred_foot =
 </details>
 
 <details id="q1136">
-<summary><b>q1136</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 43,085 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1136</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 4 步 / 7 工具 · 43,085 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：How many players had the highest potential score for crossing that preferred to use their left foots while attacking?
 
@@ -2214,7 +2214,7 @@ WHERE pa.preferred_foot = 'left'
 </details>
 
 <details id="q1139">
-<summary><b>q1139</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,512 tok · 2 轮 · 数值一致（容差 1e-9）</summary>
+<summary><b>q1139</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 65,512 tok · 数值一致（容差 1e-9）</summary>
 
 **问题**：What was the final score for the match on September 24, 2008, in the Belgian Jupiler League between the home team and the away team?
 
@@ -2253,7 +2253,7 @@ Evidence SQL: SELECT CAST(m.home_team_goal AS TEXT) || '-' || CAST(m.away_team_g
 </details>
 
 <details id="q1141">
-<summary><b>q1141</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 57,303 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1141</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 9 工具 · 57,303 tok · 文本一致</summary>
 
 **问题**：Does the KSV Cercle Brugge team have a slow, balanced or fast speed class?
 
@@ -2311,7 +2311,7 @@ Evidence SQL: SELECT ta.buildUpPlaySpeedClass FROM Team t JOIN Team_Attributes t
 </details>
 
 <details id="q1144">
-<summary><b>q1144</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 57,723 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1144</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 5 步 / 8 工具 · 57,723 tok · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：Please state the finishing rate and curve score of the player who has the heaviest weight.
 
@@ -2363,7 +2363,7 @@ Evidence SQL: SELECT pa.finishing, pa.curve FROM Player p JOIN Player_Attributes
 </details>
 
 <details id="q1145">
-<summary><b>q1145</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 81,901 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1145</b> · european_football_2 · ✅ <b>PASS</b> · 6 步 / 9 工具 · 81,901 tok · 文本一致</summary>
 
 **问题**：Which top 4 leagues had the most games in the 2015-2016 season?
 
@@ -2414,7 +2414,7 @@ Evidence SQL: SELECT l.name AS league_name, COUNT(*) AS game_count FROM Match m 
 </details>
 
 <details id="q1146">
-<summary><b>q1146</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 67,668 tok · 3 轮 · 文本一致</summary>
+<summary><b>q1146</b> · european_football_2 · ✅ <b>PASS</b> · 5 步 / 7 工具 · 67,668 tok · 2 轮 · 文本一致</summary>
 
 **问题**：Please provide the full name of the away team that scored the most goals.
 
@@ -2456,7 +2456,7 @@ Evidence SQL: SELECT t.team_long_name FROM Team t JOIN "Match" m ON m.away_team_
 </details>
 
 <details id="q1147">
-<summary><b>q1147</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 7 工具 · 45,703 tok · 2 轮 · 文本一致</summary>
+<summary><b>q1147</b> · european_football_2 · ✅ <b>PASS</b> · 4 步 / 7 工具 · 45,703 tok · 文本一致</summary>
 
 **问题**：Please name one player whose overall strength is the greatest.
 
@@ -2504,7 +2504,7 @@ Evidence SQL: SELECT p.player_name FROM Player_Attributes pa JOIN Player p ON p.
 </details>
 
 <details id="q1148">
-<summary><b>q1148</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 76,158 tok · 3 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
+<summary><b>q1148</b> · european_football_2 · ❌ <b>FAIL</b> · 🔁 翻盘 · 6 步 / 9 工具 · 76,158 tok · 2 轮 · 与 gold 不符；按 SOP 裁定为正确（数据集问题）</summary>
 
 **问题**：What is the percentage of players that are under 180 cm who have an overall strength of more than 70?
 

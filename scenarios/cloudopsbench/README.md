@@ -60,7 +60,7 @@ The dlr-state shape = **3 tools** (`state_model_query` symptom→model slice / `
 
 ## 3. Application results (this scenario's model)
 
-> Data as of archived **round 420**; calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
+> Data as of the archived **190 formal rounds** (`tsm-v1-*`; superseded development rounds pruned 2026-12-21); calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
 
 - **Coverage 754/754 (100%)**; **JRA 753/754 (99.87%)** · CA 753 · FA 754 · **ECR 740/754 (98.1%)**;
 - Process scores (means): **MC 0.996 · EOC 0.980 · ECR 0.981** · steps 16.1 · invalid 0.8%;
@@ -100,7 +100,7 @@ Two-way concurrency (memory-bound): set `COB_MCP_PORT=8001 CLOUDOPSBENCH_MCP_POR
 
 ## 5. Measured results
 
-> Same source as §3 (dedupe-take-latest · round 420); details in `results/STATS.md`.
+> Same source as §3 (dedupe-take-latest · 190 formal rounds archived); details in `results/STATS.md`.
 
 | Metric | Value |
 |---|---|
