@@ -91,7 +91,7 @@ function readHint(kind: string, ownerName: string, nsValue: string): string {
     case "deps":
       return `GetServiceDependencies(service_name=${ownerName})`;
     case "code":
-      return `ListCodeFiles(service_name=${ownerName}) → GetSourceCode(app_name=…, file_path=<命中项>)`;
+      return `ListCodeFiles(app_name=${ownerName}) → GetSourceCode(app_name=…, file_path=<命中项>)`;
     case "node":
       return `DescribeResource(resource_type=node, name=${ownerName})；集群配置 GetClusterConfiguration()`;
     case "node_services":
