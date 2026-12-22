@@ -23,7 +23,7 @@ MCP server 名为 `semantic-core`。工具面随场景形态而定：`dlr` 形�
 |------|------|
 | `mcp__semantic-core__dlr_semantic_query` | L1 语义召回：候选逻辑实体/物理实体/属性（不含物理表名） |
 | `mcp__semantic-core__dlr_search_consensus` | L2 领域共识检索：问题用词 → 列/值映射 |
-| `mcp__semantic-core__dlr_search_sop` | L3 题级口径检索：按题返回命中节（口径/陷阱/Expected）；无命中=本题无节 |
+| `mcp__semantic-core__dlr_search_sop` | L3 题级口径检索：按题返回命中节（口径/陷阱；判定侧 Expected 不随节返回）；无命中=本题无节 |
 | `mcp__semantic-core__get_pe_mapping` | 第二跳：按 `pe_id` 取映射（`database_url`、**建模视图内的列**、arcs） |
 | `mcp__semantic-core__get_pas_relation` | 仅 `dlr-v2`：LE→LE 的 PAS 关系（方向/基数、连接键 `on`、语义注记）——跨 LE 不同名锚键 JOIN 的依据 |
 | `mcp__semantic-core__get_full_data_info` | **下探**：物理表全量列（数据集原始描述 + 每列 `in_modeled_view` 标注）——**仅当视图不足以回答时**用，用后必须按下方 **Modeling gap** 小节固定反馈 |
@@ -67,7 +67,7 @@ MCP server 名为 `semantic-core`。工具面随场景形态而定：`dlr` 形�
       │
       ├── L1 数据源级: 语义召回（实体路） → dlr_semantic_query(question) → 候选实体+DB
       ├── L2 领域共识级: 领域共识检索（evidence 路） → dlr_search_consensus(question) → 术语→列/值映射
-      └── L3 业务逻辑级: 口径检索 → dlr_search_sop(question) → 命中节（口径/陷阱/Expected）
+      └── L3 业务逻辑级: 口径检索 → dlr_search_sop(question) → 命中节（口径/陷阱；判定侧 Expected 不返回）
       │
       ▼
 交叉验证 → 锚定实体/列 → 映射 → SQL → 按 SOP 验证 → Final Answer
