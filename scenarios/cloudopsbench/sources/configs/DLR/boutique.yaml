@@ -51,10 +51,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of frontend — list with ListCodeFiles(service_name=frontend)
+      description: recorded source files of frontend — list with ListCodeFiles(app_name=frontend)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -190,10 +190,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of cartservice — list with ListCodeFiles(service_name=cartservice)
+      description: recorded source files of cartservice — list with ListCodeFiles(app_name=cartservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -329,10 +329,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of productcatalogservice — list with ListCodeFiles(service_name=productcatalogservice)
+      description: recorded source files of productcatalogservice — list with ListCodeFiles(app_name=productcatalogservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -469,10 +469,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of currencyservice — list with ListCodeFiles(service_name=currencyservice)
+      description: recorded source files of currencyservice — list with ListCodeFiles(app_name=currencyservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -608,10 +608,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of paymentservice — list with ListCodeFiles(service_name=paymentservice)
+      description: recorded source files of paymentservice — list with ListCodeFiles(app_name=paymentservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -746,10 +746,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of shippingservice — list with ListCodeFiles(service_name=shippingservice)
+      description: recorded source files of shippingservice — list with ListCodeFiles(app_name=shippingservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -884,10 +884,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of emailservice — list with ListCodeFiles(service_name=emailservice)
+      description: recorded source files of emailservice — list with ListCodeFiles(app_name=emailservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -1023,10 +1023,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of checkoutservice — list with ListCodeFiles(service_name=checkoutservice)
+      description: recorded source files of checkoutservice — list with ListCodeFiles(app_name=checkoutservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -1162,10 +1162,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of recommendationservice — list with ListCodeFiles(service_name=recommendationservice)
+      description: recorded source files of recommendationservice — list with ListCodeFiles(app_name=recommendationservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -1303,10 +1303,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of adservice — list with ListCodeFiles(service_name=adservice)
+      description: recorded source files of adservice — list with ListCodeFiles(app_name=adservice)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
@@ -1441,10 +1441,10 @@ logical_entities:
       key: app_label
     R: null
     S: 'trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function
-      → code evidence)；read: ListCodeFiles(service_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
+      → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)'
     attributes:
     - name: source_files
-      description: recorded source files of redis-cart — list with ListCodeFiles(service_name=redis-cart)
+      description: recorded source files of redis-cart — list with ListCodeFiles(app_name=redis-cart)
     - name: source_code
       description: file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial
         delay / missing parameter); read with GetSourceCode
