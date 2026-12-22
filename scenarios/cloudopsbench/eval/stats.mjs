@@ -24,10 +24,27 @@ try {
 
 const args = process.argv.slice(2);
 let resultsDir = path.join(SCENARIO, "results");
-let checkout = process.env.COB_DIR || path.resolve(SCENARIO, "..", "..", "..", "Dataset", "Cloud-OpsBench");
+// checkout：env 优先（COB_DIR / TSM_DATASET_DIR）；未设时探测同级 Dataset / Benchmark / Cloud-OpsBench；再找不到即失败
+const REPO_PARENT = path.resolve(SCENARIO, "..", "..", "..");
+function detectCheckout() {
+  if (process.env.COB_DIR) return process.env.COB_DIR;
+  const cands = [];
+  if (process.env.TSM_DATASET_DIR) cands.push(path.join(process.env.TSM_DATASET_DIR, "Cloud-OpsBench"));
+  cands.push(
+    path.join(REPO_PARENT, "Dataset", "Cloud-OpsBench"),
+    path.join(REPO_PARENT, "Benchmark", "Cloud-OpsBench"),
+    path.join(REPO_PARENT, "Cloud-OpsBench"),
+  );
+  return cands.find((c) => fs.existsSync(c)) || cands[0];
+}
+let checkout = detectCheckout();
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--results") resultsDir = args[++i];
   else if (args[i] === "--checkout") checkout = args[++i];
+}
+if (!fs.existsSync(path.join(checkout, "process-label"))) {
+  console.error(`[ERR] 找不到 Cloud-OpsBench 检出（缺 ${path.join(checkout, "process-label")}）——设 COB_DIR 或 --checkout 指定`);
+  process.exit(2);
 }
 
 const MODEL = process.env.COB_MODEL || "dsh-tsm";
