@@ -115,7 +115,7 @@
 | B3 | 图统一：`buildV2Batch` 承载 state PE（LA/PA/`arcs_c`）；`public === true`；`memory`/`loadNeo4j` 删 state 分支；删 v1 StateBatch/buildStatePayloadV1；PA `binding` | 内存图计数 LE/PE/LA/PA/PAS；DAB 仅 1 属性变化；`state_tools_check` | ✅（COB LE169/PE355/LA61/PA1166/PAS233；Biz 105/433/517/4711/139；DAB LA 334；viz×4 通；Neo4j 未起跳过 parity） |
 | B4 | 工具面 profile 化 + `stateModelQuery` 重写（读统一索引、`pas_relation`、read 从数据取、public 纪律）+ status | `state_tools_check`（COB/Biz 3 工具；DAB 8；bird 7）；`state_smoke`；read 模板对比 | ✅ COB（355/355 read 非空；objects 带 public_attributes、surfaces 带 public 标志）+ Biz 待验 |
 | B5 | 场景 YAML 迁移：COB 2 → `dlr-v2`；Biz 3 → `dlr-v2`；bird 11 v1 → `dlr-v2`（召回对比通过才留） | 各场景 build 临时 store + smoke；bird 500 题 top-k 对比 | ✅ COB（召回 100% 同）/ bird（LE 500/500 同；图批次全等；PE mapping 归一对齐仅旧 fixture N:1 差）/ Biz（行与旧 store 逐字段同，仅 relation→pas_relation 改名） |
-| B6 | 清理 + 文档 + 生产 store 重建 + 最终回归 | 全部 verify 脚本、文档同步、commit | 🔄 COB/bird/DAB 生产 entities 已重建并验证；Biz 新 entities 编码中；文档已同步 |
+| B6 | 清理 + 文档 + 生产 store 重建 + 最终回归 | 全部 verify 脚本、文档同步、commit | ✅ COB/bird/DAB 生产 entities 重建并验证；Biz 生产 store = 复用旧向量（687 非 attribute 行 = biz-before 向量改 `pas_relation`，4715 attribute 行 = biz-after 向量；整行多重集比对 0 差）+ 旧 consensus/sop；50 题召回 100% 同；`state_tools_check`/`state_smoke` 通；文档同步 |
 
 **关键实测（决定：state PE 文本保留旧口径）**：
 - 若 state PE 也用 v2 原式 LE 文本（追加 `capabilities.guard`）：Biz 50 题 LE top5 集合同 4%、旧 top1 掉出 11/50（v2 公式的 guard 长文本稀释召回）；COB PE/PAS 重合 ~0.5。
