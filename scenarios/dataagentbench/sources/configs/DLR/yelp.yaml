@@ -34,10 +34,8 @@ logical_entities:
       cardinality: '1:1'
       key: business_id
     R: null
-    S: 'MongoDB collection; attributes is a dict or null of string values with varying keys (e.g. service flags, parking,
-      WiFi; values are stored as strings ''True''/''False''; BusinessParking is a stringified dict). hours is a dict or null
-      keyed by weekday with ''H:MM-H:MM'' ranges; ''0:0-0:0'' means closed. There is no state column and no categories column:
-      both are free text inside description; description also carries location (city, US state) and category names.'
+    S: 'MongoDB collection; attributes and hours are dicts or null. Location (city, US state) is free text inside
+      description (official hint).'
     C:
     - field: business_id
       biz_name: BusinessID
@@ -49,7 +47,7 @@ logical_entities:
       public: true
     - field: review_count
       biz_name: ReviewCount
-      description: all-time review count metadata; does NOT equal the number of rows in the review table
+      description: total number of reviews for the business (official description)
       public: true
     - field: is_open
       biz_name: IsOpen
@@ -57,28 +55,15 @@ logical_entities:
       public: true
     - field: attributes
       biz_name: Attributes
-      description: dict of string-valued flags; key set varies. Includes service flags (BusinessAcceptsBitcoin, BusinessAcceptsCreditCards,
-        WiFi), BikeParking ("True"/"False"), BusinessParking (stringified dict with garage/street/validated/lot/valet booleans),
-        ByAppointmentOnly, GoodForKids, RestaurantsPriceRange2
+      description: business attributes (parking, WiFi, etc.); dict or null (official description)
       public: true
     - field: hours
       biz_name: Hours
-      description: dict keyed by weekday with "H:MM-H:MM" ranges; "0:0-0:0" means closed that day
+      description: operating hours; dict or null (official description)
       public: true
     - field: description
       biz_name: Description
-      description: free text carrying the address (city, US state) and the business categories
-      public: true
-    - name: description.state
-      biz_name: State
-      description: US state two-letter code parsed from description prose; no state column exists
-      derived: true
-      public: true
-    - name: description.categories
-      biz_name: Categories
-      description: business categories parsed from description prose (varied lead-ins, comma-separated, case-insensitive);
-        no categories column exists
-      derived: true
+      description: free text carrying location information (official hint)
       public: true
 - logical_entity_id: LOGICAL.yelp.Checkin
   biz_name: Checkin

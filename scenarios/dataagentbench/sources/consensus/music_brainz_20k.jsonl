@@ -1,20 +1,10 @@
 [
   {
     "kid": 1,
-    "knowledge": "tracks may contain duplicate rows for the same real-world track with different track_id and minor title/artist/album/year variations; resolve entities on those attributes before joining or aggregating sales.",
-    "source_qids": [
-      1,
-      2,
-      3
-    ]
+    "knowledge": "Official hint: the tracks table may contain duplicate entries, and different track_ids can represent the same real-world track. Entity resolution compares attributes such as title, artist, album and year; duplicates may not match exactly, so reason about the meaning of the attributes rather than relying on exact string equality."
   },
   {
     "kid": 2,
-    "knowledge": "tracks.title formatting and artist/album population vary by source_id; duplicates across sources can differ in surface form and should be matched on normalized title and compatible artist/album/year.",
-    "source_qids": [
-      1,
-      2,
-      3
-    ]
+    "knowledge": "Official hint: sales are recorded in five countries (USA, UK, Canada, Germany, France) and across five stores/platforms (iTunes, Spotify, Apple Music, Amazon Music, Google Play)."
   }
 ]

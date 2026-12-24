@@ -35,9 +35,9 @@ logical_entities:
       cardinality: '1:1'
       key: family_id
     R: null
-    S: one row per patent publication (~278k rows in a large SQLite file); Patents_info is a natural-language summary carrying
-      the assignee and country; dates are natural-language strings. PatentClassification and PatentCitation are facets of
-      the same physical table.
+    S: one row per patent publication; Patents_info is a natural-language summary carrying the assignee and country; dates
+      are expressed in natural-language format (official hint). PatentClassification and PatentCitation are facets of the
+      same physical table.
     C:
     - column: publication_database.publicationinfo.Patents_info
       biz_name: PatentsInfo
@@ -49,18 +49,15 @@ logical_entities:
       public: true
     - column: publication_database.publicationinfo.publication_date
       biz_name: PublicationDate
-      description: publication date in free text; formats vary (e.g. "May 14th, 2019", "14th May 2019", "2019, May 14th",
-        "July 14th, 2019", "14th May 2019", "2019 on Apr 14th")
+      description: publication date expressed in natural-language format (official hint)
       public: true
     - column: publication_database.publicationinfo.filing_date
       biz_name: FilingDate
-      description: filing date in free text; formats vary (e.g. "May 14th, 2019", "14th Dec 2019", "2019, March 14th", "14th
-        of March, 2019", "dated 14th May 2019", "2019 on Apr 14th")
+      description: filing date expressed in natural-language format (official hint)
       public: true
     - column: publication_database.publicationinfo.grant_date
       biz_name: GrantDate
-      description: grant date in free text; same format family as filing_date; missing values are the sentinel text "None
-        Date" (treat as null, not a year)
+      description: grant date expressed in natural-language format (official hint)
       public: true
 - logical_entity_id: LOGICAL.patents.PatentClassification
   biz_name: PatentClassification
@@ -87,7 +84,7 @@ logical_entities:
       key: family_id
     R: null
     S: one row per publication; cpc is a JSON-like list of {code, first, inventive} entries; primary CPC entries have first=true.
-      CPC codes are full symbols (e.g. C01B33/00); cpc_definition holds symbol/titleFull/level.
+      CPC codes are full symbols (e.g. C01B33/00); cpc_definition holds symbol and titleFull.
     C:
     - column: publication_database.publicationinfo.family_id
       biz_name: FamilyID
@@ -133,8 +130,7 @@ logical_entities:
       public: true
 - logical_entity_id: LOGICAL.patents.CPCDefinition
   biz_name: CPCDefinition
-  description: 'A Cooperative Patent Classification symbol with its title and hierarchy level: level 4 = class (3-character
-    prefix, e.g. A21), level 5 = subclass (4-character prefix, e.g. A21C).'
+  description: 'A Cooperative Patent Classification symbol with its title and hierarchy level.'
   consensus_refs:
   - namespace: patents
     scope: le
@@ -202,7 +198,7 @@ pas_relations:
       verb: classifies
       cardinality: 1:N
   A: symbol
-  S: Extract the code from the JSON-like cpc field, truncate to the level prefix, and join to cpc_definition.symbol.
+  S: Extract the code from the JSON-like cpc field and join to cpc_definition.symbol.
 - relation_id: LOGICAL.patents.PatentCitation_TO_LOGICAL.patents.Patent
   relation_name: CitesPatent
   P:

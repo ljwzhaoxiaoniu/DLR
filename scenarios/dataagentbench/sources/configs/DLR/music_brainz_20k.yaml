@@ -84,4 +84,4 @@ pas_relations:
     forward: {verb: refers to, cardinality: '1:1'}
     reverse: {verb: is sold in, cardinality: '1:N'}
   A: track_id
-  S: 'sales link to tracks by track_id; because tracks may be duplicated, sales must be attributed to the resolved real-world track.'
+  S: 'sales link to tracks by track_id.'

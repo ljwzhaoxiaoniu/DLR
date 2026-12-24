@@ -4,10 +4,7 @@ scenario_name: dlr_dataagentbench_crmarenapro
 description: 'Salesforce-style CRM — core users/accounts/contacts in SQLite, sales pipeline in DuckDB, support cases/knowledge/communications
   in PostgreSQL, product catalog and orders in SQLite, activities in DuckDB, and territory assignments in SQLite. Data quality:
   ~25% of ID-like fields may carry a leading # and ~20% of text fields may have trailing whitespace; corruption may appear
-  in Id, AccountId, ContactId, Name, FirstName, LastName, Email, Subject and Status — strip before joins. Dates are stored
-  as text in mixed formats: ISO-like "YYYY-MM-DDTHH:MM:SS.000+0000" (Case.createddate/closeddate, Opportunity.CreatedDate)
-  and plain "YYYY-MM-DD" (Opportunity.CloseDate, Contract.CompanySignedDate); Case.closeddate may be an empty string rather
-  than NULL. Cast or slice to the date part before comparing dates or computing durations.'
+  in Id, AccountId, ContactId, Name, FirstName, LastName, Email, Subject and Status — strip before joins.'
 source:
   system: crmarenapro
   docs: query_CRMarenapro/db_description.txt
@@ -120,8 +117,7 @@ logical_entities:
       public: true
 - logical_entity_id: LOGICAL.crmarenapro.Contact
   biz_name: Contact
-  description: 'An individual contact belonging to an account. A contact has no direct order link: a contact''s purchases
-    are reached through Contact.AccountId -> Order.AccountId.'
+  description: 'An individual contact belonging to an account.'
   consensus_refs:
   - namespace: crmarenapro
     scope: le
@@ -302,7 +298,7 @@ logical_entities:
       public: true
     - column: sales_pipeline.Lead.OwnerId
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
 - logical_entity_id: LOGICAL.crmarenapro.Opportunity
   biz_name: Opportunity
@@ -343,11 +339,11 @@ logical_entities:
       public: true
     - column: sales_pipeline.Opportunity.ContactId
       biz_name: ContactId
-      description: primary contact identifier
+      description: contact identifier
       public: true
     - column: sales_pipeline.Opportunity.OwnerId
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
     - column: sales_pipeline.Opportunity.Probability
       biz_name: Probability
@@ -574,9 +570,7 @@ logical_entities:
     R: null
     S: 'one row per case; PostgreSQL table is named Case. orderitemid__c joins OrderItem.Id, issueid__c joins issue__c.id.
       Id-like fields (Id, AccountId, ContactId, Subject, Status) may carry a leading # or trailing whitespace; normalize before
-      joins. A case connects to a product through OrderItem (orderitemid__c -> OrderItem.Id -> OrderItem.Product2Id); there
-      is no direct product column on Case. ownerid is the current owner; casehistory__c records ownership assignments and
-      changes.'
+      joins.'
     C:
     - column: support.Case.id
       biz_name: Id
@@ -624,7 +618,7 @@ logical_entities:
       public: true
     - column: support.Case.ownerid
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
 - logical_entity_id: LOGICAL.crmarenapro.KnowledgeArticle
   biz_name: KnowledgeArticle
@@ -731,9 +725,7 @@ logical_entities:
       cardinality: 1:N
       key: caseid__c
     R: null
-    S: 'one row per case field change; caseid__c joins Case.id. Owner Assignment rows record ownership changes: the initial
-      assignment has oldvalue__c=''None''; subsequent assignments have oldvalue__c = previous owner and newvalue__c = new
-      owner.'
+    S: 'one row per case field change; caseid__c joins Case.id; oldvalue__c and newvalue__c hold the previous and new value.'
     C:
     - column: support.casehistory__c.id
       biz_name: Id
@@ -855,7 +847,7 @@ logical_entities:
       public: true
     - column: support.livechattranscript.ownerid
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
     - column: support.livechattranscript.body
       biz_name: Body
@@ -1069,8 +1061,7 @@ logical_entities:
       public: true
 - logical_entity_id: LOGICAL.crmarenapro.Order
   biz_name: Order
-  description: 'A customer order in products_orders (SQLite): account, status, effective date, pricebook and owner. Distinguish
-    it from sales_pipeline.Opportunity/Quote, which are sales pipeline objects. Orders link to accounts (not contacts).'
+  description: 'A customer order in products_orders (SQLite): account, status, effective date, pricebook and owner.'
   consensus_refs:
   - namespace: crmarenapro
     scope: le
@@ -1091,7 +1082,7 @@ logical_entities:
       cardinality: '1:1'
       key: Id
     R: null
-    S: one row per order; EffectiveDate is the order date (YYYY-MM-DD); OwnerId is the owning agent.
+    S: one row per order.
     C:
     - column: products_orders.Order.Id
       biz_name: Id
@@ -1115,12 +1106,11 @@ logical_entities:
       public: true
     - column: products_orders.Order.OwnerId
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
 - logical_entity_id: LOGICAL.crmarenapro.OrderItem
   biz_name: OrderItem
-  description: 'A line item on products_orders.Order (SQLite): product, pricebook entry, quantity and unit price. Quantity
-    and UnitPrice are stored as text; cast before arithmetic. Sales amount = SUM(Quantity * UnitPrice) over order lines.'
+  description: 'A line item on products_orders.Order (SQLite): product, pricebook entry, quantity and unit price.'
   consensus_refs:
   - namespace: crmarenapro
     scope: le
@@ -1141,8 +1131,7 @@ logical_entities:
       cardinality: 1:N
       key: OrderId
     R: null
-    S: one row per order line item; Quantity and UnitPrice are text — cast before arithmetic; sales amount = SUM(Quantity
-      * UnitPrice).
+    S: one row per order line item.
     C:
     - column: products_orders.OrderItem.Id
       biz_name: Id
@@ -1203,7 +1192,7 @@ logical_entities:
       public: true
     - column: activities.Event.OwnerId
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
     - column: activities.Event.StartDateTime
       biz_name: StartDateTime
@@ -1264,7 +1253,7 @@ logical_entities:
       public: true
     - column: activities.Task.OwnerId
       biz_name: OwnerId
-      description: owner user identifier
+      description: owner identifier
       public: true
     - column: activities.Task.Priority
       biz_name: Priority

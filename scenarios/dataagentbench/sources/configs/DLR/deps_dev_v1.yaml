@@ -35,8 +35,7 @@ logical_entities:
       key: Name
     R: null
     S: one row per package version; selected columns are projected. VersionInfo is a JSON-like string with fields including
-      IsRelease (true/false) and Ordinal; Licenses is a JSON-like array. Name is the package name as published; it may contain
-      nested-dependency segments joined by '>' (e.g. @scope/pkg>1.2.3>dep).
+      IsRelease (true/false) and Ordinal; Licenses is a JSON-like array. Name is the package name as published.
     C:
     - column: package_database.packageinfo.System
       biz_name: System
@@ -44,15 +43,7 @@ logical_entities:
       public: true
     - column: package_database.packageinfo.Name
       biz_name: Name
-      description: package name; may carry nested-dependency segments joined by ">"
-      observed:
-        type: TEXT
-        format_families: 2
-        formats:
-        - '@scope/pkg'
-        - pkg>ver>dep
-        nulls: 0
-        distinct: 16614
+      description: package name as published
       public: true
     - column: package_database.packageinfo.Version
       biz_name: Version
@@ -99,23 +90,12 @@ logical_entities:
     C:
     - column: project_database.project_info.Project_Information
       biz_name: ProjectInformation
-      description: textual description of the project; starts with the project name (owner/repo) and states GitHub stars/forks
-        in variable phrasings (before or after the word stars/forks)
-      observed:
-        type: TEXT
-        format_families: 5
-        formats:
-        - N stars
-        - a stars count of N
-        - a total of N stars
-        - N forks
-        - forked N times
-        nulls: 0
-        distinct: 770
+      description: textual description of the project; the official hint says it contains the project name plus GitHub
+        stars and fork counts, along with other descriptive details
       public: true
     - column: project_database.project_info.Licenses
       biz_name: Licenses
-      description: project-level license(s), stored as a JSON-like array of strings; distinct from packageinfo.Licenses
+      description: project-level license(s), stored as a JSON-like array (official description)
       public: true
 - logical_entity_id: LOGICAL.deps_dev_v1.ProjectPackageVersion
   biz_name: ProjectPackageVersion
@@ -150,37 +130,15 @@ logical_entities:
       public: true
     - column: project_database.project_packageversion.Name
       biz_name: Name
-      description: package name; may carry nested-dependency segments joined by ">"
-      observed:
-        type: TEXT
-        format_families: 2
-        formats:
-        - '@scope/pkg'
-        - pkg>ver>dep
-        nulls: 0
-        distinct: 16614
+      description: package name as published
       public: true
     - column: project_database.project_packageversion.Version
       biz_name: Version
       description: package version string
-      observed:
-        type: TEXT
-        format_families: 1
-        formats:
-        - semver-like
-        nulls: 0
-        distinct: 33548
       public: true
     - column: project_database.project_packageversion.ProjectName
       biz_name: ProjectName
       description: repository path in owner/repo format
-      observed:
-        type: TEXT
-        format_families: 1
-        formats:
-        - owner/repo
-        nulls: 0
-        distinct: 8381
       public: true
 pas_relations:
 - relation_id: LOGICAL.deps_dev_v1.ProjectPackageVersion_TO_LOGICAL.deps_dev_v1.Package
@@ -204,5 +162,4 @@ pas_relations:
       verb: publishes
       cardinality: 1:N
   A: ProjectName
-  S: project_packageversion.ProjectName identifies the project; project_info has no key column, so the owner/repo name is
-    extracted from Project_Information and joined on equality to ProjectName.
+  S: 'Official hint: use project_packageversion.ProjectName to find the corresponding project_info record.'

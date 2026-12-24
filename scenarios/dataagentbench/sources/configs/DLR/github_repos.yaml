@@ -52,8 +52,7 @@ logical_entities:
       key: repo_name
     R: null
     S: one row per repository language declaration; language_description is natural language and may list several languages
-      with relative byte counts; the primary/main language is the one with the largest relative byte count. A repository with
-      no row in languages has no listed language information.
+      with relative byte counts; the primary/main language is the one with the largest relative byte count (official hint).
     C:
     - column: metadata_database.languages.repo_name
       biz_name: RepoName
@@ -104,13 +103,12 @@ logical_entities:
       cardinality: 1:N
       key: sample_repo_name
     R: null
-    S: one row per file blob; sample_repo_name/sample_path locate the source file. contents.id is the blob id; it joins files.id,
-      but the match is sparse (many content blobs have no corresponding files row). contents.content holds the file text;
-      files.path holds the file path (README files are rows whose path ends with README.md).
+    S: one row per file blob; sample_repo_name/sample_path locate the source file. contents.id is the blob id;
+      contents.content holds the file text; files.path holds the file path.
     C:
     - column: artifacts_database.contents.id
       biz_name: BlobID
-      description: file blob identifier; this is the files.id key — a blob is in the files table exactly when its id is present in files.id (the overlap is sparse in the stored sample)
+      description: file blob identifier
       public: true
     - column: artifacts_database.contents.content
       biz_name: Content
@@ -126,8 +124,7 @@ logical_entities:
       public: true
     - column: artifacts_database.contents.repo_data_description
       biz_name: RepoDataDescription
-      description: natural-language metadata derived from file attributes (size, binary, copies, mode); copy count is the
-        "seen/appearing/repeated/copied N times" prose
+      description: natural-language metadata derived from file attributes (size, binary, copies, mode)
       public: true
 - logical_entity_id: LOGICAL.github_repos.Commit
   biz_name: Commit
@@ -237,8 +234,7 @@ pas_relations:
       verb: has blob
       cardinality: '1:1'
   A: id
-  S: contents.id joins files.id. Coverage is sparse (only a small share of contents rows have a matching files row); the join
-    provides files-level metadata (files.path/id) for matching blobs.
+  S: 'contents.id and files.id are both the file-blob identifier (official hint: some queries join across tables on id).'
 - relation_id: LOGICAL.github_repos.FileMetadata_TO_LOGICAL.github_repos.Repository
   relation_name: FileOfRepository
   P:

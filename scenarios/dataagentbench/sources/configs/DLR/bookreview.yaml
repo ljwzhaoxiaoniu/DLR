@@ -34,8 +34,8 @@ logical_entities:
       cardinality: '1:1'
       key: book_id
     R: null
-    S: one row per book; features/description/categories/details are string representations of list/dict and need parsing.
-      book_id is stored as bookid_<N>; review.purchase_id is purchaseid_<N> — join by the numeric suffix, not by string equality.
+    S: 'one row per book; features/description/categories/details are string representations of list/dict and need parsing
+      (official hint). Official hint: book_id and purchase_id refer to the same book entities and can be joined with a fuzzy join.'
     C:
     - column: books_database.books_info.book_id
       biz_name: BookID

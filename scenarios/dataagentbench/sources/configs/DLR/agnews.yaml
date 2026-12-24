@@ -34,9 +34,8 @@ logical_entities:
       cardinality: '1:1'
       key: article_id
     R: null
-    S: MongoDB collection articles; fields article_id (integer), title, description. Multiple documents can share the same
-      article_id; article_id is the entity key. title is not unique across distinct articles. Query with a MongoDB JSON filter
-      on these fields.
+    S: MongoDB collection articles; fields article_id (integer, unique identifier), title, description (official description).
+      Query with a MongoDB JSON filter on these fields.
     C:
     - field: article_id
       biz_name: ArticleID

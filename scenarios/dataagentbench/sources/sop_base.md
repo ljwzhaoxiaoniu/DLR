@@ -4,6 +4,12 @@
 > names, no query ids, no stored values, keys, thresholds or answer shapes. This is **not**
 > a per-question note; apply the classes that match the question and ignore the rest.
 >
+> What belongs here: facts restated from the official `db_description.txt` /
+> `db_description_withhint.txt`, plus question-independent method (how to inspect, profile,
+> join, compute and present). What does **not**: any rule that picks the table, column, date,
+> population or reading for a particular question. The question and the official hints own
+> those choices; this file only supplies the method.
+>
 > Consumption: the backend returns this whole rulebook as `match=base` (base arm) or as the
 > `base` field alongside a per-question note (tuned arm). A per-question exact section wins
 > on conflict. L1 supplies the schema facts, L2 the business semantics; this file supplies
@@ -15,46 +21,31 @@
 minimum, "most/least", or a leaderboard over entities or groups.
 
 **General method.**
-- Fix the ranking key and its direction first; fix the grain (per entity, per group, per
-  row) before computing.
-- Compute the full ordering, then cut at N. Never cut before deduplicating the entity key.
-- "For each <group>" is an enumeration, not a top-K. When a superlative sits inside it
-  (e.g. "for each group, the year with the highest EMA"), the superlative defines that
-  group's own value; emit every group. Only cut to N when the question also asks for a
+- Fix the ranking key and its direction first, and fix the grain (per entity, per group, per
+  row) from the question's wording.
+- Compute the ordering over the population the question defines, then cut at N. Do not cut
+  before applying the entity key the question names.
+- If the question asks for the best value within each group, treat that as one value per
+  group rather than a top-N over groups; only cut to N when the question also asks for a
   top/bottom N.
-- If the question asks for one item at an extreme and several readings leave a large share
-  of the population tied there while one reading gives a unique item, the question
-  presupposes a unique answer: prefer the unique reading and state it.
-- Otherwise resolve a tie at the cutoff with a stated tie-break (e.g. the earliest, the
-  lexicographically first) and keep the definition unchanged.
+- Resolve a tie at the cutoff with a stated tie-break, and keep the definition unchanged.
 
 **Common pitfalls.**
-- A large tie at the cutoff, near-duplicate entities in the top-N, or every group giving
-  the same trivial value usually means the entity key or the measure is wrong. Re-check
-  what counts as one distinct entity before committing.
+- A large tie at the cutoff, near-duplicate entities in the top-N, or every group giving a
+  trivial value usually means the key or the measure is wrong. Re-check what counts as one
+  distinct entity before committing.
 - Do not remove a filter or change a definition just to break a tie.
-- Do not add a filter the question does not state — including a minimum sample size. If the
-  extreme group is backed by a single row, that row still defines the group's value; ranking
-  it out "because n is too small" is an unrequested filter and changes the answer. Report the
-  extreme as computed and note its n.
+- Do not add a filter the question does not state, including a minimum sample size.
 - Aggregating before filtering can rank a group on rows the question excluded.
-- **Wrong turn: truncating an enumeration because the tail is tied.** When the question says
-  "for each <group>" (or asks for the best value per group), the superlative defines each
-  group's own value; a large tie at the same value is not a top-N cutoff. Emit every group,
-  even when most share the same best value. "The rest are tied, so I report only the top
-  ones" is that wrong turn.
 
 **Worked contrast (synthetic).**
-- Positive: "top 3 by revenue" → dedupe the entity key, rank, cut 3; if the 3rd is tied,
-  apply the stated tie-break.
-- Negative: cut at 3 before dedupe; or pick one of many zero-valued items arbitrarily when
-  the question says "the <entity>" (singular).
+- Positive: "top 3 by revenue" → apply the entity key, rank, cut 3; if the 3rd is tied,
+  use the stated tie-break.
+- Negative: cut at 3 before applying the entity key; or silently drop a filter to force a
+  unique winner.
 
 **Closing checks.** Is the ranking key the one the question names? Is the grain the one the
-question names? Is N applied after dedupe? Is the tie rule stated? If the extreme is a
-many-way tie and the question asks for one item, did you re-check the population definition
-before tie-breaking? If the question says "for each <group>", did you emit every group in
-the population — including those tied on the same best value?
+question names? Is N applied after the entity key? Is the tie rule stated?
 
 ## 2. Numeric precision
 
@@ -85,57 +76,27 @@ reported number come from the reported row set?
 "per year/month", or a rolling/seasonal window.
 
 **General method.**
-- Resolve the window from the question's own anchor (a stated date, "today", a named
-  period) before querying. For "last N completed periods", count completed periods from
-  that anchor, not from the current wall clock.
-- **"Past N <period>" vs "last N <period>".** "Past N" includes the current in-progress
-  period, capped at the anchor date; "last N complete" excludes it. Decide from the wording
-  and state the resulting [start, end].
-- **"Last/past N quarters" = N calendar quarters, not a rolling N×3-month window.** If the
-  anchor sits inside a quarter, the complete-quarter window ends at the last day before the
-  current quarter; if the wording includes the current quarter, cap it at the anchor date.
-  Do not use `today - 12 months` for "4 quarters".
-- **"Past N months" = N calendar months** (e.g. `relativedelta(months=N)`), not N×30 or N×31
-  days. Filter on the event date the question's definition names, not on a record's
-  creation date when the definition names a different event.
-- Filter rows to the window first, then aggregate. Entities with no rows in the window are
-  excluded, not counted as zero, unless the question says otherwise.
+- Resolve the window from the question's own wording and the definition it states, before
+  querying.
+- State the window as `[start, end]` and whether the current, still-open period is inside
+  it. If the wording does not settle that, say which reading you used and keep it.
+- Filter rows to the window first, then aggregate.
 - Respect closed/open endpoints as written.
 - When a series is needed across the full period range (e.g. smoothing, year-over-year),
-  zero-fill missing periods before computing.
-
-**Decision tree (do this before writing SQL).**
-1. What event does the question measure — creation, closure/handle time, signing, order,
-   shipment?
-2. Which date column does the question's own definition name for that event?
-3. Does the wording say "past N" (include the current partial period, capped at the anchor)
-   or "last N complete" (exclude it)?
-4. Write the window as `[start, end]` before querying; if you cannot, the reading is not
-   fixed yet.
+  zero-fill missing periods before computing, and say so.
 
 **Wrong turns (do not do).**
-- Filter on the creation date when the metric is closure/handle time — anchor on the closure/completion date.
-- Use a rolling N×3-month window for "N quarters".
-- Exclude the in-progress period when the wording says "past N".
-- Count a partial period as a full one.
-- Apply the window to a different date than the one the definition names.
+- Pick a date column without checking it is the one the question's wording refers to.
+- Silently treat a partial period as a complete one.
+- Change the window after seeing which one gives a nicer number.
 
 **Closing check (must be written before submitting).**
-State explicitly: `event=…`, `anchor column=…`, `window=[start,end]`, `current period
-included=yes/no`. If any of these is missing or contradicts the question's definition, do
-not submit.
-
-**Worked contrast (synthetic).**
-- Positive: today = 2025-08-20, "last 4 quarters" → 2024-07-01..2025-06-30.
-- Negative: today = 2025-08-20, "last 4 quarters" → 2024-08-20..2025-08-20 (rolling 12 months).
-- Positive: "closure time in the past N quarters" → window on the closure date, including
-  the in-progress quarter capped at today.
-- Negative: window on the creation date, or exclude the in-progress quarter.
+State explicitly: `anchor column=…`, `window=[start,end]`, `current period included=yes/no`.
+If any of these is missing, the reading is not fixed yet.
 
 **Closing checks.** Is the window anchored to the question? Are endpoints as written? Did
-you state [start, end] and whether the current period is included? Does the window use the
-event date the definition names (e.g. closure date for a duration), not a different date?
-Are empty periods excluded or zero-filled as the method requires?
+you state [start, end] and whether the current period is included? Are empty periods
+excluded or zero-filled as you stated?
 
 ## 4. Semantic classification without a category column
 
@@ -143,22 +104,18 @@ Are empty periods excluded or zero-filled as the method requires?
 category or label column; the class must be inferred from free text.
 
 **General method.**
-- Infer the class from the text fields (title + description/body). When the title is
-  ambiguous, read the description before deciding.
-- Classify by TOPIC, not by surface framing: strip away the actors and the event context and
-  ask what is primarily being discussed. Keep one consistent boundary for overlapping
+- Infer the class from the text fields the question points at. When the title is ambiguous,
+  read the description before deciding.
+- Classify by TOPIC, not by surface framing: strip away the actors and the event context
+  and ask what is primarily being discussed. Keep one consistent boundary for overlapping
   topics, and assign one class per item unless the task asks for multiple labels.
-- Positive-evidence requirement: for every item you put in the target class, be able to quote
-  the phrase in the text that names the specific topic. If you cannot point to it, the label
-  is wrong — no keyword vibes. Re-check both directions on borderline items (false positives
-  and false negatives).
+- Positive-evidence requirement: for every item you put in a class, be able to quote the
+  phrase in the text that names the topic. If you cannot point to it, the label is wrong —
+  no keyword vibes. Re-check both directions on borderline items.
 - Do one careful labelling pass, review only the borderline items once, then commit. Do not
   keep rebuilding alternative classifiers; record the sensitivity as a red flag instead.
 - Under a tight tolerance, inspect borderline items individually; do not let a heuristic
   decide silently.
-- Derive or fit the classification on the full corpus first, then apply it to the subset
-  (time window, region, cohort), unless the question explicitly scopes the definition to
-  the subset.
 - For an exact count, use one deterministic procedure fixed before running; do not mix
   manual overrides or ad-hoc classifier variants into the pipeline. If the procedure
   errors, fix it and rerun rather than falling back to a partial method.
@@ -166,12 +123,12 @@ category or label column; the class must be inferred from free text.
   artifacts so an interrupted step does not leave partial labels.
 
 **Common pitfalls.**
-- Fitting only on the subset and then extrapolating.
 - Changing the classifier between the count and the reported examples.
 - Treating "no category column" as "not answerable" — it is answerable by inference.
+- Letting a heuristic override the positive-evidence requirement.
 
-**Closing checks.** Is the class definition the one the question states? Was the classifier
-fit on the full corpus? Is the count reproducible by rerunning the same pipeline?
+**Closing checks.** Is the class definition the one the question states? Is the count
+reproducible by rerunning the same pipeline? Can every labelled item cite its phrase?
 
 ## 5. Cross-store join & dedupe
 
@@ -181,13 +138,10 @@ document store that may hold several documents per entity.
 **General method.**
 - Query each store separately and join in memory; do not assume a cross-store SQL join
   exists.
-- Before joining, deduplicate the document side by the entity key (a document store may
-  hold more than one document per entity).
+- Before joining, check whether the document side holds more than one document per entity
+  and handle it according to the question's wording.
 - Always pass an explicit result limit to a document query; a small default silently
-  truncates. The limit counts DOCUMENTS, not entities: count documents first (duplicates
-  included) and set the limit above that number, otherwise the pull is an arbitrary slice.
-- Deduplicate by the entity key after the pull and keep one copy per key; identical content
-  under several document ids must not change a count.
+  truncates. The limit counts DOCUMENTS, not entities.
 - Sample real key values from both sides, normalise case/padding/prefix/separator, then
   join. Compute the raw hit rate first, re-test after normalisation, and explain the
   row-count change after the join.
@@ -196,11 +150,11 @@ document store that may hold several documents per entity.
 
 **Common pitfalls.**
 - Joining on a display name instead of the stored key.
-- Counting documents instead of distinct entities.
+- Counting documents instead of distinct entities the question asks about.
 - A join that silently drops unmatched rows without the question asking for an inner join.
 
-**Closing checks.** Is the join key the stored key? Is the document side deduped? Is the
-result limit explicit? Is the row-count change explained?
+**Closing checks.** Is the join key the stored key? Is the document side handled as the
+question requires? Is the result limit explicit? Is the row-count change explained?
 
 ## 6. JSON / nested / array data
 
@@ -233,17 +187,17 @@ references, owns, belongs to, parent/child) or traverses a link table.
   object) before querying; do not assume the link is symmetric.
 - Anchor on the entity the question names, then traverse one hop at a time; verify the
   intermediate set size at each hop.
-- If the link is stored in more than one form (e.g. two identifier channels), decide which
-  channel the question's definition uses and state it.
-- Deduplicate the traversed set by the entity key before counting.
+- If the link is stored in more than one form, follow the channel the question's wording
+  points at and state it.
+- Apply the entity key the question names before counting.
 
 **Common pitfalls.**
 - Reversing subject and object.
 - Counting link rows instead of distinct related entities.
-- Traversing a link that is not the one the question's definition names.
+- Traversing a link that is not the one the question refers to.
 
-**Closing checks.** Is the direction right? Is the hop count right? Is the result deduped by
-entity?
+**Closing checks.** Is the direction right? Is the hop count right? Is the count on the
+entity the question asks about?
 
 ## 8. Entity resolution / identifiers
 
@@ -251,10 +205,8 @@ entity?
 IDs, or formats, and the question asks to identify, match, or count it.
 
 **General method.**
-- Decide what counts as one entity (the key), then normalise names/IDs before matching.
-- When one concept is stored both as a coded identifier column and as a free-text label (e.g.
-  a code and a name for the same category), grouping and reporting follow the coded
-  identifier column unless the question explicitly asks for names or readable labels.
+- Decide what counts as one entity from the question's wording and the data, then
+  normalise names/IDs before matching.
 - Copy names and labels exactly as stored in the final answer; normalise only for matching,
   not for output.
 - When two candidates are close, use a discriminator the data actually contains (a code, a
@@ -266,18 +218,10 @@ IDs, or formats, and the question asks to identify, match, or count it.
 - Merging distinct entities that share a display name.
 - Splitting one entity because of case/padding/prefix differences.
 - Returning a normalised name instead of the stored one.
-- When the question names a hierarchical level, returning a deeper leaf value instead of the
-  value at the requested level.
-
-**Worked contrast (synthetic).**
-- Positive: the question names "Order" → confirm which physical object is the Order (sample
-  both candidates and compare their columns/row counts) before querying.
-- Negative: map "sales figures" to the first sales-like table without checking the object
-  the question names.
+- Returning a value at the wrong level of a hierarchy the question names.
 
 **Closing checks.** Is the entity key stated? Is the match rule applied consistently? Are
-output names the stored ones? When the question names an object, did you verify the
-physical table is that object and not a same-sounding one?
+output names the stored ones? Does the output use the representation the question asks for?
 
 ## 9. Fraction / ratio
 
@@ -285,8 +229,7 @@ physical table is that object and not a same-sounding one?
 average of per-entity values.
 
 **General method.**
-- Take the denominator from the table that defines the population the question names, not
-  from the count of documents in a store.
+- Take the denominator from the population the question names.
 - Join the numerator set to that denominator and assert full coverage; report any gap.
 - State whether an average is pooled over rows or the mean of per-entity averages, and
   compute that one.
@@ -296,13 +239,11 @@ average of per-entity values.
 - A denominator that silently includes or excludes entities the question did not.
 - Mixing a row-level rate with an entity-level mean.
 - A numerator set that is not a subset of the denominator.
-- Dropping a group because its denominator is small (e.g. n=1). A group's average is defined
-  by whatever rows it has; a minimum-sample rule is a filter the question must state, not one
-  to invent. Keep the group and report its n.
+- Dropping a group because its denominator is small; a minimum-sample rule is a filter the
+  question must state, not one to invent.
 
-**Closing checks.** Is the denominator the authoritative population? Is coverage complete?
-Is the averaging level the one asked? Did any group get dropped for small n without the
-question saying so?
+**Closing checks.** Is the denominator the population the question names? Is coverage
+complete? Is the averaging level the one asked?
 
 ## 10. Output contract, intake & closing
 
@@ -317,11 +258,7 @@ submitting.
   meaning everywhere it appears; it outranks plain wording, column names and outside
   conventions. Otherwise take the most literal reading. Never explain a task-given
   definition away as "applying only to" something else.
-- **"The X" means the whole named set.** Do not narrow it to a subset, and add no filter or
-  exclusion the wording does not state (a restriction to rows that have some other record
-  is also a filter). A condition the question states for choosing or ranking items stays in
-  force for every further figure asked about the chosen item, unless the question widens the
-  set again.
+- **Do not narrow the named set.** Add no filter or exclusion the wording does not state.
 - **Shape is not reading.** A format example or a length limit constrains the shape of the
   answer, never which reading is chosen. Values are returned as stored; never alter a name
   or identifier to fit a separator. If an item can contain the separator, use a different
@@ -349,27 +286,22 @@ submitting.
 
 **Closing checks.** Every requested value present? No unrequested filter? Values as stored?
 Shape as asked? Answer from the executed query? Submitted through the required channel?
-If the answer is a list over groups/entities, count the items and confirm every group is
-present: a summary sentence, a single example, or a "top one" is not the answer when the
-question says "for each" or asks for pairs. If the question asks for two values per item,
-emit them as pairs/columns, never folded into prose.
+Does the answer contain everything the question asks for, and nothing it does not?
 
-## 11. Smoothing / time-series (EMA, moving average)
+## 11. Smoothing / moving average (EMA)
 
 **When it applies.** The question asks for an exponential/rolling average, a smoothed
-series, a "best year/period", or a per-group trend.
+series, or a "best year/period".
 
 **General method.**
-- Build the series from the SAME filtered population the question scopes (same date range,
-  same country/category filter). Do not join back to the full table for the series.
+- Build the series over the population the question defines.
 - Zero-fill missing periods before smoothing; seed at the first period's value.
-- "Best year/period" is each group's own argmax; emit EVERY group in the population unless
-  the question also asks for a top-N. Do not rank and cut.
+- Recompute the series with the same parameters if you need to report a derived best period.
 - If two implementations of the same metric disagree, reconcile the difference (dedupe,
   population, seed) before submitting; do not submit the later run blindly.
 
-**Closing checks.** Is the series population the filtered one? Is every group emitted?
-Was a top-N added without being asked? Do two independent runs agree?
+**Closing checks.** Does the series use the population the question defines? Was the
+smoothing seeded as stated? Do two independent runs agree?
 
 ## 12. Binding domain rules and set completeness
 
@@ -380,21 +312,17 @@ denominator, join key, averaging level, or filter convention.
 - A domain rule scoped to the current database is **binding**, not a suggestion. Use its
   population, denominator, join key, and averaging level exactly as stated.
 - Do **not** override a binding rule because its result looks small, sparse, or
-  surprising. Sparse is frequently the correct state; a larger population almost always
-  means you used a different table or skipped the stated join.
+  surprising. Sparse is frequently the correct state.
 - If two domain rules conflict, prefer the one that matches the current question's matter;
   if still ambiguous, follow the more specific one and state why.
 - If the executed query does not use the binding rule, you have not finished: rewrite the
   query, re-run it, and only then close.
 
 **Set completeness.**
-- Before aggregating over a set, independently count that set with the same filters
-  (`COUNT(DISTINCT key)`), and compare it with the size of the set you are about to
-  aggregate. If your working set is materially smaller, you missed rows; find them before
-  computing.
-- For cross-table/cross-store scans, assert that the number of distinct entities scanned
-  equals the candidate count from the metadata table. Do not sample a few tables/rows and
-  generalize.
+- Before aggregating over a set, independently count that set with the same filters and
+  compare it with the size of the set you are about to aggregate. If your working set is
+  materially smaller, you missed rows; find them before computing.
+- Do not sample a few tables/rows and generalize.
 - Do not aggregate over a hand-picked list of IDs when the question defines the set by a
   filter. Derive the full set from the filter, then aggregate.
 

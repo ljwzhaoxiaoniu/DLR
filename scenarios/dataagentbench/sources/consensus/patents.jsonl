@@ -1,42 +1,22 @@
 [
   {
     "kid": 3,
-    "knowledge": "CPC codes in the cpc field are full symbols such as C01B33/00. cpc_definition holds symbol, titleFull and level, where level 4 = class (3-character prefix, e.g. A21) and level 5 = subclass (4-character prefix, e.g. A21C). Aggregating at a CPC level truncates each code to that level's prefix and joins to cpc_definition.symbol/titleFull at the matching level.",
-    "source_qids": [
-      1,
-      2
-    ]
+    "knowledge": "CPC codes in the cpc field are full symbols such as C01B33/00. The official hint says the full definitions are in cpc_definition, where each row has symbol and titleFull."
   },
   {
     "kid": 5,
-    "knowledge": "publication_date, filing_date and grant_date are natural-language date strings, not date types; filing date and grant date are distinct axes.",
-    "source_qids": [
-      1,
-      2
-    ]
+    "knowledge": "Official hint: publication_date, filing_date and grant_date are located in the publicationinfo table and are expressed in natural-language format."
   },
   {
     "kid": 6,
-    "knowledge": "Patents_info is free text embedding assignee, country, application_number (CC-NNNNNNNNNN-K) and publication_number (CC-NNNNNNNN-K) under varying labels; a record may mention multiple countries. Citation entries carry publication_number and application_number of the cited document.",
-    "source_qids": [
-      2,
-      3
-    ]
+    "knowledge": "Official hint: Patents_info is a natural-language summary that includes information such as application_number, publication_number, assignee_harmonized and country_code. Citation information is stored in the citation field of the publicationinfo table."
   },
   {
     "kid": 7,
-    "knowledge": "An exponential moving average (EMA) of annual filings for a CPC group is defined over the series from the group's first filing year through that group's own last filing year in the data, counting every year in between with no filings as zero; seed EMA at the first year's count, then EMA_t = alpha*count_t + (1-alpha)*EMA_{t-1}. The 'best year' is the year with the maximum EMA; if multiple years tie, take the earliest.",
-    "source_qids": [
-      1,
-      2
-    ]
+    "knowledge": "When computing an exponential moving average of filings per year for a CPC group, include every year from the group's first filing year to its last, counting years without filings as zero. If multiple years share the highest average, take the earliest."
   },
   {
     "kid": 8,
-    "knowledge": "When counting patent filings per CPC technology area, use only each patent's primary CPC codes (the entries flagged first=true in the cpc field), and count each patent once per CPC group even when the same code is listed multiple times.",
-    "source_qids": [
-      1,
-      2
-    ]
+    "knowledge": "When counting patent filings per CPC technology area, use only each patent's primary CPC codes (the entries flagged first=true in the cpc field), and count each patent once per CPC group even when the same code is listed multiple times."
   }
 ]

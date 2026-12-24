@@ -67,8 +67,7 @@ logical_entities:
       public: true
     - column: stockinfo_database.stockinfo.Company Description
       biz_name: CompanyDescription
-      description: company name followed by a prose description; the name is the leading phrase before a predicate such as
-        'is a', 'is an', 'specializes in', 'provides', 'offers', 'operates' or 'based in'
+      description: company name and description (official description)
       public: true
 - logical_entity_id: LOGICAL.stockmarket.StockDailyPrice
   biz_name: StockDailyPrice
@@ -95,16 +94,11 @@ logical_entities:
       key: Symbol
     R: null
     S: one table per ticker, named after the ticker symbol; one row per trading day; columns Date, Open, High, Low, Close,
-      Adj Close, Volume. stocktrade_database holds one table per ticker; the table set is not necessarily identical to stockinfo.Symbol
-      (some symbols have no price table).
+      Adj Close, Volume.
     C:
     - field: Date
       biz_name: Date
       description: trading date
-      observed:
-        type: VARCHAR
-        formats:
-        - YYYY-MM-DD
       public: true
     - field: Open
       biz_name: Open

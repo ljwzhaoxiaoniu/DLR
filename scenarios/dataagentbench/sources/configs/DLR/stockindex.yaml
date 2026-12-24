@@ -70,7 +70,7 @@ logical_entities:
       key: Index
     R: null
     S: one row per index per trading day; Adj Close and CloseUSD are adjusted/USD close values. Index is a reserved word —
-      quote it as "Index". Date is a string with mixed formats (ISO, DD Mon YYYY, Month DD YYYY ...).
+      quote it as "Index".
     C:
     - column: indextrade_database.index_trade.Index
       biz_name: Index
@@ -80,16 +80,6 @@ logical_entities:
       biz_name: Date
       description: trading date
       public: true
-      observed:
-        type: VARCHAR
-        format_families: 3
-        formats:
-        - YYYY-MM-DD
-        - Month DD, YYYY
-        - DD Mon YYYY
-        nulls: 0
-        distinct: 37311
-        lexicographic_risk: true
     - column: indextrade_database.index_trade.Open
       biz_name: Open
       description: opening price

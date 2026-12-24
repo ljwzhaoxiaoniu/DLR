@@ -1,31 +1,14 @@
 [
   {
     "kid": 1,
-    "knowledge": "The US state is embedded in the business description text; there is no state column.",
-    "source_qids": [
-      2,
-      5
-    ]
-  },
-  {
-    "kid": 2,
-    "knowledge": "review.date stores three date formats in the same column: 'YYYY-MM-DD HH:MM:SS', 'DD Mon YYYY, HH:MM', and 'Month DD, YYYY at HH:MM AM/PM'.",
-    "source_qids": [
-      6
-    ]
+    "knowledge": "Official hint: the business collection's description field includes location information if needed; there is no separate US-state column."
   },
   {
     "kid": 3,
-    "knowledge": "A business can belong to several categories; description lists category names as comma-separated tokens, possibly lowercase mid-sentence. Count each distinct business (business_id) once per category; business.review_count is all-time metadata.",
-    "source_qids": [
-      4
-    ]
+    "knowledge": "business.review_count is the business's total number of reviews (official description)."
   },
   {
     "kid": 4,
-    "knowledge": "The average rating of a set of businesses is the pooled mean of review ratings (AVG(review.rating)) over the matching review rows, not the mean of per-business averages. review.business_ref joins business.business_id after normalizing the businessid_/businessref_ prefixes.",
-    "source_qids": [
-      4
-    ]
+    "knowledge": "Official hint: business_id in the business collection corresponds to business_ref in the review and tip tables; the values differ only by their prefixes, 'businessid_' vs 'businessref_'."
   }
 ]
