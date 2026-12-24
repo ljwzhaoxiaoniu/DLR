@@ -14,6 +14,7 @@
 | [run.md](run.md) | Operations — runbook: start the backend / run questions / web / **status surface** / tool-dependency matrix / troubleshooting | ✅ |
 | [eval.md](eval.md) | Operations — evaluation = **content (exam paper follows the scenario)** + **capability (the exam system follows dsh)**; paper format / report / probes | ✅ |
 | [roadmap.md](roadmap.md) | Operations — **extension boundary (DSL_SQL / OData)** · portability (three steps, all landed) · to explore | ✅ |
+| [paper/README.md](paper/README.md) | **Paper workspace** — arXiv manuscript on TSM / DLR: outline, claim-evidence ledger, figures | 🚧 drafting |
 
 > **Reading order (the four narrative docs)**: [01-background.md](01-background.md) states the **background and thesis** (problems: data / knowledge / API) → [02-concept.md](02-concept.md) gives the **concepts** (TSM) → [03-design.md](03-design.md) gives the **design** (DLR, the original foundation) → [04-application.md](04-application.md) gives the **application (solution)** (scenario packages). **The whole TSM + DLR design is the answer to the problems listed in 01.**
 > The in-tree reference docs ([TSM Core Service](<../TSM Core Service/README.md>), [DSH-based Agent Service](<../DSH-based Agent Service/README.md>)) stay where they are and are not merged into this directory.

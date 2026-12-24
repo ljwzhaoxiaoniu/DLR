@@ -1,0 +1,21 @@
+# Paper workspace — TSM / DLR (arXiv)
+
+Working directory for the arXiv manuscript on **TSM (Three-Level Semantic Modeling)** and **DLR (Decoupled Logic Representation)**.
+
+Status: drafting (not submitted).
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| [outline.md](outline.md) | Working outline: title, abstract, contributions, sections, planned figures/tables |
+| [claims-evidence.md](claims-evidence.md) | Claim → evidence ledger; every numeric claim must point to a scenario result or archived artifact |
+| `figures/` | Figure sources and exports (SVG/PDF); see `figures/README.md` |
+| `refs.bib` | BibTeX (to be added) |
+
+## Rules
+
+- The manuscript is in English; planning notes may be bilingual.
+- Every reported number must be reproducible from a scenario package or a committed/archived artifact — no hand-typed best-round numbers.
+- Label the setting honestly: sanctioned inputs only vs tuned / beyond-hint knowledge must be distinguished (see `ucbepic/DataAgentBench#186`).
+- Keep terminology stable: L1 = `dlr` (data-source level), L2 = `consensus` (domain consensus), L3 = `sop` (business logic / SOP).

@@ -1,0 +1,69 @@
+# Outline (working draft)
+
+**Working title.** *Decoupled Logic Representation: Three-Level Semantic Modeling for LLM Data Agents*
+
+**Target venue.** arXiv (cs.CL primary; cs.AI / cs.DB cross-list). Status: draft.
+
+## Abstract (draft skeleton)
+
+LLM data agents must bridge natural-language questions and heterogeneous structured sources. We argue the bottleneck is not only model capability or SQL generation but the absence of a governed semantic layer between data sources and agent prompts. We present TSM (Three-Level Semantic Modeling) and its data-source-level foundation DLR (Decoupled Logic Representation): logical entities (LE) and physical views (PE) anchored by ARCS and routed by PAS, complemented by a domain-consensus layer (L2) and a question-level SOP layer (L3). A scenario-package runtime serves the layers progressively through MCP tools and evaluates agents across multiple benchmarks. We report results and negative findings on benchmark leakage/hedging, and discuss when a semantic layer does and does not add value over a strong backbone model.
+
+## Contributions (to finalize)
+
+1. **Three-level semantic modeling (TSM)** with explicit admission criteria and layer ownership (L1 `dlr` / L2 `consensus` / L3 `sop`).
+2. **DLR**: LE/PE decoupling, ARCS projection anchors, PAS semantic routing, PE-as-view-contract; **one unified template with two PE kinds — table PE and state PE** (`dlr-v2` unified schema; `dlr-state` is its state-PE profile; `dlr` v1 legacy) — **one mapping covering four fundamentally different benchmark classes** (unification plan: `notes/unified-template-plan.zh.md`). **Core highlight: PE = a non-materialized projection of physical tables (A/R/C/S; row space incl. unwind; public projection to LE).** See `notes/pe-projection.zh.md`.
+3. **Progressive-disclosure, harness-agnostic interface**: MCP tool surface + scenario packages + status/eval harness; one semantic substrate across harnesses and models.
+4. **Empirical study across four scenarios** with labelled protocols (sanctioned-only / tuned / assisted), efficiency/cost, and benchmark-governance findings (DataAgentBench #186).
+   (Benchmark-incentive position → one Discussion paragraph, **not** a separate contribution.)
+
+## Sections
+
+1. **Introduction** — data/knowledge/API gaps; why prompts + schema dumps are insufficient; contributions.
+2. **Related work** — text-to-SQL / NL2SQL, semantic layers and metrics layers, KG/ontology grounding, retrieval-augmented agents, tool protocols (MCP), agent evaluation.
+3. **TSM: Three-Level Semantic Modeling** — levels, admission criteria, layered ownership, progressive disclosure, cross-layer conflict precedence.
+4. **DLR: data-source-level modeling** — LE/PE, ARCS (A/R/S anchors), PAS relations, view contract & public attributes, row-level unwind, **one unified template (`dlr-v2`) with two PE kinds: table PE / state PE** (current `mapping_type` values: `dlr-v2` unified, `dlr-state` state-PE profile, `dlr` v1 legacy).
+5. **System** — TSM Core Service (LanceDB + graph + embeddings), MCP server tools, DSH-based agent layer, scenario package contract, evaluation harness.
+6. **Experiments** (main weight of the paper — expand)
+   - 6.1 **Setup** — four scenarios (Table 1) + protocols and metric definitions per scenario; model (DeepSeek-V4.1-Flash) and harness (dsh); settings labels: sanctioned-only / tuned / assisted.
+   - 6.2 **E1 birdminidev (schema/table QA, 500 queries, `dlr`)** — coverage 500/500; gold agreement PASS 426/500 (85.2%; UNCERTAIN 15, FAIL 59); SOP-adjudicated: 74 flips, 0 wrong → 500/500 (100%) correct; efficiency 6 steps · 10 tool calls · 73.3k tokens/query (median 55.9k).
+   - 6.3 **E2 cloudopsbench (K8s RCA, 754 cases, `dlr-state`)** — coverage 754/754; JRA 753/754 (99.9%) · CA 753 · FA 754 · ECR-closed 740 (98.1%); process MC 0.9956 · EOC 0.9801 · ECR 0.9814 · EE 0.2977; 16.1 steps · 232.5k tokens/case · cache-read 74%; six-metric comparison vs strongest of 10 public bare-model baselines (upstream README; different backbone — not a same-model ablation) (Table 3). **Attribution caveat: L3-SOP-heavy end of the seesaw — gains mainly from SOP + AGENTS operating layer; L1/L2 contribution limited; cite as evidence that L3 SOP can carry long-chain agentic RCA, not as L1/L2 value (no layer ablation).**
+   - 6.4 **E3 bizagentbench (mixed asset ops, 50 long-horizon tasks, flagship, `dlr-state`)** — official knowledge tools replaced by `dlr_l1/l2/l3` (assisted setting); per-case best-of-runs ledger (not a 5-round mean): strict 44/50 (88%), G44/P48/F49, IF 4%; same-model paper baseline strict 43.3%; **clean 5-round trial pending** (fixed v35 store, L1/L2 freeze `l1l2-4eafa301`, full 50-section sop) — protocol in `notes/bizagentbench-flagship.zh.md`.
+   - 6.5 **E4 dataagentbench (multi-store SQL, 54 queries, `dlr-v2`)** — **compressed DAB section**: sanctioned-only clean base 1 round macro 0.7567 (43/54) vs same-model public baselines 0.7530 (#176) / 74.2% (#144); incremental design: **base + L3 SOP only for the failing / unstable questions — stably-scoring questions get no per-question SOP** (per-question SOP is tuned, no longer accepted by DAB; paper-only analysis, labelled); historical tuned arm 0.9792 vs base 0.8052 (closed under DAB §2.2; historical label only); governance observations on PR #178 traces (130/270 review concerns, 102 passed; 105/237 passing multi-submit) (Table 4). L1/L2 value is carried by birdminidev + DAB base; SOP's role = fixing wrong answers / evidence.
+   - 6.6 **Efficiency & cost** — per-scenario steps / tool calls / tokens / cache-read (Table 5).
+   - 6.7 **Missing experiments (decide before writing)** — biz clean 5-round trial; same-harness no-semantic-layer control for COB/Biz (currently no strict ablation); multi-round variance for bird/COB (numbers above are latest-per-question snapshots); verified external baselines.
+7. **Discussion** — when semantic layers help; model-capability confounds; layered attribution (COB is L3-SOP-heavy: gains mainly from SOP + AGENTS layer, not evidence of L1/L2 value); benchmark incentive design: under compliance, zero harness-code intrusion + fewer, business-friendly prompts (generalization is the point of a semantic layer; otherwise a stovepipe agent suffices), with CloudOpsBench and BizAgentBench as positive guidance and DataAgentBench as a cautionary case (`notes/benchmark-incentives.zh.md`).
+8. **Limitations & Ethics** — failure modes, leakage, variance, reproducibility.
+9. **Conclusion**.
+
+## Figures / tables (planned)
+
+- Fig. 1 — TSM three levels + data flow.
+- Fig. 2 — DLR LE/PE + ARCS/PAS + progressive disclosure tool path.
+- Fig. 3 — TSM Core Service / DSH architecture.
+- Table 1 — scenario matrix (sources, layers, tools, scale).
+- Table 2 — main results per scenario (protocol labels: best / latest / clean).
+- Table 3 — CloudOpsBench six-metric comparison vs strongest bare-model baselines (different-backbone caveat).
+- Table 4 — DataAgentBench study: clean vs tuned vs baseline; hedging trace statistics.
+- Table 5 — efficiency: steps / tool calls / tokens / cache-read per scenario.
+
+## 说理 vs 实验：取舍（2026-12-24 用户反馈）
+
+用户："这样论文的内容就太多了 说理的东西多 实验的部分有点儿偏少了。"
+
+- **实验为主**：§6 展开为全文最重的一节（E1–E4 + 效率 + 缺失实验清单）；主结果数字以场景包留档为准。
+- **说理收敛**：`notes/` 的 13 篇观点笔记不逐条进主文——主文只保留支撑方法设计的几条，其余压成 Discussion 一两句、进 Appendix，或不写：
+  - 进主文设计节（§3–5）：`pe-projection` · `le-flat-multi-pe` · `grounded-le-attributes` · `l1l2-core-l3-light-trace`（准入）· `business-readable-view`（业务亲和提示词）；
+  - 进 Discussion（短段落）：`benchmark-incentives`（立场一句 + 缺口一句）· `scenario-spectrum`（setup 铺垫）· `from-sql-to-problem-solving`（动机）；
+  - Discussion/Outlook 一两句或 Appendix：`governance-ownership` · `sop-as-asset` · `one-base-many-harnesses-rsi` · `knowledge-rag`。
+- 贡献 5 → 4 条（benchmark 立场不单列为贡献）。
+- **四场景角色（2026-12-24）**：bird + DAB = 同一模式（L1/L2 干净的原始信息重排；L3 SOP = 对错误的补充）；COB = 形态完备 + 层重随 workload 跷跷板（`dlr-state`，L3-heavy 证据链判分）；Biz = 更综合的问题（数据 + API + 知识 + 改状态 + 确定性 G/P/F，旗舰）。详见 `notes/scenario-spectrum.zh.md` §四场景叙事分工（其中 COB 观点为拟定、待确认）。
+
+## Open items
+
+- **Flagship evidence = BizAgentBench** (`notes/bizagentbench-flagship.zh.md`): semantic model replaces a document KB; best-of-round 44/50 (88%) currently, **clean 5-round trial planned (not yet run)** before citing a headline number.
+- Decide scope of DAB section (clean baseline + #186 observations; avoid overclaiming) — **keep it compressed; incremental on the clean base: add L3 only for failing / unstable questions, no per-question SOP for stably-scoring ones** (user 2026-12-24; see `notes/scenario-spectrum.zh.md` 分层归因).
+- State the benchmark-incentive position in Discussion (`notes/benchmark-incentives.zh.md`): compliance is necessary, not sufficient — first encourage zero intrusion into harness code, second fewer, business-friendly prompts; generalization is what semantic layers pursue. COB and BizAgentBench as positive examples.
+- Call for semantic-layer benchmarks (`notes/benchmark-incentives.zh.md` §现实): no existing benchmark is designed to measure a semantic layer; COB/BizAgentBench are task-level benchmarks and the closest positive guidance, not clean measurements of semantic-layer value — state this gap explicitly in Discussion & Limitations.
+- **Unified template implementation** (`notes/unified-template-plan.zh.md`): absorb `dlr-state` (and optionally v1 `dlr`) into the unified `dlr-v2` template in code — phases 0–5, small commits; core contribution claim.
+- Collect verified baselines and per-scenario protocols.
+- Reference list / `refs.bib`.

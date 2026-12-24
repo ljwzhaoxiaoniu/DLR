@@ -1,0 +1,21 @@
+# 论文工作台 —— TSM / DLR（arXiv）
+
+**TSM（三级语义建模）** 与 **DLR（Decoupled Logic Representation）** arXiv 稿件的写作目录。
+
+状态：起草中（未投稿）。
+
+## 目录
+
+| 路径 | 用途 |
+|---|---|
+| [outline.md](outline.md) | 工作大纲：题目、摘要、贡献、章节、计划图表 |
+| [claims-evidence.md](claims-evidence.md) | 主张 → 证据台账；每个数字主张必须指向场景结果或留档产物 |
+| `figures/` | 图表源文件与导出（SVG/PDF）；见 `figures/README.md` |
+| `refs.bib` | BibTeX（待补） |
+
+## 规矩
+
+- 正文英文；规划/笔记可双语。
+- 每个上报数字都必须能从场景包或已提交/归档产物复现——不手抄“最好一轮”的数字。
+- 如实标注实验设置：sanctioned 输入 vs tuned / 超 hint 知识必须区分（参见 `ucbepic/DataAgentBench#186`）。
+- 术语保持一致：L1 = `dlr`（数据源级）、L2 = `consensus`（领域共识级）、L3 = `sop`（业务逻辑级）。
