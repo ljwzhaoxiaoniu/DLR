@@ -29,8 +29,9 @@ import { getFullDataInfo } from "../queries/fullDataInfo.js";
 import { searchSop } from "../queries/searchSop.js";
 import { executeSql } from "../queries/executeSql.js";
 import { getPasRelation } from "../queries/pasRelation.js";
+import { consultDecision } from "../queries/consultDecision.js";
 
-import { STORE_DIR, MODEL_DIR, EXCLUDE_TOOLS } from "../config.js";
+import { STORE_DIR, MODEL_DIR, EXCLUDE_TOOLS, CONSULT_DECISION_ENABLED } from "../config.js";
 import { buildStatus } from "./status.js";
 import { renderVizHtml } from "../viz/buildViz.js";
 
@@ -291,6 +292,29 @@ export function createServer(systemScope?: string): McpServer {
     async ({ sql, database_url }) => ({
       content: [{ type: "text", text: JSON.stringify(executeSql(sql, database_url)) }],
     }),
+  );
+
+  // 决策点第二意见（LLM + JEV 风格本地决策模型）——仅场景清单声明 consultDecision 时挂载。
+  // 模型只读 state、无 ground truth：返回值是参考不是证据（规则见 sop_base §13）。
+  if (CONSULT_DECISION_ENABLED && on("dlr_consult_decision")) server.registerTool(
+    "dlr_consult_decision",
+    {
+      description:
+        "[DLR] 决策点第二意见：把当前决策点（instructions）、2–4 个备选（criteria: key → 描述）与状态（state：题面/已核实事实/当前候选）" +
+        "交给本地决策模型（无 ground truth，只读 state），返回所选项与概率/confidence。" +
+        "仅作参考、不是证据：与 L1/L2/L3 或 schema 冲突时按证据走；同一犹豫点只问一次，不得循环追问到迎合猜测。",
+      inputSchema: {
+        instructions: z.string().describe("要做的决定 / 下一步（如：证据是否足够开始写查询、是否提交当前候选、两个读法选哪个）"),
+        criteria: z.record(z.string(), z.string()).describe("备选：选项 key → 一行描述（2–4 个）"),
+        state: z
+          .union([z.string(), z.record(z.string(), z.unknown())])
+          .describe("当前状态（紧凑）：题面措辞、已核实事实、已召回规则、当前候选答案"),
+      },
+    },
+    async ({ instructions, criteria, state }) => {
+      const r = await consultDecision({ instructions, criteria, state });
+      return { content: [{ type: "text", text: JSON.stringify(r) }] };
+    },
   );
 
   return server;

@@ -9,7 +9,7 @@
  * 旧客户端兼容：`neo4j` 键保留——内存后端时 `enabled:false`（旧面板会画红灯，
  * 但不会报错；新版浮层改读 `graph`）。
  */
-import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS, STORE_DIR } from "../config.js";
+import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS, STORE_DIR, CONSULT_DECISION_ENABLED } from "../config.js";
 import { scenarioKind } from "../model/scenarioKind.js";
 import { sopMode } from "../queries/searchSop.js";
 import type { LanceStore } from "../store/lance.js";
@@ -125,7 +125,8 @@ export async function buildStatus({ getStore, getGraph, httpBase }: StatusDeps) 
     },
     tools: (() => {
       const kind = scenarioKind();
-      const base = kind === "dlr-state" ? TOOLS_STATE : kind === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR;
+      const base = (kind === "dlr-state" ? TOOLS_STATE : kind === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR).slice();
+      if (CONSULT_DECISION_ENABLED && kind !== "dlr-state") base.push("dlr_consult_decision");
       return base.filter((t) => !EXCLUDE_TOOLS.includes(t));
     })(),
     graph,
