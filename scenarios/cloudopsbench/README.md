@@ -28,9 +28,9 @@ English | [中文](README.zh.md)
 
 ## 2. Modeling approach (raw material → three levels)
 
-### L1 = the system's state space (`mapping_type: dlr-state`)
+### L1 = the system's state space (`mapping_type: dlr-v2` · state PE)
 
-Shares its vocabulary with classic DLR (LE/PE, ARCS/PAS, id conventions, description discipline); the differences: no databases/attributes, relations carry **observation slots**, and the three tables are row-level 1:1. Two files, one per system: `sources/configs/DLR/boutique.yaml` · `trainticket.yaml`.
+Shares the same template and vocabulary as classic DLR (LE/PE, ARCS/PAS, id conventions, description discipline, LA/PA projection); the differences: no databases, the PE names its observation surface via `resource`, relations carry **observation slots**; surface fields go into `attributes` (PA, binding: observation) and those marked `public: true` are promoted to the LE public face (LA). Two files, one per system: `sources/configs/DLR/boutique.yaml` · `trainticket.yaml`.
 
 - **LE = concrete objects**: the service triad (`<svc>` business / `<svc>-deploy` carrier / `<svc>-obs` observation face) + nodes + namespace — expanded to concrete objects, never left as abstract kinds;
 - **PE = observation surfaces**: deployment / pods / service+endpoints / telemetry / logs / code — every surface's reading carries a **predicate template**;
@@ -56,7 +56,7 @@ Admission goes through the three tiers (① dataset defect ② wrong without the
 
 ### Tool surface
 
-The dlr-state shape = **3 tools** (`state_model_query` symptom→model slice / `dlr_search_consensus` / `dlr_search_sop`); the data plane = the upstream benchmark's MCP (booted per case on `:8000`). Recall shape = **dual-path parallel** in the same step (TSM's parallel anchoring); the agent-side assembly lives in this repo at `DSH-based Agent Service/dsh_cob/` (not shipped with this package).
+The state profile (the unified template's state PE) = **3 tools** (`state_model_query` symptom→model slice / `dlr_search_consensus` / `dlr_search_sop`); the data plane = the upstream benchmark's MCP (booted per case on `:8000`). Recall shape = **dual-path parallel** in the same step (TSM's parallel anchoring); the agent-side assembly lives in this repo at `DSH-based Agent Service/dsh_cob/` (not shipped with this package).
 
 ## 3. Application results (this scenario's model)
 

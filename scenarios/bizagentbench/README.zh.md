@@ -26,9 +26,9 @@
 
 ## 2. 建模方式（原材料 → 三层）
 
-### L1 = 数据源级（`dlr`，`sources/configs/DLR/*.yaml`）
+### L1 = 数据源级（统一模板 `dlr-v2` · state PE，`sources/configs/DLR/*.yaml`）
 
-三个文件——`operations_desk.yaml`、`typed_services.yaml`、`psp.yaml`——构成一份 schema 级模型：**106 个逻辑实体 · 147 条 PAS 关系 · 687 条向量行**（Operations Desk 84 LE / 127 PAS / 513 行；PSP 22 LE / 20 PAS / 174 行）。
+三个文件——`operations_desk.yaml`、`typed_services.yaml`、`psp.yaml`——构成一份 schema 级模型：**106 个逻辑实体 · 434 个物理实体（观测面）· 147 条 PAS 关系**；向量表四类行共 5402 条（LE 106 / PE 434 / attribute 4715 / pas_relation 147；operations_desk 命名空间 4260 行，PSP 1142 行）。
 
 - **LE = 业务对象**（发票、汇款、授权、争议、证券、远期……），携带生命周期与挂载能力；
 - **PE = 记录面**（资源、属性、public 标记）；**ARCS** 把每次请求锚到案件 scope，**PAS** 在对象间路由；

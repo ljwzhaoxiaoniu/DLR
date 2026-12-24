@@ -12,9 +12,9 @@
 
 | 源形态 | 面 | 面承载什么 | 形态 |
 |---|---|---|---|
-| 记录 | **PE**——物理表的视图 / 投影 | 锚 A（连接/过滤键）、行空间 R（逐行或 `unwind`）、选中列 C、语义 S | `dlr` |
-| 状态空间 | **观测面** | 锚 = 对象名；读法模板（如 `GetResources(pods, label_selector=app=<service>)`）；首轮全量只为找锚 | `dlr-state` |
-| 动作 / API | **能力契约**（挂 LE） | anchor（调用方的业务键）、guard（效果 + 前置 + 审批）、source（约束文档） | `dlr` + capability 块（§1.7.2） |
+| 记录 | **PE**——物理表的视图 / 投影 | 锚 A（连接/过滤键）、行空间 R（逐行或 `unwind`）、选中列 C、语义 S | `dlr-v2`（table PE；v1 `dlr` 为旧模板） |
+| 状态空间 | **观测面**（state PE） | 锚 = 对象名；读法模板（如 `GetResources(pods, label_selector=app=<service>)`）；首轮全量只为找锚 | `dlr-v2`（state PE；旧 `dlr-state` 为读别名） |
+| 动作 / API | **能力契约**（挂 LE） | anchor（调用方的业务键）、guard（效果 + 前置 + 审批）、source（约束文档） | `dlr-v2`（table PE）+ capability 块（§1.7.2） |
 
 记录形态是经典投影；其中一个亮点：LE 可以由**一组行**实现（多槽位 FK 用 `unwind` 展开），不只是列子集——映射是**集合定义**，不是宽表裁剪。状态形态把同一套"锚 + 读法"用到非关系快照上（§1.7.1）。动作形态把源能**做什么**挂上来，文档是约束层（§1.7.2）。
 
@@ -104,28 +104,29 @@ R: { kind: unwind, pattern: '{side}_player_{slot}', side: [home, away],
 2. `PAS.A` 必须落在两侧之一的 public 面**名字**上；
 3. **桥梁 PE 的两侧键要在可见面上**（private 也能走通，但要多绕步）。
 
-### 1.7 两个应用面：dlr 与 dlr-state
+### 1.7 统一模板 `dlr-v2` 的两类 PE：table PE 与 state PE
 
-同一套原则落在两种数据源上，形成两种**形态**（yaml 以 `mapping_type` 声明；**两形态不混装**）：
+同一套原则落在不同数据源上，由**同一个 schema**（`mapping_type: dlr-v2`；旧 `dlr-state` 为其 state profile 的读别名）承载两类 PE——**table PE**（`physical_table_id`）与 **state PE**（`resource`）。场景形态（profile：table / state / mixed）由 PE 类推出、决定工具面，不再是另一套模板。v1 `dlr` 为历史模板（现无场景使用）。
 
-| | **dlr**（数据库） | **dlr-state**（状态空间，非数据库，如 K8s 快照） |
+| | **table PE**（数据库，如 BIRD / DAB） | **state PE**（状态空间 / 业务世界，如 COB / Biz / K8s 快照） |
 |---|---|---|
-| 数据源 | 表 / 列 / 行 | 资源种类 / 可读字段 / 确定性快照 |
-| 承载单位 | 一库一份 yaml | 一**系统/单元**一份 yaml（如 boutique / trainticket 各一份） |
-| PE 的"物理表" | 物理表 | 数据源的**资源面**（deployments / pods / logs / endpoints …） |
-| PE 的属性 | 物理列（C 选择 + public） | 面内的**可读字段**——写在面的说明与读法模板里，**不升为属性节点**（state 形态不引入 LA/PA：那是"列"词汇） |
+| 数据源 | 表 / 列 / 行（SQL / Mongo …） | 资源种类 / 可读字段 / 确定性快照（或业务工具面） |
+| 承载单位 | 一数据集/库一份 yaml | 一**系统/单元**一份 yaml（如 boutique / trainticket 各一份） |
+| PE 的"物理表" | `physical_table_id`（db.table） | `resource`（deployments / pods / logs / endpoints …） |
+| PE 的属性 | 物理列（C / attributes）→ PA（binding: column / field / derived） | 面内**字段**（attributes）→ PA（binding: observation） |
+| public 语义（统一） | 显式 `public: true` → 进 LE 公开面（LA）/ 召回 / `arcs_c` | 同左（未标 = PE 可见、不上 LE 面） |
 | 锚 `A` | 逻辑键（JOIN / 过滤键） | **对象名**（`app=<服务>` / `node_name` / `namespace`） |
-| LE 例 | Account / Loan / Player | 具体服务 / 节点 / 命名空间——**可指认的对象** |
+| LE 例 | Account / Loan / Player | 具体服务 / 节点 / 命名空间；业务世界对象（Case / Request …）——**可指认的对象** |
 | LE 的内部形态 | 业务实体（通常一张主表 + 附属 PE） | 服务可分**业务 / 载体 / 观测**三件（`<svc>` / `<svc>-deploy` / `<svc>-obs`）；节点、命名空间为一等对象 |
 
-两形态共享全部词汇与纪律：LE/PE 双侧、ARCS/PAS、A 锚（= 取数 WHERE 键，§1.2）、schema 级边界、例名与描述纪律。参考应用：`scenarios/birdminidev/`（dlr，11 库）、`scenarios/cloudopsbench/`（dlr-state，两系统两份）。
+两类 PE 共享全部词汇、图模型与纪律：LE/PE 双侧、ARCS/PAS、A 锚（= 取数 WHERE 键，§1.2）、LA/PA 投影、schema 级边界、例名与描述纪律；构建同走一套（向量四类行 `logical_entity` / `entity` / `attribute` / `pas_relation`；图 LE/LA/PE/PA/PAS）。参考应用：`scenarios/birdminidev/`（table PE，11 库）、`scenarios/dataagentbench/`（table PE，多库多表）、`scenarios/cloudopsbench/`（state PE，两系统两份）、`scenarios/bizagentbench/`（state PE + capabilities，三份）。
 
-#### 1.7.1 dlr-state 的实证形态（Cloud-OpsBench，v3）
+#### 1.7.1 state PE 的实证形态（Cloud-OpsBench，v3）
 
 `scenarios/cloudopsbench/` 把上表落成两系统两份文件（boutique / trainticket），共 **169 LE / 355 PE / 233 PAS**（boutique 38/90/37；trainticket 131/265/196）：
 
 - **LE = 具体对象**：53 个服务 + 节点 + 命名空间。服务按「可指认 ∧ 面群同锚 ∧ 母 LE 不空」拆三件——业务对象 `<svc>`、部署载体 `<svc>-deploy`、观测集合 `<svc>-obs`；不设抽象 kind。
-- **PE = 观测面 + 读法模板**：deployment / pods / service_endpoints / telemetry / logs / code，以及节点面、命名空间面；每个面在 `S` 里带锚定读法（如 `GetResources(pods, label_selector=app=<服务>)`）。**state 形态不引入属性节点**——字段写在面的读法里。
+- **PE = 观测面 + 读法模板**：deployment / pods / service_endpoints / telemetry / logs / code，以及节点面、命名空间面；每个面在 `S` 里带锚定读法（如 `GetResources(pods, label_selector=app=<服务>)`）。面字段进 `attributes`（PA，binding: observation），显式 `public: true` 的升入 LE 公开面（LA）；`state_model_query` 的 surfaces 回全部面字段（带 public 标志），read 模板从数据取（`S` 的 `read:` 模板）。
 - **A 锚 = 剪枝谓词**：服务用应用标签 `app=<服务>`，节点用 `node_name`，命名空间用 `namespace`；首轮全量只用于找锚，其后一切按锚收窄。
 - **PAS = 调用图 + 载体/信号边**：调用边逐条取自快照的 `GetServiceDependencies`；**放置（pod → node）与作用域（namespace）刻意不建边**——它们是逐 case 变化的实例事实。节点 / 命名空间仍是一等对象：靠「按名 / 按槽词 / 按落位措辞 / 按症状指路」四条路可达，不需要专用工具，也不逐 deployment 补描述（X×N 重复）。
 - **边界**：实例（pod 名 / IP / 状态值 / 日志正文）一律不入模型；可观测资源种类闭包 = 21 类（全 754 快照验过无新增）。
@@ -286,7 +287,7 @@ capabilities:
 | 有业务生命周期？有独立身份？ | Loan（批准→结清）、Transaction（逐笔发生）、Account（开户→销户） | **→ LE** |
 | 纯连接表？无业务意义？ | disp（account_id + client_id，无独立生命） | **→ PE** |
 | 维表 / 查找表？1:1 查属性？ | colour、gender、district | **→ PE** |
-| K8s 里可指认的对象？ | `frontend` 服务、`worker-01` 节点、`boutique` 命名空间 | **→ LE**（dlr-state） |
+| K8s 里可指认的对象？ | `frontend` 服务、`worker-01` 节点、`boutique` 命名空间 | **→ LE**（state PE 场景） |
 | 抽象类别词？ | "一个 Service"、"某种 Pod" | **→ 不是 LE** |
 
 **反例**：`LOGICAL.AccountRelation`（disp 表）只是连接表，应下沉为 Account 的 PE。**正例**：Loan / Transaction 虽然物理 FK 指向 Account（N:1），但各有独立生命周期，保留为 LE。
@@ -367,7 +368,7 @@ capabilities:
 - **L3 有 exact 节时，L3 是唯一固定优先级**，用它的题级口径裁决候选；无 exact 时，L1/L2 **双路并行 ReAct**、交叉验证、由案例证据决定，不预设 L1/L2 谁先。
 - 召回错位是设计前提，不是异常：建模侧能提高 description 的信号质量（规则 8/11），运行态侧只能由 agent 交叉确认——这就是 agent 运行态设定要与三层配套的原因（见 [02-concept.zh.md](02-concept.zh.md)「Agent 运行态设定」）。
 
-### 5.3 工具面（`dlr` 形态 7 个；`dlr-state` 形态 3 个）
+### 5.3 工具面（table / mixed profile：dlr 7 · dlr-v2 8 个；state profile 3 个）
 
 `dlr_semantic_query`（LE 召回）→ `get_pe_mapping`（第二跳：表名/**视图列**/ARCS/`database_url`）/ `get_le_attrs`；`dlr_search_consensus`（L2）；`dlr_search_sop`（**L3**：按题检索的 SOP 索引，只取复述本题的那一节）；`execute_sql`（取数：**子进程执行 + 20s 硬超时**，超时中止并让 agent 改写——防病态 SQL 钉死单线程服务）；`get_full_data_info`（**下探**：视图外的物理列，用后须在答案反馈建模缺口）。
 
@@ -391,7 +392,7 @@ npx tsx src/verify/precheck.ts                # 工具面可用
 
 7. **跑题验证**：走 dsh 单题（`run_one.sh`），看召回是否落在正确的 LE 上。
 
-> **`dlr-state` 的接入差异**：一系统一份 yaml（如 boutique / trainticket）；**不装 Neo4j 图**；L1 由 `state_model_query` 读取；构建只做向量三层（`buildLance` / `buildConsensus` / `buildSop`），跳过 `loadNeo4j`。参考 [cloudopsbench README](../scenarios/cloudopsbench/README.zh.md) §四。
+> **state profile（统一模板的 state PE，如 COB）的接入差异**：一系统一份 yaml（如 boutique / trainticket）；构建同命令（向量四类行 `logical_entity`/`entity`/`attribute`/`pas_relation`）；L1 由 `state_model_query` 读取统一索引；图由 `buildBatch` 统一构建（COB 部署走内存图、不装 Neo4j；与 table 场景同一套 LE/LA/PE/PA/PAS）。参考 [cloudopsbench README](../scenarios/cloudopsbench/README.zh.md) §四。
 
 ## 7. 自检清单（自 §3.2 规则派生，按走序逐条过）
 

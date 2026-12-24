@@ -3,7 +3,7 @@
 [English](README.md) | 中文
 
 2.0 线的 TSM 服务：**Neo4j（图）+ LanceDB（向量/共识）+ ONNX（编码器）** 的 TypeScript 实现，
-契约 = MCP 工具面（**`dlr` 7 个 / `dlr-v2` 8 个（含 `get_pas_relation`）/ `dlr-state` 3 个**，见下；L2/L3 工具名与 Python 线不同）。用于插件化（无 Python、无 sidecar）。
+契约 = MCP 工具面（**`dlr` 7 个 / `dlr-v2` 8 个（含 `get_pas_relation`）/ state profile 3 个（`dlr-state` 为读别名）**，见下；L2/L3 工具名与 Python 线不同）。用于插件化（无 Python、无 sidecar）。
 
 > 三级语义建模（TSM）：**L1 = `dlr`**（语义图谱）｜**L2 = `consensus`**（Domain Consensus = 场景所需的、
 > 基于 L1 schema 的一类**非 workflow** 知识：术语/口径/背景，非明细）｜**L3 = `sop`**（题级流程/打法）。
@@ -29,7 +29,7 @@ scripts/fetch-model.sh           # 从 hf-mirror 拉 ONNX 模型（新机器可�
 **场景（scenario）** = 一套完整 TSM 的内容，在仓库 `scenarios/<name>/`（现有 `birdminidev`、`cloudopsbench`、`bizagentbench` 与 `dataagentbench`）：
 `sources/configs/DLR/*.yaml`（L1 建模源）+ `sources/consensus/*.jsonl`（L2 源）+ `sources/sop.md`（L3 源）
 + `fixtures/*.json`（对照真值）。切换场景：`TSM_SCENARIO=<路径> npx tsx …`。
-（形态：`dlr`——BIRD；`dlr-v2`——统一 table/state 模板，如 DataAgentBench；`dlr-state`——对象/观测面形态，如 Cloud-OpsBench 与 BizAgentBench，一系统一份单文件、无 databases/attributes。）
+（profile：`dlr-v2`——统一模板，容纳 **table PE**（physical_table_id）与 **state PE**（resource），覆盖 birdminidev、DataAgentBench、Cloud-OpsBench、BizAgentBench；v1 `dlr` 为历史模板；`dlr-state` 是 state profile 的读别名。state profile = 一系统一份文件，同样四类向量行（`logical_entity`/`entity`/`attribute`/`pas_relation`）与同一套图模型（LE/LA/PE/PA/PAS）；工具面为 3 个 state 工具。）
 
 ## 一次性准备
 
@@ -57,7 +57,7 @@ npx tsx src/mcp/server.ts --http 28795       # MCP server（dsh 直连；stdio �
 `dlr_semantic_query`（L1 召回）· `dlr_search_consensus`（L2 领域共识）· **`dlr_search_sop`**（L3，按题检索交付）·
 `get_pe_mapping`（第二跳）· `get_le_attrs` · `get_full_data_info`（下探视图外物理列）· `execute_sql`（**子进程 + 20s 硬超时**，`TSM_SQL_TIMEOUT_MS` 可调）
 
-> `dlr-state` 形态（Cloud-OpsBench）= **3 个**：`state_model_query`（症状 → 模型切片）· `dlr_search_consensus` · `dlr_search_sop`。
+> state profile（如 Cloud-OpsBench / BizAgentBench）= **3 个**：`state_model_query`（症状 → 模型切片）· `dlr_search_consensus` · `dlr_search_sop`。
 
 > ⚠ L2 工具名沿革：本服务为 `dlr_search_consensus`（历史 Python 实现用 `dlr_search_evidence`——"evidence" 是 BIRD 数据集字段名，非范式术语）。
 > 其余 4 个工具同名同构；L2 的**返回形状与分数口径与历史实现一致**，仅 qid 编号口径不同。

@@ -88,7 +88,7 @@ Three different **section contracts**, not three prose styles: a single-query ta
 
 > Note on naming: L2 is deliberately not called "knowledge" — it is not a traditional knowledge base/KG, but **a class of scenario-required, *non-workflow* knowledge built on the L1 schema**.
 
-> **Do not conflate a level with its implementation (important)**: L1 is the **data-source level**; **DLR is one implementation of L1 (our original one)**, not an umbrella name for the three levels. `dlr` and `dlr-state` are two mapping shapes of the same L1 duty — effective navigation of a source. L2 is **domain consensus** (`consensus`); L3 is **SOP** (`sop`). TSM is the three-level frame; DLR stands on L1.
+> **Do not conflate a level with its implementation (important)**: L1 is the **data-source level**; **DLR is one implementation of L1 (our original one)**, not an umbrella name for the three levels. The unified `dlr-v2` template (table PE / state PE; old `dlr-state` is a read alias, `dlr` v1 is legacy) is one mapping shape of the same L1 duty — effective navigation of a source. L2 is **domain consensus** (`consensus`); L3 is **SOP** (`sop`). TSM is the three-level frame; DLR stands on L1.
 
 ## 2. Admission criteria (= the governance line)
 
@@ -121,7 +121,7 @@ Boundary examples:
 | "nationality" refers to the country the station is in, not a customer field | **L2** | A wording → structure mapping |
 | "In percentage questions the numerator and denominator must share the same population, and the denominator must include customers with no records" | **L3** | A playbook/trap for this kind of question (effective only when that question hits it) |
 | The **38508** in "what is customer 38508's monthly consumption", or "the top-selling product this month" | **outside the system** | Instance-level — computed from the data on demand, or fetched via an external MCP; never sedimented as knowledge |
-| K8s `worker-01`, the `boutique` namespace; the frontend service with its deployment / pods / endpoints surfaces | **L1** | Pointable object + observation surfaces present in every snapshot (dlr-state shape) |
+| K8s `worker-01`, the `boutique` namespace; the frontend service with its deployment / pods / endpoints surfaces | **L1** | Pointable object + observation surfaces present in every snapshot (state PE) |
 | "Pod X currently sits on worker-01" | **outside the system** | An instance fact changing snapshot by snapshot; L2 only writes the reading "take placement from the pods surface's NODE field" |
 
 > The difference from earlier versions (important): **"which column does this phrasing query" does not necessarily go to L2** — if it is really a statement about the source itself (value domain / granularity / sample), criterion 1 **sinks it into L1**. In practice most of BIRD's `evidence` falls in this class.

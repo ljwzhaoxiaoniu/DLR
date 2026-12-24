@@ -12,7 +12,7 @@ A checkout ships **seven npm packages** — the semantic service, the dsh bundle
 
 | Part · npm | What it is |
 |---|---|
-| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | The semantic service (TypeScript): LanceDB vectors + graph backend (in-memory or Neo4j) + ONNX encoder, exposing **7 MCP tools** (`dlr`; 8 in `dlr-v2` incl. `get_pas_relation`; 3 for `dlr-state` scenarios) over streamable HTTP |
+| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | The semantic service (TypeScript): LanceDB vectors + graph backend (in-memory or Neo4j) + ONNX encoder, exposing **7 MCP tools** (`dlr`; 8 in `dlr-v2` incl. `get_pas_relation`; 3 for the state profile, e.g. Cloud-OpsBench/BizAgentBench) over streamable HTTP |
 | `DSH-based Agent Service/dsh-tsm-agent/` · [`dsh-tsm-agent`](https://www.npmjs.com/package/dsh-tsm-agent) | The **dsh bundle**: MCP semantic gateway + the scenario-independent paradigm skill + the TSM status overlay + the agent rules (launchers live in `DSH-based Agent Service/`) |
 | `DSH-based Agent Service/dsh-tsm-eval/` · [`dsh-tsm-eval`](https://www.npmjs.com/package/dsh-tsm-eval) | The **exam system**: runs a scenario's exam paper through dsh headless, scores it with `tsm grade`, and emits a replayable report (result + process + session-log forensics) |
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | Scenario package — BIRD mini-dev (11 databases / 500 questions): three-level sources + exam paper + graded results. **500/500 judged correct** (426 matching gold exactly + 74 dataset-defect rulings carried by L3 clauses) |
@@ -183,7 +183,7 @@ TSM Core Service (TypeScript): LanceDB (vectors) + ONNX encoder (in-process)
    │    · memory  — YAML → in-process graph (default; zero deps)
    │    · neo4j   — bolt :7687 (optional; enabled by NEO4J_URI; Browser :7474)
    ▼
-Dataset (MINIDEV_sqlite, gitignored; benchmark snapshots for dlr-state scenarios)
+Dataset (MINIDEV_sqlite, gitignored; benchmark snapshots for state-profile scenarios)
 ```
 
 Processes: the TS MCP server always; Neo4j only when the `neo4j` graph backend is in use (the default in this repo's `.env`). LanceDB and the encoder are embedded, not services.

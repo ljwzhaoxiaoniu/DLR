@@ -28,9 +28,9 @@
 
 ## 二、建模应用思路（原料 → 三层）
 
-### L1 = 系统状态空间（`mapping_type: dlr-state`）
+### L1 = 系统状态空间（`mapping_type: dlr-v2` · state PE）
 
-与经典 DLR 共享词汇（LE/PE、ARCS/PAS、id 约定、描述纪律）；差异 = 无 databases/attributes、关系带**观测槽**；三表行级 1:1。两份按系统落：`sources/configs/DLR/boutique.yaml` · `trainticket.yaml`。
+与经典 DLR 共享同一模板与词汇（LE/PE、ARCS/PAS、id 约定、描述纪律、LA/PA 投影）；差异 = 无 databases、PE 用 `resource` 指观测面、关系带**观测槽**；面字段进 `attributes`（PA，binding: observation），显式 `public: true` 的升入 LE 公开面（LA）。两份按系统落：`sources/configs/DLR/boutique.yaml` · `trainticket.yaml`。
 
 - **LE = 具体对象**：服务三件套（`<svc>` 业务 / `<svc>-deploy` 载体 / `<svc>-obs` 观测面）+ 节点 + 命名空间——展开到具体对象，不留抽象 kind；
 - **PE = 观测面**：deployment / pods / service+endpoints / telemetry / logs / code——每面读法带**谓词模板**；
@@ -56,7 +56,7 @@ schema 级读法：对象清单 / 日志槽 / 遥测槽 / 排除 / 终止原因 
 
 ### 工具面
 
-dlr-state 形态 = **3 工具**（`state_model_query` 症状→模型切片 / `dlr_search_consensus` / `dlr_search_sop`）；数据面 = 上游基准 MCP（按题起停 `:8000`）。召回形态 = 同一轮**双路并行**（TSM 并行锚定）；agent 侧装配在仓库 `DSH-based Agent Service/dsh_cob/`（不随本包分发）。
+state profile（统一模板的 state PE）= **3 工具**（`state_model_query` 症状→模型切片 / `dlr_search_consensus` / `dlr_search_sop`）；数据面 = 上游基准 MCP（按题起停 `:8000`）。召回形态 = 同一轮**双路并行**（TSM 并行锚定）；agent 侧装配在仓库 `DSH-based Agent Service/dsh_cob/`（不随本包分发）。
 
 ## 三、应用结果（本场景的模型）
 

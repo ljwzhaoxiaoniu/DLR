@@ -26,9 +26,9 @@ English | [中文](README.zh.md)
 
 ## 2. Modeling approach (raw material → three levels)
 
-### L1 = the data-source level (`dlr`, `sources/configs/DLR/*.yaml`)
+### L1 = the data-source level (unified `dlr-v2` · state PE, `sources/configs/DLR/*.yaml`)
 
-Three files — `operations_desk.yaml`, `typed_services.yaml`, `psp.yaml` — form one schema-level model: **106 logical entities · 147 PAS relations · 687 vector rows** (Operations Desk 84 LE / 127 PAS / 513 rows; PSP 22 LE / 20 PAS / 174 rows).
+Three files — `operations_desk.yaml`, `typed_services.yaml`, `psp.yaml` — form one schema-level model: **106 logical entities · 434 physical entities (observation surfaces) · 147 PAS relations**; the vector table holds 5402 rows across four row types (LE 106 / PE 434 / attribute 4715 / pas_relation 147; operations_desk namespace 4260 rows, PSP 1142 rows).
 
 - **LE = business object** (invoice, remittance, mandate, dispute, security, forward…), carrying its lifecycle and mounted capabilities;
 - **PE = record surface** (the resource, its attributes and public flags); **ARCS** anchors every request to its case scope, **PAS** routes between objects;

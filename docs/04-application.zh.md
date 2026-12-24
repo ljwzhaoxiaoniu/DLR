@@ -11,7 +11,7 @@
 ```
 scenarios/<场景>/
 ├── sources/
-│   ├── configs/DLR/            # L1 建模源（dlr：一库一份 yaml；dlr-state：一系统一份 yaml）
+│   ├── configs/DLR/            # L1 建模源（统一模板 dlr-v2：table PE 一库/数据集一份 yaml；state PE 一系统一份 yaml）
 │   ├── consensus/*.jsonl       # L2 领域共识源（按命名空间 / 槽类组织）
 │   └── sop.md                  # L3 口径源（人写；`tsm build sop` 编译成按题检索索引）
 ├── AGENTS.md                   # agent 运行态设定（优先级/工作流/纪律/工具面/提交契约）
@@ -27,7 +27,7 @@ scenarios/<场景>/
 
 | | `birdminidev` | `cloudopsbench` |
 |---|---|---|
-| 场景形态 | `dlr`（SQLite NL2SQL） | `dlr-state`（K8s 状态空间 RCA） |
+| 场景形态 | `dlr-v2` · table PE（SQLite NL2SQL；原 v1 `dlr`） | `dlr-v2` · state PE（K8s 状态空间 RCA） |
 | L1 规模 | 11 库 · **50 LE / 74 PE / 37 PAS**（图 1,185 节点） | 2 系统 · **169 LE / 355 PE / 233 PAS**（53 服务 + 节点 + 命名空间） |
 | L2 | 11 文件 · 91 条 | 1 文件 · 15 条（按槽类聚类） |
 | L3 | 180 节（**按题**分节） | 5 节（**按症状措辞**分节，覆盖 754 例；节内是决策树） |
@@ -93,7 +93,7 @@ scenarios/<场景>/
 - 建模规范、自检清单：**唯一口径在 [03-design.zh.md](03-design.zh.md)**（本文不重复）。
 - 一句话纪律：**只写数据源自身的事实**；L1 **不写题面口径**，也不写实例级事实（见 [02-concept.zh.md](02-concept.zh.md) §一"体系范围"）。
 - **不做语义丰富度补充**（2026-09-24 定，公平性）：描述取自**数据集原生**——CSV 的 `column_name` / `column_description` / `value_description`，加上 evidence 里属于源自身的事实；**不引入外部知识**。发现的数据集缺陷**不在 L1 修**，交 L3 承载并标注（见下）。
-- **`dlr-state`（COB）写什么**：一个系统一份 yaml；LE = 可指认对象（服务 / 节点 / 命名空间），PE = 对象的观测面（deployment / pods / endpoints / telemetry / logs / code……），每个面带**锚定读法模板**；锚 = 取数 WHERE 键（应用标签 / 节点名 / 命名空间），PAS = 调用图与载体/信号边。**放置与作用域不建边**（逐 case 的实例事实）。完整规范见 [03-design.zh.md](03-design.zh.md) §1.7.1。
+- **state PE（COB / Biz）写什么**：统一模板 `dlr-v2`，一个系统一份 yaml；LE = 可指认对象（服务 / 节点 / 命名空间），PE = 对象的观测面（deployment / pods / endpoints / telemetry / logs / code……，`resource` + `attributes`），每个面带**锚定读法模板**（`S` 里的 `read:` 模板）；锚 = 取数 WHERE 键（应用标签 / 节点名 / 命名空间），PAS = 调用图与载体/信号边；显式 `public: true` 的属性升入 LE 公开面。**放置与作用域不建边**（逐 case 的实例事实）。完整规范见 [03-design.zh.md](03-design.zh.md) §1.7.1。
 
 ### L2 `consensus` —— `sources/consensus/*.jsonl`
 
@@ -168,7 +168,7 @@ cd "TSM Core Service"
 npx tsx src/build/buildLance.ts --all          # L1 向量（LE/PE/属性/PAS）
 npx tsx src/build/buildConsensus.ts            # L2 向量（按 namespace）
 npx tsx src/build/buildSop.ts                  # L3 索引（题面 → 节）
-npx tsx src/graph/loadNeo4j.ts --all --wipe    # 图（⚠ 先停 MCP server：清库重建；dlr-state 场景不装图）
+npx tsx src/graph/loadNeo4j.ts --all --wipe    # 图（⚠ 先停 MCP server：清库重建；state profile 部署（COB）用内存图、不装 Neo4j）
 cd ..
 
 # 3) 考卷（可选：从三层源生成）
@@ -178,7 +178,7 @@ node scenarios/<name>/eval/build.mjs
 cd "TSM Core Service" && npx tsx src/verify/precheck.ts
 ```
 
-> **`dlr-state` 场景**：一系统一份 yaml；构建 `buildLance` / `buildConsensus` / `buildSop` 即可，**跳过 `loadNeo4j`**（不装图）；单例验证走 `dsh_cob/run_one.sh <system> <category> <case_id>`，判分走 `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs`（见 [run.zh.md](run.zh.md) §2.1）。
+> **state profile（统一模板的 state PE）场景**：一系统一份 yaml；构建 `buildLance` / `buildConsensus` / `buildSop` 即可，**跳过 `loadNeo4j`**（COB 部署走内存图、不装 Neo4j；图模型与 table 场景同一套）；单例验证走 `dsh_cob/run_one.sh <system> <category> <case_id>`，判分走 `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs`（见 [run.zh.md](run.zh.md) §2.1）。
 
 ## 七、换场景时不动的三样
 
@@ -186,7 +186,7 @@ cd "TSM Core Service" && npx tsx src/verify/precheck.ts
 |---|---|
 | 认知层 `skills/paradigm`（TSM + DLR 范式认知） | **与场景无关**——这正是它单独存在的原因 |
 | L3 工具名 `dlr_search_sop` | 固定名：换的是索引内容（`tsm build sop` 从场景源编译），不是模型层的选择 |
-| MCP 工具面（冻结：`dlr` 形态 7 个——L1/L2/L3 语义 + `get_full_data_info` 下探 + `execute_sql` 取数；`dlr-state` 形态 3 个） | 契约冻结（见 [roadmap.zh.md](roadmap.zh.md) §一） |
+| MCP 工具面（冻结：table/mixed profile——`dlr` 7 个 / `dlr-v2` 8 个（含 `get_pas_relation`，L1/L2/L3 语义 + `get_full_data_info` 下探 + `execute_sql` 取数）；state profile 3 个（`state_model_query` + L2/L3）） | 契约冻结（见 [roadmap.zh.md](roadmap.zh.md) §一） |
 
 ## 相关
 

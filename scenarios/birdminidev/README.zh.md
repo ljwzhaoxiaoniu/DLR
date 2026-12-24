@@ -106,7 +106,7 @@
 
 ```
 database_description/*.csv（列说明）─┐
-dev_tables.json（表/列/关系）────────┼─▶ L1 `dlr`（逐库表列全覆盖；每条描述可追源）
+dev_tables.json（表/列/关系）────────┼─▶ L1 `dlr-v2`（逐库表列全覆盖；每条描述可追源）
 SQLite PRAGMA（真实类型/FK）────────┘        ↑ 行使 correction 权：CSV 空白由 L1 补；历史失真由 L1 注明
 evidence 中属于「源自身」的部分 ─────────────┘（值域 / 粒度 / 样本窗口 / 枚举 / 编码）
 evidence 的剩余 ──────────────────────────▶ L2 `consensus`（题面口径 / 术语映射 / 背景；非 workflow）

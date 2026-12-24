@@ -11,7 +11,7 @@
 ```
 scenarios/<scenario>/
 ├── sources/
-│   ├── configs/DLR/            # L1 modeling sources (dlr: one yaml per database; dlr-state: one yaml per system)
+│   ├── configs/DLR/            # L1 modeling sources (unified dlr-v2: table PE one yaml per database/dataset; state PE one yaml per system)
 │   ├── consensus/*.jsonl       # L2 domain-consensus sources (organized by namespace / slot class)
 │   └── sop.md                  # L3 convention source (human-written; `tsm build sop` compiles the per-question retrieval index)
 ├── AGENTS.md                   # agent operating layer (precedence / workflow / discipline / tool surface / submission contract)
@@ -27,7 +27,7 @@ scenarios/<scenario>/
 
 | | `birdminidev` | `cloudopsbench` |
 |---|---|---|
-| Scenario shape | `dlr` (SQLite NL2SQL) | `dlr-state` (K8s state-space RCA) |
+| Scenario shape | `dlr-v2` · table PE (SQLite NL2SQL; formerly v1 `dlr`) | `dlr-v2` · state PE (K8s state-space RCA) |
 | L1 scale | 11 databases · **50 LE / 74 PE / 37 PAS** (1,185 graph nodes) | 2 systems · **169 LE / 355 PE / 233 PAS** (53 services + nodes + namespaces) |
 | L2 | 11 files · 91 entries | 1 file · 15 entries (clustered by slot class) |
 | L3 | 180 sections (**per question**) | 5 sections (**per symptom wording**, covering 754 cases; each section is a decision tree) |
@@ -93,7 +93,7 @@ The three landed scenarios (`birdminidev` SQL, `cloudopsbench` RCA, `bizagentben
 - Modeling spec and self-check list: **the single source of truth is [03-design.md](03-design.md)** (not repeated here).
 - One-line discipline: **write source facts only**; L1 writes **no question-level conventions** and no instance-level facts (see [02-concept.md](02-concept.md) §1 "system scope").
 - **No semantic enrichment** (decided 2026-09-24, fairness): descriptions come from **the dataset's own material** — the CSV's `column_name` / `column_description` / `value_description`, plus the parts of `evidence` that are facts about the source itself; **no external knowledge is introduced**. Dataset defects found are **not fixed in L1** but carried by L3 and tagged (see below).
-- **What `dlr-state` (COB) writes**: one yaml per system; LE = pointable objects (services / nodes / namespaces), PE = the object's observation surfaces (deployment / pods / endpoints / telemetry / logs / code…), each surface carrying an **anchored reading template**; the anchor = the WHERE key at fetch time (app label / node name / namespace), PAS = the call graph plus carrier/signal edges. **Placement and scope get no edge** (per-case instance facts). Full spec: [03-design.md](03-design.md) §1.7.1.
+- **What state PE (COB / Biz) writes**: unified template `dlr-v2`, one yaml per system; LE = pointable objects (services / nodes / namespaces), PE = the object's observation surfaces (deployment / pods / endpoints / telemetry / logs / code…, `resource` + `attributes`), each surface carrying an **anchored reading template** (`read:` template in `S`); the anchor = the WHERE key at fetch time (app label / node name / namespace), PAS = the call graph plus carrier/signal edges; attributes marked `public: true` are promoted to the LE public face. **Placement and scope get no edge** (per-case instance facts). Full spec: [03-design.md](03-design.md) §1.7.1.
 
 ### L2 `consensus` — `sources/consensus/*.jsonl`
 
@@ -168,7 +168,7 @@ cd "TSM Core Service"
 npx tsx src/build/buildLance.ts --all          # L1 vectors (LE/PE/attribute/PAS)
 npx tsx src/build/buildConsensus.ts            # L2 vectors (per namespace)
 npx tsx src/build/buildSop.ts                  # L3 index (question → section)
-npx tsx src/graph/loadNeo4j.ts --all --wipe    # graph (⚠ stop the MCP server first: drop and rebuild; dlr-state scenarios load no graph)
+npx tsx src/graph/loadNeo4j.ts --all --wipe    # graph (⚠ stop the MCP server first: drop and rebuild; state-profile deployments (COB) use the in-memory graph, no Neo4j)
 cd ..
 
 # 3) the exam paper (optional: generate from the three-level sources)
@@ -178,7 +178,7 @@ node scenarios/<name>/eval/build.mjs
 cd "TSM Core Service" && npx tsx src/verify/precheck.ts
 ```
 
-> **`dlr-state` scenarios**: one yaml per system; build `buildLance` / `buildConsensus` / `buildSop` only and **skip `loadNeo4j`** (no graph); validate one case with `dsh_cob/run_one.sh <system> <category> <case_id>` and score with `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs` (see [run.md](run.md) §2.1).
+> **state-profile scenarios (the unified template's state PE)**: one yaml per system; build `buildLance` / `buildConsensus` / `buildSop` only and **skip `loadNeo4j`** (COB deploys with the in-memory graph, no Neo4j; same graph model as table scenarios); validate one case with `dsh_cob/run_one.sh <system> <category> <case_id>` and score with `scenarios/cloudopsbench/eval/grade.sh` + `stats.mjs` (see [run.md](run.md) §2.1).
 
 ## 7. Three things a scenario switch never touches
 
@@ -186,7 +186,7 @@ cd "TSM Core Service" && npx tsx src/verify/precheck.ts
 |---|---|
 | The cognition layer `skills/paradigm` (TSM + DLR paradigm awareness) | **Scenario-independent** — which is exactly why it exists standalone |
 | The L3 tool name `dlr_search_sop` | A fixed name: what changes is the index's content (`tsm build sop` compiles it from the scenario's sources), not the model layer's choices |
-| The MCP tool surface (frozen: 7 in the `dlr` shape — L1/L2/L3 semantics + `get_full_data_info` drill-down + `execute_sql` fetch; 3 in `dlr-state`) | A frozen contract (see [roadmap.md](roadmap.md) §1) |
+| The MCP tool surface (frozen: table/mixed profile — 7 in `dlr` / 8 in `dlr-v2` incl. `get_pas_relation` — L1/L2/L3 semantics + `get_full_data_info` drill-down + `execute_sql` fetch; 3 in state profile — `state_model_query` + L2/L3) | A frozen contract (see [roadmap.md](roadmap.md) §1) |
 
 ## Related
 

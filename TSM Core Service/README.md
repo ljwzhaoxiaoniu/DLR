@@ -3,7 +3,7 @@
 English | [中文](README.zh.md)
 
 The 2.0 line's TSM service: a TypeScript implementation of **Neo4j (graph) + LanceDB (vectors/consensus) + ONNX (encoder)**,
-contract = the MCP tool surface (**7 tools for `dlr` / 8 for `dlr-v2` incl. `get_pas_relation` / 3 for `dlr-state`**, see below; L2/L3 tool names differ from the Python line). Built for pluginization (no Python, no sidecar).
+contract = the MCP tool surface (**7 tools for `dlr` / 8 for `dlr-v2` incl. `get_pas_relation` / 3 for the state profile (`dlr-state` alias)**, see below; L2/L3 tool names differ from the Python line). Built for pluginization (no Python, no sidecar).
 
 > Three-level semantic modeling (TSM): **L1 = `dlr`** (semantic graph) ｜ **L2 = `consensus`** (Domain Consensus = the kind of **non-workflow** knowledge a scenario needs on top of the L1 schema: terms / conventions / background — no detail rows) ｜ **L3 = `sop`** (question-level playbooks).
 > Admission: non-workflow → consensus; question-level playbooks → sop. Note: "evidence" is a BIRD dataset field name — **not** a paradigm term.
@@ -28,7 +28,7 @@ scripts/fetch-model.sh           # pull the ONNX model from hf-mirror (reproduci
 **A scenario** = one complete TSM's content, at `scenarios/<name>/` in the repo (currently `birdminidev`, `cloudopsbench`, `bizagentbench` and `dataagentbench`):
 `sources/configs/DLR/*.yaml` (L1 sources) + `sources/consensus/*.jsonl` (L2 sources) + `sources/sop.md` (L3 source)
 + `fixtures/*.json` (reference truths). Switch: `TSM_SCENARIO=<path> npx tsx …`.
-(Shapes: `dlr` — BIRD; `dlr-v2` — unified table/state template, e.g. DataAgentBench; `dlr-state` — object/observation-face shape, e.g. Cloud-OpsBench and BizAgentBench, single-file per system with no databases/attributes.)
+(Profiles: `dlr-v2` — unified template with **table PE** (physical_table_id) and **state PE** (resource), covering birdminidev, DataAgentBench, Cloud-OpsBench and BizAgentBench; `dlr` v1 is the legacy template; `dlr-state` is a read alias for the state profile. State profile = one file per system, same four vector row types (`logical_entity` / `entity` / `attribute` / `pas_relation`) and the same graph model (LE/LA/PE/PA/PAS); its tool surface is the 3 state tools.)
 
 ## One-time setup
 
@@ -56,7 +56,7 @@ npx tsx src/mcp/server.ts --http 28795       # MCP server (dsh connects directly
 `dlr_semantic_query` (L1 recall) · `dlr_search_consensus` (L2 consensus) · **`dlr_search_sop`** (L3, retrieval-delivered) ·
 `get_pe_mapping` (second hop) · `get_le_attrs` · `get_full_data_info` (drill down to unmodeled physical columns) · `execute_sql` (**subprocess + 20s hard timeout**, `TSM_SQL_TIMEOUT_MS` tunable)
 
-> The `dlr-state` shape (Cloud-OpsBench) = **3**: `state_model_query` (symptom → model slice) · `dlr_search_consensus` · `dlr_search_sop`.
+> The state profile (e.g. Cloud-OpsBench / BizAgentBench) = **3**: `state_model_query` (symptom → model slice) · `dlr_search_consensus` · `dlr_search_sop`.
 
 > ⚠ L2 tool-name lineage: this service uses `dlr_search_consensus` (the historical Python implementation used `dlr_search_evidence` — "evidence" is a BIRD dataset field name, not a paradigm term).
 > The other 4 tools share name and shape; L2's **return shape and score calibers match the historical implementation**, differing only in qid numbering.

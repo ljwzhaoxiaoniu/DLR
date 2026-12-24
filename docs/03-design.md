@@ -12,9 +12,9 @@ The source may be relational tables, a state-space snapshot, or a system that ex
 
 | Source form | Surface | What the surface carries | Shape |
 |---|---|---|---|
-| Records | **PE** — a view / projection of physical tables | anchor A (join / filter key), row space R (row-for-row or `unwind`), selected columns C, semantics S | `dlr` |
-| State spaces | **observation surface** | anchor = the object's name; a reading template (e.g. `GetResources(pods, label_selector=app=<service>)`); the first full scan only finds the anchor | `dlr-state` |
-| Actions / APIs | **capability contract** on the LE | anchor (the caller's business key), guard (effect + preconditions + approval), source (the constraining document) | `dlr` + capability block (§1.7.2) |
+| Records | **PE** — a view / projection of physical tables | anchor A (join / filter key), row space R (row-for-row or `unwind`), selected columns C, semantics S | `dlr-v2` (table PE; v1 `dlr` is the legacy template) |
+| State spaces | **observation surface** (state PE) | anchor = the object's name; a reading template (e.g. `GetResources(pods, label_selector=app=<service>)`); the first full scan only finds the anchor | `dlr-v2` (state PE; old `dlr-state` is a read alias) |
+| Actions / APIs | **capability contract** on the LE | anchor (the caller's business key), guard (effect + preconditions + approval), source (the constraining document) | `dlr-v2` (table PE) + capability block (§1.7.2) |
 
 The record form is the classic projection; one highlight inside it is that an LE can be realized by a **set of rows** (a multi-slot FK expanded with `unwind`), not only by a column subset — the mapping is a set definition, not a wide-table trim. The state form applies the same anchor-and-read idea to non-relational snapshots (§1.7.1). The action form attaches what the source can *do*, with documents as the constraint layer (§1.7.2).
 
@@ -104,28 +104,29 @@ When two PEs join, the resulting row count = the cardinalities multiplied:
 2. `PAS.A` must land on the **name** of a public face on one of the two sides;
 3. A **bridge PE's keys on both sides must be on a visible face** (private can still walk, but takes extra steps).
 
-### 1.7 Two application faces: `dlr` and `dlr-state`
+### 1.7 One unified template `dlr-v2`, two PE kinds: table PE and state PE
 
-The same principles land on two kinds of data sources, forming two **shapes** (declared by `mapping_type` in the yaml; **the two shapes never mix in one file**):
+The same principles land on different data sources, carried by **one schema** (`mapping_type: dlr-v2`; the old `dlr-state` is a read alias for its state profile) with two PE kinds — **table PE** (`physical_table_id`) and **state PE** (`resource`). The scenario shape (profile: table / state / mixed) is derived from the PE kinds and decides the tool surface; it is no longer another template. v1 `dlr` is the legacy template (no scenario uses it any more).
 
-| | **dlr** (databases) | **dlr-state** (state spaces, non-database — e.g. K8s snapshots) |
+| | **table PE** (databases, e.g. BIRD / DAB) | **state PE** (state spaces / business worlds, e.g. COB / Biz / K8s snapshots) |
 |---|---|---|
-| Source | tables / columns / rows | resource kinds / readable fields / deterministic snapshots |
-| Carrier unit | one yaml per database | one yaml per **system/unit** (e.g. one each for boutique / trainticket) |
-| A PE's "physical table" | a physical table | the source's **resource surfaces** (deployments / pods / logs / endpoints …) |
-| PE attributes | physical columns (C-selected + public) | the surfaces' **readable fields** — written into the surface's description and reading template, **not promoted to attribute nodes** (the state shape brings in no LA/PA — those are "column" vocabulary) |
+| Source | tables / columns / rows (SQL / Mongo …) | resource kinds / readable fields / deterministic snapshots (or a business tool surface) |
+| Carrier unit | one yaml per dataset/database | one yaml per **system/unit** (e.g. one each for boutique / trainticket) |
+| A PE's "physical table" | `physical_table_id` (db.table) | `resource` (deployments / pods / logs / endpoints …) |
+| PE attributes | physical columns (C / attributes) → PA (binding: column / field / derived) | surface **fields** (attributes) → PA (binding: observation) |
+| `public` (unified) | explicit `public: true` → LE public face (LA) / recall / `arcs_c` | same (unmarked = PE-visible, not on the LE face) |
 | The anchor `A` | a logical key (JOIN / filter key) | an **object name** (`app=<service>` / `node_name` / `namespace`) |
-| Example LEs | Account / Loan / Player | concrete services / nodes / namespaces — **pointable objects** |
+| Example LEs | Account / Loan / Player | concrete services / nodes / namespaces; business-world objects (Case / Request …) — **pointable objects** |
 | Internal LE shape | a business entity (usually one main table + attached PEs) | a service may split into **business / carrier / observation** (`<svc>` / `<svc>-deploy` / `<svc>-obs`); nodes and namespaces are first-class objects |
 
-The two shapes share every term and discipline: LE/PE both sides, ARCS/PAS, the A anchor (= the WHERE key at fetch time, §1.2), the schema-level boundary, the naming and description disciplines. Reference applications: `scenarios/birdminidev/` (dlr, 11 databases), `scenarios/cloudopsbench/` (dlr-state, one file per system, two systems).
+Both PE kinds share every term, graph model and discipline: LE/PE both sides, ARCS/PAS, the A anchor (= the WHERE key at fetch time, §1.2), the LA/PA projection, the schema-level boundary, the naming and description disciplines; they build through one pipeline (four vector row types `logical_entity` / `entity` / `attribute` / `pas_relation`; graph LE/LA/PE/PA/PAS). Reference applications: `scenarios/birdminidev/` (table PE, 11 databases), `scenarios/dataagentbench/` (table PE, multi-store), `scenarios/cloudopsbench/` (state PE, one file per system, two systems), `scenarios/bizagentbench/` (state PE + capabilities, three files).
 
-#### 1.7.1 The as-built dlr-state shape (Cloud-OpsBench, v3)
+#### 1.7.1 The as-built state-PE form (Cloud-OpsBench, v3)
 
 `scenarios/cloudopsbench/` lands the table above as two files for two systems (boutique / trainticket), **169 LE / 355 PE / 233 PAS** in total (boutique 38/90/37; trainticket 131/265/196):
 
 - **LE = concrete objects**: 53 services + nodes + namespaces. A service splits into three under "pointable ∧ surfaces share an anchor ∧ parent LE non-empty" — business `<svc>`, deployment carrier `<svc>-deploy`, observation set `<svc>-obs`; no abstract kinds.
-- **PE = observation surface + reading template**: deployment / pods / service_endpoints / telemetry / logs / code, plus node and namespace surfaces; each surface carries its anchored reading in `S` (e.g. `GetResources(pods, label_selector=app=<service>)`). **The state shape introduces no attribute nodes** — fields live in the surface's reading.
+- **PE = observation surface + reading template**: deployment / pods / service_endpoints / telemetry / logs / code, plus node and namespace surfaces; each surface carries its anchored reading in `S` (e.g. `GetResources(pods, label_selector=app=<service>)`). Surface fields go into `attributes` (PA, binding: observation); those marked `public: true` are promoted to the LE public face (LA); `state_model_query` surfaces return all surface fields with a public flag, and read templates come from the data (`S`'s `read:` template).
 - **A anchor = pruning predicate**: services use the app label `app=<service>`, nodes `node_name`, namespaces `namespace`; a first-round full scan only finds the anchor, and everything after narrows by anchor.
 - **PAS = call graph + carrier/signal edges**: call edges are read one by one from the snapshot's `GetServiceDependencies`; **placement (pod → node) and scope (namespace) deliberately get no edge** — they are per-case instance facts. Nodes / namespaces remain first-class objects: reachable by four routes (by name / by slot word / by placement wording / by symptom signposting), with no special tool and no per-deployment descriptions (X×N repetition).
 - **Boundary**: instances (pod names / IPs / state values / log bodies) never enter the model; the observable resource-kind closure = 21 kinds (verified across all 754 snapshots, no additions).
@@ -286,7 +287,7 @@ capabilities:
 | Business lifecycle? Independent identity? | Loan (approved → settled), Transaction (happens per event), Account (opened → closed) | **→ LE** |
 | A pure junction table? No business meaning? | disp (account_id + client_id, no independent life) | **→ PE** |
 | A dimension / lookup table? 1:1 attribute lookups? | colour, gender, district | **→ PE** |
-| A pointable object in K8s? | the `frontend` service, the `worker-01` node, the `boutique` namespace | **→ LE** (dlr-state) |
+| A pointable object in K8s? | the `frontend` service, the `worker-01` node, the `boutique` namespace | **→ LE** (state PE scenario) |
 | An abstract category word? | "a Service", "some Pod" | **→ not an LE** |
 
 **Counter-example**: `LOGICAL.AccountRelation` (the disp table) is only a junction and should sink into an Account PE. **Correct example**: Loan / Transaction carry physical FKs to Account (N:1) but each has an independent lifecycle, so they stay LEs.
@@ -367,7 +368,7 @@ capabilities:
 - **When L3 has an exact section, L3 is the only fixed priority**; its case-level convention arbitrates the candidates. Without an exact section, L1 and L2 are **dual-path parallel ReAct**, cross-validated, and the case evidence decides — no preset L1/L2 rank.
 - Misalignment is a design premise, not an anomaly: modeling can raise the signal quality of descriptions (rules 8/11); at runtime only the agent can cross-confirm — this is why the agent operating layer must ship with the three levels (see [02-concept.md](02-concept.md) "The agent operating layer").
 
-### 5.3 The tool surface (7 in the `dlr` shape; 3 in `dlr-state`)
+### 5.3 The tool surface (table / mixed profile: dlr 7 · dlr-v2 8; state profile 3)
 
 `dlr_semantic_query` (LE recall) → `get_pe_mapping` (the second hop: table name / **view columns** / ARCS / `database_url`) / `get_le_attrs`; `dlr_search_consensus` (L2); `dlr_search_sop` (**L3**: the SOP index retrieved per question — only the one section that restates this question); `execute_sql` (data fetch: **executed in a subprocess with a 20 s hard timeout** — on timeout it aborts and the agent rewrites, so a pathological SQL cannot pin the single-threaded service); `get_full_data_info` (**drill-down**: physical columns outside the view; after using it the answer must record the modeling gap).
 
@@ -391,7 +392,7 @@ npx tsx src/verify/precheck.ts                # tool surface is up
 
 7. **Question-level validation**: run a single question through dsh (`run_one.sh`) and watch whether recall lands on the right LE.
 
-> **The `dlr-state` differences**: one yaml per system (e.g. boutique / trainticket); **no Neo4j graph**; L1 is read by `state_model_query`; build only the three vector indexes (`buildLance` / `buildConsensus` / `buildSop`) and skip `loadNeo4j`. See [cloudopsbench README](../scenarios/cloudopsbench/README.md) §4.
+> **state profile differences (unified template's state PE, e.g. COB)**: one yaml per system (e.g. boutique / trainticket); build with the same commands (four vector row types `logical_entity`/`entity`/`attribute`/`pas_relation`); L1 is read by `state_model_query` over the unified index; the graph is built by the unified `buildBatch` (COB deploys with the in-memory graph and no Neo4j; same LE/LA/PE/PA/PAS model as table scenarios). See [cloudopsbench README](../scenarios/cloudopsbench/README.md) §4.
 
 ## 7. Self-check list — derived from §3.2's rules, in walk order (every line before submitting)
 

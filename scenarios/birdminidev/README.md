@@ -107,7 +107,7 @@ English | [中文](README.zh.md)
 
 ```
 database_description/*.csv (column notes) ─┐
-dev_tables.json (tables / columns / FKs) ──┼─▶ L1 `dlr` (every table & column covered; every description traceable)
+dev_tables.json (tables / columns / FKs) ──┼─▶ L1 `dlr-v2` (every table & column covered; every description traceable)
 SQLite PRAGMA (true types / FKs) ──────────┘        ↑ holds the correction right: L1 fills CSV blanks; flags drifted notes
 evidence — the part about the source itself ┘ (value domains / granularity / sample windows / enums / encodings)
 evidence — the rest ────────────────────────▶ L2 `consensus` (question conventions / term mappings / background; non-workflow)

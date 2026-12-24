@@ -12,7 +12,7 @@
 
 | 部分 · npm 包 | 是什么 |
 |---|---|
-| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | 语义服务（TypeScript）：LanceDB 向量 + 图后端（内存图或 Neo4j）+ ONNX 编码器，经 streamable-http 暴露 **7 个 MCP 工具**（`dlr`；`dlr-v2` 为 8 个，含 `get_pas_relation`；`dlr-state` 场景为 3 个） |
+| `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | 语义服务（TypeScript）：LanceDB 向量 + 图后端（内存图或 Neo4j）+ ONNX 编码器，经 streamable-http 暴露 **7 个 MCP 工具**（`dlr`；`dlr-v2` 为 8 个，含 `get_pas_relation`；state profile（如 Cloud-OpsBench/BizAgentBench）为 3 个） |
 | `DSH-based Agent Service/dsh-tsm-agent/` · [`dsh-tsm-agent`](https://www.npmjs.com/package/dsh-tsm-agent) | **dsh bundle**：MCP 语义网关 + 场景无关的范式技能 + TSM 状态浮层 + agent 规则（启动器在 `DSH-based Agent Service/` 下） |
 | `DSH-based Agent Service/dsh-tsm-eval/` · [`dsh-tsm-eval`](https://www.npmjs.com/package/dsh-tsm-eval) | **考试系统**：把场景的考卷经 dsh headless 跑一遍、`tsm grade` 采分、产出可回放报告（结果 + 过程 + 会话日志取证） |
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
@@ -183,7 +183,7 @@ TSM Core Service（TypeScript）：LanceDB（向量）+ ONNX 编码器（进程�
    │    · memory —— YAML → 进程内内存图（默认；零依赖）
    │    · neo4j  —— bolt :7687（可选；配了 NEO4J_URI 即启用；Browser :7474）
    ▼
-数据集（MINIDEV_sqlite，gitignored；dlr-state 场景为基准快照）
+数据集（MINIDEV_sqlite，gitignored；state profile 场景为基准快照）
 ```
 
 **进程**：TS MCP server 常驻；Neo4j 只在用 Neo4j 图后端时启动（本仓库 `.env` 默认如此）。LanceDB 与编码器内嵌，不是服务。

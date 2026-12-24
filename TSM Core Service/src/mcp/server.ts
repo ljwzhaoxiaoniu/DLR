@@ -1,7 +1,9 @@
 /**
- * TSM MCP Server（TS 版）—— 暴露 DLR 的 7 个工具（L1/L2/L3 语义 + 下探 + 取数）
- * 工具面按场景形态分派：`dlr` = 原 7 工具；`dlr-state` = [state_model_query, dlr_search_consensus, dlr_search_sop]
- * （DB 型工具不挂；L3 走链打法 = dlr_search_sop，按题面措辞精确命中分节）。
+ * TSM MCP Server（TS 版）—— 暴露 DLR 的语义工具面（L1/L2/L3 语义 + 下探 + 取数）
+ * 工具面按场景 profile 分派（见 model/scenarioKind.ts）：
+ *   - table / mixed（v1 `dlr` 或统一模板 dlr-v2 的 table PE）→ 数据库型工具（dlr 7 / dlr-v2 8）
+ *   - state profile（统一模板 dlr-v2 的 state PE；旧 `dlr-state` 为读别名）→
+ *     [state_model_query, dlr_search_consensus, dlr_search_sop]（DB 型工具不挂；L3 走链打法按题面措辞精确命中分节）
  *
  * 传输：
  *   npx tsx src/mcp/server.ts                → stdio（dsh/Claude 直接 spawn）
@@ -64,7 +66,7 @@ const getStore = () =>
 const getGraph = () =>
   (graphPromise ??= withReset(() => (graphPromise = null), openGraph()));
 
-/** L2 共识检索（两种场景形态共用；dlr-state 端点可按系统作用域过滤） */
+/** L2 共识检索（所有 profile 共用；state profile 端点可按系统作用域过滤） */
 function registerConsensus(server: McpServer, systemScope?: string, state = false): void {
   server.registerTool(
     "dlr_search_consensus",
@@ -74,7 +76,7 @@ function registerConsensus(server: McpServer, systemScope?: string, state = fals
         "基于 L1 schema 的背景知识与术语（术语→列/值、公式、口径），非明细数据。" +
         "namespace 留空做跨库召回（与 dlr_semantic_query 的 db 留空同口径），命中自带 namespace 与原题 question，" +
         "用它判断这条共识是否对得上本题；确定目标库后必须传 namespace 避免跨库串扰。" +
-        "**dlr-state 场景**：namespace 是 topic 文件名（如 kubernetes），通常留空；" +
+        "**state profile 场景**：namespace 是 topic 文件名（如 kubernetes），通常留空；" +
         "端点可绑定 `system`（boutique / train-ticket），绑定后只召回该系统 + shared 条目，`system` 可显式覆盖。",
       inputSchema: {
         namespace: z
@@ -82,7 +84,7 @@ function registerConsensus(server: McpServer, systemScope?: string, state = fals
           .default("")
           .describe(
             state
-              ? "dlr-state 场景留空（L2 topic 文件名固定为 kubernetes；系统隔离由端点绑定的 system 控制）"
+              ? "state profile 场景留空（L2 topic 文件名固定为 kubernetes；系统隔离由端点绑定的 system 控制）"
               : "库名，如 debit_card_specializing；留空 = 跨库召回（命中里带 namespace 分辨来源）",
           ),
         question: z.string(),
@@ -94,7 +96,7 @@ function registerConsensus(server: McpServer, systemScope?: string, state = fals
       },
     },
     async ({ namespace, question, top_k, system }) => {
-      // dlr-state：namespace 是 topic 文件名（kubernetes），不是系统；系统隔离走 system/端点。
+      // state profile：namespace 是 topic 文件名（kubernetes），不是系统；系统隔离走 system/端点。
       const ns = state ? "" : namespace;
       const r = await searchConsensus(await getStore(), ns, question, top_k, system ?? systemScope);
       return { content: [{ type: "text", text: JSON.stringify(r) }] };
@@ -102,13 +104,13 @@ function registerConsensus(server: McpServer, systemScope?: string, state = fals
   );
 }
 
-/** dlr-state 场景的工具面：模型切片检索 + L2 共识（DB 型工具为数据库形态专属，不挂） */
+/** state profile 的工具面：模型切片检索 + L2 共识 + L3 SOP（DB 型工具为 table PE 专属，不挂） */
 function registerStateTools(server: McpServer, systemScope?: string): void {
   server.registerTool(
     "state_model_query",
     {
       description:
-        "[dlr-state] L1 模型检索：问题/对象名 → 场景模型切片——objects（服务/节点/命名空间 + 每个观测面的锚定读法）、" +
+        "[state profile] L1 模型检索：问题/对象名 → 场景模型切片——objects（服务/节点/命名空间 + 公开属性 + 每个观测面的锚定读法）、" +
         "surfaces（观测面：怎么读、锚在哪）、relations（PAS 调用边）。用法：**与 L2 dlr_search_consensus 同一轮双路召回**" +
         "（并行发出、交叉验证；症状措辞的链入口在 L2，L1 供对象/面的锁定与 read 模板）；" +
         "每个面带 read 模板（按锚剪枝取数：返回该对象的薄切片，而不是集群全量清单）。第一个「观测 ≠ 期望」的槽即断点。" +
@@ -134,7 +136,7 @@ function registerStateTools(server: McpServer, systemScope?: string): void {
     "dlr_search_sop",
     {
       description:
-        "[dlr-state] L3 业务逻辑级 SOP（走链打法）：按题面**症状措辞**取「复述本题」的那一节——节的标题就是措辞原文（判定用元数据不返回）。" +
+        "[state profile] L3 业务逻辑级 SOP（走链打法）：按题面**症状措辞**取「复述本题」的那一节——节的标题就是措辞原文（判定用元数据不返回）。" +
         "match=exact（标题与本题逐字相同）→ 该节的**走链纪律**（先立症状 → 对象层 → 机制事件 → 配置确认收口）为本题最高口径，先按它走；" +
         "match=similar → 只有标题逐字复述本题时才采用；match=none → 本题无 L3 节，按 L1 对象/面 + L2 读法自解。" +
         "**端点可绑定 system**（boutique / train-ticket）：绑定后只返回该系统 + shared 的节；`system` 可显式覆盖。",

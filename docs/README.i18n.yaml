@@ -5,16 +5,16 @@
 #
 # 规则：每篇文档一对 X.md（英文主）+ X.zh.md（中文对照）。新增一篇 → 在此登记两条哈希。
 # 迁移完成（2026-10-15）：叙事四篇 + 操作三篇全部 AB 对（英主 + .zh.md）。
-README.md: 3a6363025034dab1b7464a6d5a68778d0e205078
+README.md: 967f63ccb5af088e62a4b560b5a1a498c71338e7
 01-background.md: fdb94c589f1c7fb49dee24cb8a1dca5020bd7b26
 01-background.zh.md: cd1664e62299322ae8d223dfccc7c9814ad61884
-02-concept.md: bb1a5b580ce3f0e3da0e1805240c11622c766860
-02-concept.zh.md: e5453448395eb32486dbaecce45686b5c7fa3d03
-03-design.md: 3bb1b6e43f203d5d9e3d0f843a910cb0982efd47
-03-design.zh.md: 8ff3a85a9427d21a9ab41d3c3ab3cf4da5fc2d55
-04-application.md: d16b185f68399615be3eac56f7010d7b8ad8a5d1
-04-application.zh.md: 1623b978f5cfe13ec2787a427b80657b812d9ea1
-README.zh.md: bc8c7a15e6656d8f6672469c13b7a60e7d216804
+02-concept.md: 249e6958e61439d4ea4db9a73e5728193e3ae31a
+02-concept.zh.md: f31daeafbbb8a07d9d9aec01206ea9f32cfb4a89
+03-design.md: af5e8f922be6756d697805ca1aecb85a4d41574a
+03-design.zh.md: de9beac65258299d2994ce3f5441236d89ed55ed
+04-application.md: 3778d39d8a1d8e9230fe3b9b6182588a8e3ac491
+04-application.zh.md: 6091c4565ab0dc11df5bb4603181c1c9d66fa49e
+README.zh.md: 350bfc6092bc83ae075cfc7ba3baf93b9dc63c55
 run.md: c20cc5172ce3fbd685e3cba994ec57524ffc2c02
 run.zh.md: fc8e55856891b1463a9c4ad349b427c546cacfb8
 eval.md: 9a3926bd23897e519c6f2003426c936bb493a03b
