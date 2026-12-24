@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-[![BIRD mini-dev · 500/500 (100%)](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_(100%25)-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754 (99.87%)](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50 (88%)](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · tuned 0.9792 (97.9%)](https://img.shields.io/badge/DataAgentBench-tuned_0.9792_(97.9%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
+[![BIRD mini-dev · 500/500 (100%)](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_(100%25)-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 753/754 (99.87%)](https://img.shields.io/badge/Cloud--OpsBench-JRA_753%2F754_(99.87%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 44/50 (88%)](https://img.shields.io/badge/BizAgentBench-strict_44%2F50_(88%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.7567 (75.7%)](https://img.shields.io/badge/DataAgentBench-base_0.7567_(75.7%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
 
 **DLR（Decoupled Logic Representation）** 是本项目原创的**数据源级**语义建模范式：**LE / PE** 双层模型 + **ARCS**（投影锚定）与 **PAS**（语义路由）两个机制，把逻辑概念层与物理数据层解耦，让 LLM agent 可靠地把自然语言问题落到关系数据库上。详见 [docs/03-design.zh.md](docs/03-design.zh.md)。
 
@@ -18,7 +18,7 @@
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | 场景包 —— Cloud-OpsBench（K8s 根因诊断，754 例）：三层源 + 上游评分器适配 + 跑批结果。全量 754 例 **JRA 753/754（99.87%）** |
 | `scenarios/bizagentbench/` · [`tsm-scenario-bizagentbench`](https://www.npmjs.com/package/tsm-scenario-bizagentbench) | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 44/50（88%）** |
-| `scenarios/dataagentbench/` · [`tsm-scenario-dataagentbench`](https://www.npmjs.com/package/tsm-scenario-dataagentbench) | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题 / 5 轮）：三层源 + WSL/Docker 数据面 harness + untuned/tuned 提交包。**untuned macro 0.8052 · tuned macro 0.9792** |
+| `scenarios/dataagentbench/` · [`tsm-scenario-dataagentbench`](https://www.npmjs.com/package/tsm-scenario-dataagentbench) | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题）：三层源 + WSL/Docker 数据面 harness + 提交包。**sanctioned-only base macro 0.7567（一轮建模）· tuned 0.9792（历史记录，提交已关闭）** |
 | *自带场景* | 场景层**可插拔** —— 把 `TSM_SCENARIO` 指向任意自带三层源（可选考卷）的场景包即可。换场景 checklist 见 [docs/04-application.zh.md](docs/04-application.zh.md) |
 
 <a id="benchmarks"></a>
@@ -70,26 +70,16 @@
 | 全 50 题 | **strict 44/50（88%）**——G 44 · P 48 · F 49 · IF 4% | 每题最佳有效轮 · L3 经 `dlr_search_sop` 交付 |
 | 对照——公开基线（3 轮均值、裸模型） | 最强 strict 64.0（Claude Opus 5）· 同基座 DeepSeek-V4.1-Flash 43.3 | 基准自家评分器，无人工翻盘 |
 
-**DataAgentBench —— 多库数据分析 · 12 数据集 · 54 题 · 5 轮（270 trials）** · 场景包 [`dataagentbench`](scenarios/dataagentbench/)
+**DataAgentBench —— 多库数据分析 · 12 数据集 · 54 题** · 场景包 [`dataagentbench`](scenarios/dataagentbench/)
 
-**Untuned 榜单** —— 我方 untuned 提交 vs 公开 untuned 提交（参照组）：
+两套各自独立的建模（不是受控对照，也不是增量）：
 
-![DataAgentBench —— untuned 榜单：我方 vs 公开 untuned 提交](assets/charts/dataagentbench-untuned.svg)
-
-*Untuned 对比（无 tuned prompt、使用 hints、5 轮；DAB macro Pass@1）：我方 **80.5%**（raw 224/270）vs 参照组公开 untuned 提交 —— QwenPaw-Data/Opus-5.5 (#137) 90.3%、PromptQL/Fable-5.2 (#146) 89.0%、AIDBS-DataAgent/Opus-5.5 (#121) 88.2%、PromptQL/GPT-6.2-Astra (#146) 86.5%、MindsHub Cowork/Opus-5.5 (#136) 86.3%、DataGallery/Qwen3.8-Max (#120) 79.3%。基线多为前沿模型（另含同档 Qwen3.8-Max）——量级参照，不是同模型消融。*
-
-**Tuned 榜单** —— 我方 tuned 提交 vs 公开 tuned 提交（参照组）：
-
-![DataAgentBench —— tuned 榜单：我方 vs 公开 tuned 提交](assets/charts/dataagentbench-tuned.svg)
-
-*Tuned 对比（tuned prompt、使用 hints、5 轮；DAB macro Pass@1）：我方 **97.9%**（raw 265/270）vs 参照组公开 tuned 提交 —— DataGallery + semantic layer/Qwen3.8-Max (#122) 99.2%、Phoenix-CLI v9/Opus-5.5 (#134) 97.5%、Scout v2/GLM-5.2 (#128) 96.7%、Camber/Opus-5 高 effort (#111) 95.4%、Permute EQ/Opus-5 (#95) 94.7%。同为更强模型基线，量级参照。*
-
-| 跑批 | 结果 | 备注 |
+| 建模 | 结果 | 备注 |
 |---|---|---|
-| Untuned（base + hints） | **macro Pass@1 0.8052** · raw 224/270（0.8296） | 静态 L1/L2 语义层 + 通用 `sop_base`；无题级注记；5 轮（r1–r5）全量如实提交 |
-| Tuned（untuned + `sop.md`） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | untuned 之上加 54 条题级 L3 注记（`sop.md`）；5 轮全部 0.9792；仅 `agnews:3` 差 0.3% |
+| **Sanctioned-only base** —— 干净三层，一轮建模（1 轮 × 54 题） | **macro Pass@1 0.7567** · raw 43/54（79.6%） | L1 只从 `db_description.txt` 建模；L2 35 条全部复述官方描述；L3 只有通用 `sop_base`（无题级注记）；不超出官方输入。≈ 同模型裸基线（#176 FinDA 0.7530 · #144 data-agent 74.2%） |
+| Tuned —— **另一套**建模（旧 L1/L2/sop_base + `sop.md` 54 条题级注记，5 轮） | macro Pass@1 0.9792 · raw 265/270（0.9815） | **提交已关闭** —— [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)（DAB 不再接收 tuned 提交）；保留作历史记录（5 轮全为 0.9792；仅 `agnews:3` 差 0.3%）。其同批 base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) 因 §2.2 规则泄漏被关闭 |
 
-*两臂同时也是一组受控对照：模型（DeepSeek-V4.1-Flash）、dsh harness、数据面、L1/L2/sop_base（逐字节一致）均相同，唯一知识变量是 `sop.md`（54 条题级注记；untuned 0.8052 → tuned 0.9792）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。榜单提交（审核中）：untuned [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。*
+*两行是两套独立的建模尝试，不是一组受控对照。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。clean base 结果：`scenarios/dataagentbench/results/base-clean/r1/`。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。untuned-only 制度下的 benchmark governance 观察（干净语义层 ≈ 同模型基线；PR #178 trace 的 review-driven answer hedging；欠定 gold）：[DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)。*
 
 台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench 提交包：[base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
@@ -211,7 +201,7 @@ TSM Core Service（TypeScript）：LanceDB（向量）+ ONNX 编码器（进程�
 
 包内还有：`eval/questions.jsonl`（考卷——一行一题 `{question, expected, source}`；74 处缺陷裁定题的答案键取 L3 节口径，其余取 gold）、`results/<轮次>/`（跑批留档）、`fixtures/`（verify 套件对照真值）、`DETAIL.md` + `DETAIL/<库>.md`（台账）。
 
-现有场景四个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。**`dataagentbench`**：DataAgentBench —— 12 个多库数据集 / 54 题 / 5 轮，**untuned macro 0.8052 · tuned macro 0.9792**（分层 L3：通用 `sop_base` + 题级 `sop.md`）。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench 提交包](scenarios/dataagentbench/submission/)。
+现有场景四个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。**`dataagentbench`**：DataAgentBench —— 12 个多库数据集 / 54 题，**sanctioned-only base macro 0.7567**（一轮建模；≈ 同模型裸基线）· **tuned 0.9792**（另一套建模；提交已关闭）· 治理观察见 [#186](https://github.com/ucbepic/DataAgentBench/issues/186)。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench 提交包](scenarios/dataagentbench/submission/)。
 
 换场景：把服务指向另一个包（`TSM_SCENARIO=<路径>`）、重建，按 [docs/04-application.zh.md](docs/04-application.zh.md) 的 checklist 走。
 
