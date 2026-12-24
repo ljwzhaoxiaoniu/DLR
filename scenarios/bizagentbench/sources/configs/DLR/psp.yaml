@@ -1,7 +1,7 @@
 # BizAgentBench · Payment Expansion (PSP, cases 31-50) · L1
 # LE = product-family business object; PE = xp_* record surfaces; capabilities from PX-*/IFACE-* articles.
 # Schema level only; no instance values.
-mapping_type: dlr-state
+mapping_type: dlr-v2
 version: '3.0'
 scenario_name: dlr_bizagentbench_psp
 description: 'Payment Expansion (PSP) namespace of BizAgentBench (cases 31-50): twenty product families built from their PX-* / IFACE-*

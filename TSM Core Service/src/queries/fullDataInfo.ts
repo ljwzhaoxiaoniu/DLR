@@ -14,8 +14,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parse } from "yaml";
-import { YAML_DIR, FIXTURES_DIR } from "../config.js";
+import { YAML_DIR, FIXTURES_DIR, DATASET_ROOT } from "../config.js";
 import { resolveDatabaseUrl } from "./peMapping.js";
+import { resolveSqlitePath } from "../graph/physicalSchema.js";
 import { scenarioProfile } from "../model/scenarioKind.js";
 import { dbTypeFromUrl, loadV2Index } from "../model/loadV2.js";
 import {
@@ -247,9 +248,33 @@ function getFullDataInfoV2(opts: {
   }
 
   const snapCols = schemaSnapshot()?.datasets?.[dataset]?.[dbName]?.[tableName];
-  const physical: { name: string; type?: string }[] = snapCols?.length
-    ? snapCols.map((c) => ({ name: String(c.name ?? c.column ?? ""), type: String(c.type ?? c.data_type ?? "") }))
-    : [...modeled.keys()].map((name) => ({ name, type: modeled.get(name)?.observedType ?? "" }));
+  let physical: { name: string; type?: string }[];
+  let csvDesc: Map<string, string> | null = null;
+  if (snapCols?.length) {
+    physical = snapCols.map((c) => ({ name: String(c.name ?? c.column ?? ""), type: String(c.type ?? c.data_type ?? "") }));
+  } else if (dbType === "sqlite" && dbUrl) {
+    // 无快照但库是 SQLite → 与 v1 同口径：PRAGMA table_info + 数据集描述 CSV
+    const sqlitePath = resolveSqlitePath(dbUrl, DATASET_ROOT);
+    physical = [];
+    if (sqlitePath && fs.existsSync(sqlitePath)) {
+      try {
+        const con = new DatabaseSync(sqlitePath, { readOnly: true });
+        try {
+          physical = (con.prepare(`PRAGMA table_info("${tableName}")`).all() as { name: string; type?: string }[]).map(
+            (c) => ({ name: c.name, type: c.type }),
+          );
+        } finally {
+          con.close();
+        }
+        csvDesc = readDescriptions(sqlitePath, tableName);
+      } catch {
+        physical = [];
+      }
+    }
+  } else {
+    physical = [...modeled.keys()].map((name) => ({ name, type: modeled.get(name)?.observedType ?? "" }));
+  }
+  const hasPhysical = !!(snapCols?.length || csvDesc);
 
   if (!physical.length) return { success: false, message: `表不存在或没有列：${tableId}` };
 
@@ -259,7 +284,7 @@ function getFullDataInfoV2(opts: {
     return {
       column: c.name,
       data_type: c.type ?? "",
-      description: m?.description ?? "",
+      description: csvDesc ? (csvDesc.get(c.name) ?? "") : (m?.description ?? ""),
       in_modeled_view: !!m,
       ...(m ? { biz_name: m.biz_name } : {}),
     };
@@ -277,7 +302,7 @@ function getFullDataInfoV2(opts: {
     physical_column_count: all.length,
     returned_columns: picked.length,
     columns: picked,
-    ...(snapCols?.length
+    ...(hasPhysical
       ? {}
       : { message: `未找到物理 schema 快照（fixtures/schema_snapshot.json，db_type=${dbType}）；当前列清单来自 L1 建模视图` }),
     ...(missing.length ? { message: `物理表中不存在这些列（原样返回其余）：${missing.join("、")}` } : {}),

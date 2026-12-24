@@ -16,6 +16,7 @@
  */
 import type { V2PeEntry } from "../model/loadV2.js";
 import { dbTypeFromUrl, queryHintFor } from "../model/loadV2.js";
+import { readScenario } from "../model/graphData.js";
 import {
   peAttrs,
   peDisplayName,
@@ -24,6 +25,7 @@ import {
   v2AttrDataType,
   v2AttrFullColumn,
   v2AttrName,
+  type V2Attribute,
 } from "../model/typesV2.js";
 
 export interface PeAnchorAttribute {
@@ -59,15 +61,24 @@ export interface PeAnchor {
 }
 
 export function buildPeAnchor(entry: V2PeEntry): PeAnchor {
-  const { le, pe, databases } = entry;
+  const { le, pe, databases, dataset } = entry;
   const kind = peKind(pe);
   const tableId = peTableId(pe);
+  // table PE 的声明类型：observed 画像优先，缺失时回退数据源 PRAGMA（SQLite databases 场景，如 bird）
+  let colTypes: Map<string, string> | null = null;
+  const dataTypeOf = (a: V2Attribute, column?: string) => {
+    const t = v2AttrDataType(a);
+    if (t) return t;
+    if (kind !== "table" || !column) return null;
+    if (!colTypes) colTypes = readScenario(dataset).colTypes;
+    return colTypes.get(column) ?? null;
+  };
 
   const attributes: PeAnchorAttribute[] = peAttrs(pe).map((a) => ({
     key: v2AttrName(a),
     value: v2AttrFullColumn(pe, a),
     description: a.description ?? "",
-    data_type: v2AttrDataType(a),
+    data_type: dataTypeOf(a, a.column),
   }));
 
   const base = {

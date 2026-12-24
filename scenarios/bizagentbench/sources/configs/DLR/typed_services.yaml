@@ -1,7 +1,7 @@
 # BizAgentBench · typed services (cases 6-30) · L1
 # LE = service-case business object; PE = service_cases / service_records / service_bookings surfaces;
 # PAS = case membership, joint-capital funding and link contracts. Schema level only.
-mapping_type: dlr-state
+mapping_type: dlr-v2
 version: '3.0'
 scenario_name: dlr_bizagentbench_typed
 description: 'Typed service contracts of BizAgentBench Operations Desk (cases 6-30): specialist and payment service cases living in

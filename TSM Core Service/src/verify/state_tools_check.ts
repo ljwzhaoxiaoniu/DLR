@@ -36,17 +36,18 @@ const DLR7 = [
   "get_le_attrs",
   "get_pe_mapping",
 ].sort();
-const DLR_V2_7 = [
+const DLR_V2_8 = [
   "dlr_search_consensus",
   "dlr_search_sop",
   "dlr_semantic_query",
+  "execute_sql",
   "get_full_data_info",
   "get_le_attrs",
   "get_pas_relation",
   "get_pe_mapping",
 ].sort();
 const STATE3 = ["dlr_search_consensus", "dlr_search_sop", "state_model_query"].sort();
-const baseExpected = prof.profile === "state" ? STATE3 : prof.template === "dlr-v2" ? DLR_V2_7 : DLR7;
+const baseExpected = prof.profile === "state" ? STATE3 : prof.template === "dlr-v2" ? DLR_V2_8 : DLR7;
 const expected = baseExpected.filter((t) => !EXCLUDE_TOOLS.includes(t));
 const surfaceOk = JSON.stringify(tools) === JSON.stringify(expected);
 console.log(surfaceOk ? "[tools] 工具面 OK" : `[tools] 期望: ${expected.join(", ")}`);

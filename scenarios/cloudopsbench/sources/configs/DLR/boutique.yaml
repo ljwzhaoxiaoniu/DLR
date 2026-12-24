@@ -1,4 +1,4 @@
-# Cloud-OpsBench 场景 · L1（dlr-state）—— boutique
+# Cloud-OpsBench 场景 · L1（dlr-v2 · state PE）—— boutique
 #
 # 结构（DLR 词汇，v3 · 2026-10-12）：
 #   LE = **可指认的对象**（名字 + 描述）——不设 kind / 基类；语义全走边与名字。
@@ -13,7 +13,7 @@
 # 边界：实例（pod 名 / IP / 状态值 / 日志内容）不入模型——由 agent 经工具沿面实查。
 # 源：LLM4Ops/Cloud-OpsBench @ ea05daf（2026-10-10 拉取）；调用图/名册自 tool_cache 样本抽取。
 
-mapping_type: dlr-state
+mapping_type: dlr-v2
 version: '3.0'
 scenario_name: dlr_cloudopsbench_boutique
 description: boutique system of Cloud-OpsBench — its services (business objects with their deployment carriers and

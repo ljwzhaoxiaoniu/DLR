@@ -56,14 +56,22 @@ export function v2Scope(s: V2ScenarioYaml, dataset: string): string {
   return sysStr || dataset || s.scenario_name || "";
 }
 
+const lastSeg = (id: string): string => id.split(".").pop() ?? id;
+
 /** 统一模板（dlr-v2；含 dlr-state 别名）：全部向量行
  *  LE（logical_entity）+ PE（entity）+ PE 属性（attribute）+ PAS（pas_relation）。
- *  **公开语义统一为显式 `public: true`**（未标 = 非公开，不进 LE 面/召回文本）。 */
+ *  **公开语义统一为显式 `public: true`**（未标 = 非公开，不进 LE 面/召回文本）。
+ *
+ *  文本公式：table PE（及混合场景）用 v2 统一公式；**state PE 保留 state 旧口径**
+ *  （<LE 名> <kind> <resource> <S> <attrs>；LE 不含 capabilities.guard；PAS 短名）——
+ *  实测 v2 原式（含 capabilities.guard 长文本）使 Biz LE top5 重合 0.65、旧 top1 掉出 11/50、
+ *  COB PE/PAS 重合 ~0.5；按计划「state 侧口径若影响召回则保留兼容」。 */
 export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow[] {
   const rows: VectorRow[] = [];
   const scope = v2Scope(s, dataset);
+  const isState = (pe: V2PhysicalEntity) => peKind(pe) === "state";
 
-  // ── 1) LE：public 属性面（C 优先 / attributes 兜底，按 {le_id}.{name} 去重）+ 语义锚（capabilities / lifecycle）
+  // ── 1) LE：public 属性面（C 优先 / attributes 兜底，按 {le_id}.{name} 去重）+ 语义锚
   for (const le of s.logical_entities ?? []) {
     const seen = new Map<string, { name: string; description: string }>();
     for (const pe of le.physical_entities ?? []) {
@@ -75,42 +83,66 @@ export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow
         if (!seen.has(key)) seen.set(key, { name, description: a.description ?? "" });
       }
     }
-    const pubText = [...seen.values()]
-      .filter((a) => a.description)
-      .map((a) => `${a.name} ${a.description}`)
-      .join(" ");
-    const capText = (le.capabilities ?? [])
-      .map((c) => `${c.name ?? ""} ${c.guard ?? ""}`.trim())
-      .filter(Boolean)
-      .join(" ");
-    const lifecycleText = (le.lifecycle?.states ?? []).join(" ");
     const name = le.biz_name ?? "";
     const desc = le.description ?? "";
+    const lifecycleText = (le.lifecycle?.states ?? []).join(" ");
+    const allState = (le.physical_entities ?? []).length > 0 && (le.physical_entities ?? []).every(isState);
+    let text: string;
+    if (allState) {
+      const pubText = [...seen.values()].map((a) => `${a.name} ${a.description}`).join(" ");
+      text = `${name} ${desc} ${lifecycleText} ${pubText}`.replace(/\s+/g, " ").trim();
+    } else {
+      const pubText = [...seen.values()]
+        .filter((a) => a.description)
+        .map((a) => `${a.name} ${a.description}`)
+        .join(" ");
+      const capText = (le.capabilities ?? [])
+        .map((c) => `${c.name ?? ""} ${c.guard ?? ""}`.trim())
+        .filter(Boolean)
+        .join(" ");
+      text = `${name} ${desc} ${pubText} ${capText} ${lifecycleText}`.replace(/\s+/g, " ").trim();
+    }
     rows.push({
       id: le.logical_entity_id,
       name,
       type: "logical_entity",
       description: desc,
       db: scope,
-      text: `${name} ${desc} ${pubText} ${capText} ${lifecycleText}`.replace(/\s+/g, " ").trim(),
+      text,
     });
   }
 
   // ── 2) PE + 3) PE 属性（id 以 PE 为前缀，避免跨 dataset 的同名列碰撞）
-  // PE 文本统一公式：<所属 LE 名> <PE 展示名> <kind> <table/resource> <S>；
+  // table PE 文本：<LE 名> <PE 展示名> <kind> <table> <S>；state PE 文本保留旧口径（含全部属性文本）。
   // 全部属性（public/private）各自一行 `attribute`（state PE 也进统一索引）。
   for (const le of s.logical_entities ?? []) {
     for (const pe of le.physical_entities ?? []) {
-      const peName = v2PeName(pe);
       const peDesc = pe.S ?? "";
-      rows.push({
-        id: pe.physical_entity_id,
-        name: peName,
-        type: "entity",
-        description: peDesc,
-        db: scope,
-        text: `${le.biz_name ?? ""} ${peName} ${peKind(pe)} ${peTableId(pe)} ${peDesc}`.replace(/\s+/g, " ").trim(),
-      });
+      if (isState(pe)) {
+        const kind = lastSeg(pe.physical_entity_id);
+        const res = pe.resource ?? "";
+        const attrsText = peAttrs(pe)
+          .map((a) => `${a.biz_name ?? a.name ?? ""} ${a.description ?? ""}`)
+          .join(" ");
+        rows.push({
+          id: pe.physical_entity_id,
+          name: `${le.biz_name ?? ""} ${kind}`.trim(),
+          type: "entity",
+          description: `${res} | ${peDesc}`,
+          db: scope,
+          text: `${le.biz_name ?? ""} ${kind} ${res} ${peDesc} ${attrsText}`.replace(/\s+/g, " ").trim(),
+        });
+      } else {
+        const peName = v2PeName(pe);
+        rows.push({
+          id: pe.physical_entity_id,
+          name: peName,
+          type: "entity",
+          description: peDesc,
+          db: scope,
+          text: `${le.biz_name ?? ""} ${peName} ${peKind(pe)} ${peTableId(pe)} ${peDesc}`.replace(/\s+/g, " ").trim(),
+        });
+      }
       for (const a of peAttrs(pe)) {
         const ref = v2AttrRef(a);
         if (!ref) continue;
@@ -129,13 +161,33 @@ export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow
   }
 
   // ── 4) PAS
+  const fileHasState = (s.logical_entities ?? []).some((le) => (le.physical_entities ?? []).some(isState));
   for (const pas of s.pas_relations ?? []) {
     const [fromRaw, toRaw] = pas.relation_id.split("_TO_");
-    const from = leName(fromRaw ?? "");
-    const to = leName(toRaw ?? "");
     const p = pas.P ?? {};
     const fwd = typeof p.forward === "object" ? p.forward : undefined;
     const rev = typeof p.reverse === "object" ? p.reverse : undefined;
+    if (fileHasState) {
+      // state 旧口径：短名（lastSeg）+ 中文结构句（不含 S）
+      const from = lastSeg(fromRaw ?? "");
+      const to = lastSeg(toRaw ?? "");
+      rows.push({
+        id: pas.relation_id,
+        name: pas.relation_name ?? "relation",
+        type: "pas_relation",
+        description: pas.S ?? "",
+        db: scope,
+        text: `${from} ${fwd?.verb ?? "relates"} ${to}；${to} ${rev?.verb ?? "relates"} ${from}；${from} 和 ${to} 经 ${pas.A ?? ""} 关联（${fwd?.cardinality ?? ""} / ${rev?.cardinality ?? ""}）`
+          .replace(/\s+/g, " ")
+          .trim(),
+        from_le_id: fromRaw,
+        to_le_id: toRaw,
+        A_attribute: pas.A ?? "",
+      });
+      continue;
+    }
+    const from = leName(fromRaw ?? "");
+    const to = leName(toRaw ?? "");
     const parts: string[] = [];
     if (fwd) parts.push(`1个${from}${fwd.verb ?? ""}${fwd.cardinality ?? ""}个${to}`);
     if (rev) parts.push(`1个${to}${rev.verb ?? ""}${rev.cardinality ?? ""}个${from}`);

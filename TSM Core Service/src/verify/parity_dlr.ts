@@ -16,7 +16,10 @@ const DB = process.argv[2] ?? "debit_card_specializing";
 const YAML = `${YAML_DIR}/${DB}.yaml`;
 const MANIFEST = `${FIXTURES_DIR}/dlr_vector_manifest.json`;
 
-const rows = toVectorRows(loadDlrScenario(YAML));
+const rows = toVectorRows(loadDlrScenario(YAML), DB);
+/** 统一模板（dlr-v2）的 attribute 行 id = `<pe_id>#<column>`；与 Python v1 manifest 比对时归一为 column */
+const normId = (r: { id: string; type: string }) =>
+  r.type === "attribute" && r.id.includes("#") ? r.id.slice(r.id.indexOf("#") + 1) : r.id;
 const manifest: { id: string; name: string; type: string; db: string; description?: string }[] =
   JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
 const expected = manifest.filter((m) => m.db === DB);
@@ -28,7 +31,7 @@ console.log(`库: ${DB}`);
 console.log("  TS 侧:", JSON.stringify(counts(rows)));
 console.log("  Py 侧:", JSON.stringify(counts(expected)));
 
-const tsIds = new Set(rows.map((r) => r.id));
+const tsIds = new Set(rows.map(normId));
 const pyIds = new Set(expected.map((e) => e.id));
 const missing = [...pyIds].filter((id) => !tsIds.has(id));
 const extra = [...tsIds].filter((id) => !pyIds.has(id));
@@ -41,7 +44,7 @@ if (extra.length) console.log("    多:", extra.slice(0, 10));
 // name 对比（id 相同时）
 const pyById = new Map(expected.map((e) => [e.id, e]));
 const nameDiff = rows.filter((r) => {
-  const e = pyById.get(r.id);
+  const e = pyById.get(normId(r));
   return e && e.name !== r.name;
 });
 console.log(`  name 不一致: ${nameDiff.length}`);

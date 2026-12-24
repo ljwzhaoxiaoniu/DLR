@@ -48,7 +48,25 @@ async function getPeMappingV2(graph: GraphQueries, peId: string) {
   if (!entry) return { success: false as const, message: `物理实体不存在: ${peId}` };
   const gEntity = await graph.getPhysicalEntityById(peId);
   if (!gEntity) return { success: false as const, message: `物理实体不存在: ${peId}` };
-  return buildPeAnchor(entry);
+  const anchor = buildPeAnchor(entry);
+  // ARCS.R = unwind（行空间定义）→ 现生成行展开 SQL（同 v1 get_pe_mapping 口径，可原样粘进 execute_sql）
+  const R = anchor.R as DlrArcR | null;
+  const src = anchor.source as { table_id?: string; database_url?: string; db_type?: string };
+  if (anchor.kind === "table" && R && R.kind === "unwind" && src.database_url) {
+    const sqlitePath = src.db_type === "sqlite" ? resolveSqlitePath(src.database_url, DATASET_ROOT) : null;
+    const pe = entry.pe;
+    const tableId = src.table_id ?? pe.physical_table_id ?? "";
+    const tableName = pe.physical_table_name || tableId.split(".").slice(1).join(".");
+    const keyAlias = (pe.A as { key?: string } | undefined)?.key ?? "id";
+    const keyAttr = anchor.attributes.find((a) => a.key === keyAlias || (a.value ?? "").endsWith(`.${keyAlias}`));
+    const keyColumn = keyAttr?.value ? (keyAttr.value.split(".").pop() ?? "id") : "id";
+    const row_expansion =
+      sqlitePath && fs.existsSync(sqlitePath)
+        ? (buildUnwindExpansion(R, tableName, sqlitePath, keyColumn, keyAlias) ?? undefined)
+        : undefined;
+    if (row_expansion) return { ...anchor, row_expansion };
+  }
+  return anchor;
 }
 
 export async function getPeMapping(graph: GraphQueries, peId: string) {

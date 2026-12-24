@@ -10,7 +10,7 @@
 #   · 不读 private/case_*.json；case 仅用于覆盖校验。
 #   · 本份覆盖 operations_desk 命名空间；PSP（xp_*）另起一份。
 
-mapping_type: dlr-state
+mapping_type: dlr-v2
 version: '3.0'
 scenario_name: dlr_bizagentbench_desk
 description: Operations Desk of BizAgentBench — business objects (LE) with their lifecycles and mounted

@@ -149,8 +149,8 @@ export function v2AttrIsDerived(a: V2Attribute): boolean {
  * 派生虚拟属性返回 null（不是可查询的物理列）
  */
 export function v2AttrFullColumn(pe: V2PhysicalEntity, a: V2Attribute): string | null {
+  if (a.column) return a.column; // derived 列若给了 column（如 unwind 合成列名），照 v1 口径保留映射
   if (a.derived === true) return null;
-  if (a.column) return a.column;
   if (a.field) {
     if (peKind(pe) === "table" && pe.physical_table_id) return `${pe.physical_table_id}.${a.field}`;
     return a.field;

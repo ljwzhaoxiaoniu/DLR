@@ -9,10 +9,21 @@
 import { spawnSync } from "node:child_process";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveSqlitePath } from "../graph/physicalSchema.js";
+import { DATASET_ROOT } from "../config.js";
 
 const MAX_ROWS = 200;
 const WORKER = path.join(path.dirname(fileURLToPath(import.meta.url)), "sqlWorker.mjs");
 const TIMEOUT_MS = Number(process.env.TSM_SQL_TIMEOUT_MS ?? 20000);
+
+/** 接受真实文件路径，也接受 YAML 里的 sqlite:/// 相对 URL（统一模板 get_pe_mapping 原样给出 source.database_url） */
+function resolveDbUrl(databaseUrl: string): string {
+  if (databaseUrl.startsWith("sqlite:///")) {
+    const p = resolveSqlitePath(databaseUrl, DATASET_ROOT);
+    if (p) return p;
+  }
+  return databaseUrl;
+}
 
 export function executeSql(sql: string, databaseUrl: string): Record<string, unknown> {
   if (!sql || !databaseUrl) return { success: false, error: "sql and database_url are required" };
@@ -25,7 +36,7 @@ export function executeSql(sql: string, databaseUrl: string): Record<string, unk
   }
 
   const r = spawnSync(process.execPath, [WORKER], {
-    input: JSON.stringify({ dbUrl: databaseUrl, sql: _sql }),
+    input: JSON.stringify({ dbUrl: resolveDbUrl(databaseUrl), sql: _sql }),
     encoding: "utf8",
     timeout: TIMEOUT_MS,
     maxBuffer: 32 * 1024 * 1024,

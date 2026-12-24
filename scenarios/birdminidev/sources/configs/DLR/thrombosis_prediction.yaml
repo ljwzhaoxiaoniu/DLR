@@ -1,4 +1,4 @@
-mapping_type: dlr
+mapping_type: dlr-v2
 version: '2.0'
 scenario_name: dlr_thrombosis
 # 案例说明（原料 → 装载 → 抽象决策）：scenarios/birdminidev/README.md

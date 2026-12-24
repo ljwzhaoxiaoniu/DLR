@@ -50,8 +50,15 @@ export function readScenario(
   const sc = parse(fs.readFileSync(path.join(YAML_DIR, `${dbName}.yaml`), "utf8")) as
     | DlrScenarioYaml
     | V2ScenarioYaml;
-  // 统一模板（dlr-v2 / dlr-state 别名）：多 DBMS / 逻辑库名与文件名解耦，列类型由属性画像或物理快照提供（不在构建期读文件）
-  if (isUnifiedMappingType(sc.mapping_type)) return { sc, colTypes: new Map<string, string>() };
+  // 统一模板（dlr-v2 / dlr-state 别名）：多 DBMS / 逻辑库名与文件名解耦，列类型由属性画像或物理快照提供。
+  // 若 databases 以文件名（=逻辑库名）为键声明了 SQLite，则同 v1 扫描 PRAGMA 声明类型（bird 迁 v2 保 PA.data_type）。
+  if (isUnifiedMappingType(sc.mapping_type)) {
+    const sqliteUrl = sc.databases?.[dbName] ?? "";
+    const sqlitePath = sqliteUrl ? resolveSqlitePath(sqliteUrl, DATASET_ROOT) : null;
+    const colTypes =
+      sqlitePath && fs.existsSync(sqlitePath) ? loadColumnTypes(sqlitePath) : new Map<string, string>();
+    return { sc, colTypes };
+  }
   const sqliteUrl = sc.databases?.[dbName] ?? Object.values(sc.databases ?? {})[0] ?? "";
   const sqlitePath = resolveSqlitePath(sqliteUrl, DATASET_ROOT);
   const colTypes =
@@ -65,7 +72,7 @@ export function readScenario(
  *   - 两者的属性（C 优先 / attributes 兜底）都重建 C_column 并生成 PhysicalAttribute 节点
  *   - id 以 PE/LE 为前缀或本已带 dataset，避免跨 dataset 重名碰撞
  */
-function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
+function buildV2Batch(sc: V2ScenarioYaml, dataset: string, colTypes: Map<string, string> = new Map()): Batch {
   const b: Batch = { db: dataset, les: [], las: [], pes: [], pas: [], pasRels: [], inherits: [] };
 
   for (const le of sc.logical_entities ?? []) {
@@ -128,7 +135,7 @@ function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
           description: a.description ?? "",
           column_id: full ?? `derived:${ref}`,
           binding: JSON.stringify(v2AttrBinding(pe, a)),
-          data_type: v2AttrDataType(a),
+          data_type: v2AttrDataType(a) ?? (a.column ? (colTypes.get(a.column) ?? null) : null),
           pe_id: peId,
           db: dataset,
           ord: paOrd++,
@@ -164,7 +171,7 @@ export function buildBatch(
   colTypes: Map<string, string>,
   datasetName = "",
 ): Batch {
-  if (isUnifiedMappingType(sc.mapping_type)) return buildV2Batch(sc as V2ScenarioYaml, datasetName);
+  if (isUnifiedMappingType(sc.mapping_type)) return buildV2Batch(sc as V2ScenarioYaml, datasetName, colTypes);
   sc = sc as DlrScenarioYaml;
   const presetDb = Object.keys(sc.databases ?? {})[0] ?? "";
   const b: Batch = { db: presetDb, les: [], las: [], pes: [], pas: [], pasRels: [], inherits: [] };
