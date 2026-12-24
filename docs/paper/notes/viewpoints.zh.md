@@ -59,7 +59,7 @@
 
 ## LE 的落地：不给空中本体留机会
 
-见 `grounded-le-attributes.zh.md`：LE 属性必须锚到字段；public（升到 LE 面/召回/PAS.A）/ private（PE 内可见）/ 不映射（场景无关，不增加 agent 负担，下探兜底）。
+见 `grounded-le-attributes.zh.md`：LE 属性要有**可回溯来源（grounding）**——`column` / `field` / `observation`（面 + 读法模板）/ `derived`，不要求必须是物理列；public（升到 LE 面/召回/PAS.A）/ private（PE 内可见）/ 不映射（场景无关，不增加 agent 负担，下探兜底）。
 
 ## LE 拍扁 + 一表多 PE 多 LE
 

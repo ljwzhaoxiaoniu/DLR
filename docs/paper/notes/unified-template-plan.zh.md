@@ -32,6 +32,36 @@
 2. **`public` 默认语义**：state 是"显式 `public: true` 才算"；v2 是"`public !== false` 即算"——影响 LE 向量文本与 LA / PA 生成；
 3. **PE 展示名与文本公式**：state 的 PE `name = "<LE 名> <kind>"`、text 拼法不同；v2 用 `peDisplayName`（`resource` 等）与统一公式——需定统一口径（建议以 v2 为准，state 侧的 `name` 口径若影响召回则保留兼容）。
 
+## 附：COB / Biz（state）设计的问题与优化建议（2026-12-24 讨论）
+
+**数据证据**（当前 YAML）：
+
+| 场景 | LE | PE | 属性 | `public: true` | `public: false` | 未标 | `column` / `field` |
+|---|---:|---:|---:|---:|---:|---:|---|
+| birdminidev（v1） | — | — | 785 | 306 | 0 | 479 | 785 `column`（其中 3 条 `derived`） |
+| dataagentbench（v2） | — | — | 340 | 336 | 3 | 1 | 321 `column` + 19 `field` |
+| cloudopsbench（state） | 169 | 355 | 1166 | 114 | 0 | 1052 | 0（全 name-only） |
+| bizagentbench（state） | 106 | 434 | 4715 | 1237 | 3478 | 0 | 0（全 name-only） |
+
+**问题**：
+1. **state 有 attributes + public，却无 LA/PA**：不建 LA/PA 节点、无 `arcs_c`；`public` 只在 `loadState.ts:41`（LE 向量文本）与 viz 用到；`state_model_query` 的 surfaces 返回**全部 attributes（不分 public、不带 public 标志）**（`stateModelQuery.ts:158`），LE objects 不带公开属性；Biz 一个面几十上百字段全量吐。
+2. **`public` 默认语义不一**：v1（bird）/ state（COB、Biz）= 显式 `true` 才算（COB 1052 条未标 = 否）；v2（DAB）= `!== false` 即公开（DAB 只有 1 条未标）。state 并入 v2 会让 COB 公开面 114 → ~1166。
+3. **`readHint()` 是 K8s 硬编码**：按 PE id 尾段 `lastSeg` 查表（deployment/pods/logs/… → `GetAppYAML` 等），外加 `anchorName` 去 `-deploy/-obs`、`normalizeSystem` 映射 boutique/train-ticket；Biz 的 PE 尾段是 `case`/`record`… → `read` 全是空串。读法模板其实在数据里（COB 的 `S` 有 `read: ...`）。
+4. **state 与 v2 向量口径不同**：LE 文本 state 缺 capabilities（v2 有 capText；Biz 601 capabilities 挂在 LE 上、未进召回文本）；PE / PAS 文本公式不同；`type` 词表 state `relation` vs v2 `pas_relation`（v2 另有 `attribute` 行）。
+5. **小 bug**：`memory.ts` state 分支 `arcs_s: pe.resource`（description = S），与 v2 `arcs_s = S` 不一致。
+
+**优化建议（推荐路线：state 属性进统一 LA/PA 机制）**：把 COB / Biz 当作统一模板 `dlr-v2` 的 state PE——
+- **Step 1 · 统一 `public` 语义**：v2 的 `public === false` / `!== false` 判断 → `public === true`（`buildV2Batch` / `toDlrV2VectorRows` / `peAnchor` / `fullDataInfo` 等）。影响面：DAB 仅 1 条未标（`pancancer_atlas` `PatientDescription`）变 private；COB / Biz / bird 不变。
+- **Step 2 · state PE 走 v2 构建**：`mapping_type: dlr-v2`（过渡期可认 `dlr-state` 别名）；`buildV2Batch` 已有 state 分支：public attrs → LA（按 LE 去重）、全部 attrs → PA（`column_id` 用字段路径 / name）、`arcs_c = {LE}.{attr} → attr`。需接受 PE 展示名变化（v2 `peDisplayName` 取 `resource`），或加 `display_name` 保留旧名。
+- **Step 3 · `state_model_query` 改读统一索引 + 按 public 纪律输出**：`loadIndex()` 不再只看 `mapping_type === dlr-state`；surfaces 只回 public（或带 `public` 标志）；LE objects 带 public 面（LA 去重）；`read` 从数据取（`S` 里的 `read:` 模板或显式字段），K8s 硬编码表 / 后缀归一 / 系统归一降为 COB profile 配置。
+- **Step 4 · 向量文本 & 词表对齐**：LE 文本用 v2 公式（补 capabilities + lifecycle + public attrs）；PE / PAS 文本、`type` 词表统一；`stateModelQuery` 的 `type === "relation"` 过滤跟着改。
+- **Step 5 · 工具面 profile**：state profile 仍 3 工具（契约不变）；`get_pe_mapping` 的 state 分支（`peAnchor` 已有 `source.resource` + `read=S`）可选打开。
+- **顺手修**：`memory.ts` state `arcs_s` → `S`。
+
+**验证清单**：临时 store 对 COB / Biz 用 v2 路径 build 三件套 → 图 LE/PE/LA/PA/PAS 数量 → `state_tools_check` / `state_smoke` / 各抽 1 题冒烟 → `state_model_query` 响应大小与 `read` 字段（Biz 现为空串）→ `get_pe_mapping` state 输出 → rebuild 前后向量文本 / 召回抽样。
+
+**与 grounding 口径的关系**：state 属性全为 name-only（无物理列）——"属性必须锚到物理列"太绝对（见 `grounded-le-attributes.zh.md`）：属性要有**可回溯来源**（`column` / `field` / `observation` / `derived`）。因此 PA 的落点不能是必填 `column_id`，应为 `binding: { kind, ref? }`（`observation` / `derived` 可无 ref）；LA 不直接带物理绑定。
+
 ## 路线（小步 · 每步可回退 · 每阶段单独 commit）
 
 ### Phase 0 — 规范冻结（文档 + 类型）
@@ -70,8 +100,10 @@
 2. **`StateRelation` / `StateSymptomSlice`**（v1 过渡节点）是否直接弃用（COB 已切 v2 文件）。
 3. **`state_model_query` 去留**：建议保留为 state profile 的 L1 工具（数据面是 K8s 观测面，工具面随 profile 裁）；或并进 `dlr_semantic_query`。
 4. **bird v1 是否吸收**：吸收则「四场景一个模板」字面成立；若成本高可列 Phase 4 末尾可选。
-5. **`readHint` 来源**：PE id 尾段（`lastSeg`）→ `resource` 字段映射（更稳、不依赖命名约定）。
+5. **`readHint` 来源**：PE id 尾段（`lastSeg`）→ `resource` 字段映射（更稳、不依赖命名约定）或直接读数据里的 `read:` 模板。
 6. **别名期**：`mapping_type: dlr-state` 过渡期兼容读多久，之后只认 `dlr-v2`。
+7. **`public` 默认语义**：建议统一为「显式 `public: true` 才算公开」（DAB 仅 1 条未标受影响）；或在 COB 把 1052 条未标补 `public: false`。
+8. **PA 的落点**：`column_id` 非必填 → `binding: { kind: column|field|observation|derived, ref? }`（见 `grounded-le-attributes.zh.md`）。
 
 ## 验收标准
 
