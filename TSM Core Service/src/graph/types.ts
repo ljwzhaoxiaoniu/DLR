@@ -24,6 +24,8 @@ export interface PeAttribute {
   description: string;
   physical_column_id: string;
   data_type: string | null;
+  /** 属性落点（统一模板 dlr-v2）：column | field | observation | derived */
+  binding?: { kind: string; ref?: string };
 }
 
 export interface LeAttribute {

@@ -8,17 +8,19 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parse } from "yaml";
-import type { DlrScenarioYaml, StateScenarioYaml } from "./types.js";
+import type { DlrScenarioYaml, DlrYamlPas } from "./types.js";
 import type { V2ScenarioYaml } from "./typesV2.js";
 import {
   peAttrs,
   peDisplayName,
   peTableId,
+  v2AttrBinding,
   v2AttrDataType,
   v2AttrFullColumn,
   v2AttrName,
   v2AttrRef,
 } from "./typesV2.js";
+import { isUnifiedMappingType, scenarioProfile } from "./scenarioKind.js";
 import { loadColumnTypes, resolveSqlitePath } from "../graph/physicalSchema.js";
 import { DATASET_ROOT, YAML_DIR } from "../config.js";
 
@@ -48,8 +50,8 @@ export function readScenario(
   const sc = parse(fs.readFileSync(path.join(YAML_DIR, `${dbName}.yaml`), "utf8")) as
     | DlrScenarioYaml
     | V2ScenarioYaml;
-  // dlr-v2：多 DBMS / 逻辑库名与文件名解耦，列类型由属性画像或物理快照提供（不在构建期读文件）
-  if (sc.mapping_type === "dlr-v2") return { sc, colTypes: new Map<string, string>() };
+  // 统一模板（dlr-v2 / dlr-state 别名）：多 DBMS / 逻辑库名与文件名解耦，列类型由属性画像或物理快照提供（不在构建期读文件）
+  if (isUnifiedMappingType(sc.mapping_type)) return { sc, colTypes: new Map<string, string>() };
   const sqliteUrl = sc.databases?.[dbName] ?? Object.values(sc.databases ?? {})[0] ?? "";
   const sqlitePath = resolveSqlitePath(sqliteUrl, DATASET_ROOT);
   const colTypes =
@@ -76,7 +78,7 @@ function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
     const seen = new Map<string, { name: string; description: string }>();
     for (const pe of le.physical_entities ?? []) {
       for (const a of peAttrs(pe)) {
-        if (a.public === false) continue;
+        if (a.public !== true) continue;
         const name = v2AttrName(a);
         if (!name) continue;
         const id = `${le.logical_entity_id}.${name}`;
@@ -99,7 +101,7 @@ function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
       // C_column：public 属性 → 值（table 物理列 db.table.col / state 观测字段路径）
       const cColumn: Record<string, string> = {};
       for (const a of peAttrs(pe)) {
-        if (a.public === false) continue;
+        if (a.public !== true) continue;
         const val = v2AttrFullColumn(pe, a);
         if (val) cColumn[`${le.logical_entity_id}.${v2AttrName(a)}`] = val;
       }
@@ -125,6 +127,7 @@ function buildV2Batch(sc: V2ScenarioYaml, dataset: string): Batch {
           name: v2AttrName(a),
           description: a.description ?? "",
           column_id: full ?? `derived:${ref}`,
+          binding: JSON.stringify(v2AttrBinding(pe, a)),
           data_type: v2AttrDataType(a),
           pe_id: peId,
           db: dataset,
@@ -161,7 +164,7 @@ export function buildBatch(
   colTypes: Map<string, string>,
   datasetName = "",
 ): Batch {
-  if (sc.mapping_type === "dlr-v2") return buildV2Batch(sc, datasetName);
+  if (isUnifiedMappingType(sc.mapping_type)) return buildV2Batch(sc as V2ScenarioYaml, datasetName);
   sc = sc as DlrScenarioYaml;
   const presetDb = Object.keys(sc.databases ?? {})[0] ?? "";
   const b: Batch = { db: presetDb, les: [], las: [], pes: [], pas: [], pasRels: [], inherits: [] };
@@ -303,8 +306,8 @@ const parseJsonOrRaw = (v: unknown): unknown => {
   }
 };
 
-/** dlr-state 的可视化载荷。v2（shape=entities）：LE=可指认对象（嵌套观测面 PE，不设 kind/基类），
- *  PAS=关系边（调用/载体/观测）——页面按经典 DLR 观感渲染；v1（shape=slices，过渡期）：类别级 entities/relations/slices。 */
+/** 统一模板 state profile 的可视化载荷（kind=dlr-state / shape=entities）：
+ *  LE=可指认对象（嵌套观测面 PE，不设 kind/基类），PAS=关系边（调用/载体/观测）——页面按经典 DLR 观感渲染。 */
 export interface StateGraphPayloadV2 {
   kind: "dlr-state";
   shape: "entities";
@@ -322,7 +325,7 @@ export interface StateGraphPayloadV2 {
     resource: string;
     s: string;
     cardinality: string;
-    attributes: { name: string; description: string }[];
+    attributes: { name: string; description: string; public: boolean }[];
   }[];
   pas_relations: {
     id: string;
@@ -336,86 +339,9 @@ export interface StateGraphPayloadV2 {
   }[];
 }
 
-export interface StateGraphPayloadV1 {
-  kind: "dlr-state";
-  shape: "slices";
-  scenario: string;
-  logical_entities: { id: string; name: string; description: string }[];
-  physical_entities: { id: string; name: string; description: string }[];
-  relations: {
-    id: string;
-    class: string;
-    relation: string;
-    carries: string;
-    tools: string[];
-    read: string;
-    entities: string[];
-  }[];
-  slices: { id: string; template: string; entry_chain: string; cases: Record<string, number> }[];
-}
+export type StateGraphPayload = StateGraphPayloadV2;
 
-export type StateGraphPayload = StateGraphPayloadV1 | StateGraphPayloadV2;
-
-/** v1（过渡期）载荷 */
-export function buildStatePayloadV1(file: string): StateGraphPayloadV1 {
-  const sc = parse(fs.readFileSync(file, "utf8")) as StateScenarioYaml;
-  const b = buildStateBatch(sc);
-  return {
-    kind: "dlr-state",
-    shape: "slices",
-    scenario: b.ns,
-    logical_entities: b.les.map((r) => ({
-      id: r.id as string,
-      name: r.name as string,
-      description: r.description as string,
-    })),
-    physical_entities: b.pes.map((r) => ({
-      id: r.id as string,
-      name: r.name as string,
-      description: r.description as string,
-    })),
-    relations: b.rels.map((r) => ({
-      id: r.id as string,
-      class: r.class as string,
-      relation: r.relation as string,
-      carries: (r.carries as string) ?? "",
-      tools: String(r.slot_tools ?? "").split(" ").filter(Boolean),
-      read: (r.slot_read as string) ?? "",
-      entities: (r.entities as string[]) ?? [],
-    })),
-    slices: b.slices.map((r) => ({
-      id: r.id as string,
-      template: r.template as string,
-      entry_chain: r.entry_chain as string,
-      cases: (r.cases as Record<string, number>) ?? {},
-    })),
-  };
-}
-
-/** v2 载荷：逐文件读（LE 嵌套 PE + PAS），多文件合并（--db 过滤时单系统） */
-interface StateScenarioYamlV2 {
-  scenario_name?: string;
-  logical_entities?: {
-    logical_entity_id: string;
-    biz_name: string;
-    description?: string;
-    physical_entities?: {
-      physical_entity_id: string;
-      resource?: string;
-      A?: { cardinality?: string; key?: string };
-      S?: string;
-      attributes?: { name: string; description?: string; public?: boolean }[];
-    }[];
-  }[];
-  pas_relations?: {
-    relation_id: string;
-    relation_name?: string;
-    P?: { forward?: { verb?: string; cardinality?: string }; reverse?: { verb?: string; cardinality?: string } };
-    A?: string;
-    S?: string;
-  }[];
-}
-
+/** state profile 载荷：逐文件读统一模板 YAML（LE 嵌套 PE + PAS），多文件合并（--db 过滤时单系统） */
 export function buildStatePayloadV2(files: string[]): StateGraphPayloadV2 {
   const payload: StateGraphPayloadV2 = {
     kind: "dlr-state",
@@ -426,18 +352,21 @@ export function buildStatePayloadV2(files: string[]): StateGraphPayloadV2 {
     pas_relations: [],
   };
   for (const file of files) {
-    const sc = parse(fs.readFileSync(file, "utf8")) as StateScenarioYamlV2;
+    const sc = parse(fs.readFileSync(file, "utf8")) as V2ScenarioYaml;
     for (const le of sc.logical_entities ?? []) {
-      // LE 公开面 = 嵌套 PE 里 public 属性的去重投影
+      // LE 公开面 = 嵌套 PE 里 public: true 属性的去重投影（显式 true 才算公开）
       const pub = new Map<string, { name: string; description: string }>();
       for (const pe of le.physical_entities ?? []) {
-        for (const a of pe.attributes ?? []) {
-          if (a.public && !pub.has(a.name)) pub.set(a.name, { name: a.name, description: a.description ?? "" });
+        for (const a of peAttrs(pe)) {
+          const name = v2AttrName(a);
+          if (a.public === true && name && !pub.has(name)) {
+            pub.set(name, { name, description: a.description ?? "" });
+          }
         }
       }
       payload.logical_entities.push({
         id: le.logical_entity_id,
-        name: le.biz_name,
+        name: le.biz_name ?? "",
         description: le.description ?? "",
         attributes: [...pub.values()],
       });
@@ -449,20 +378,25 @@ export function buildStatePayloadV2(files: string[]): StateGraphPayloadV2 {
           resource: pe.resource ?? "",
           s: pe.S ?? "",
           cardinality: pe.A?.cardinality ?? "",
-          attributes: (pe.attributes ?? []).map((a) => ({ name: a.name, description: a.description ?? "" })),
+          attributes: peAttrs(pe).map((a) => ({
+            name: v2AttrName(a),
+            description: a.description ?? "",
+            public: a.public === true,
+          })),
         });
       }
     }
     for (const r of sc.pas_relations ?? []) {
       const m = r.relation_id.split("_TO_");
       if (m.length !== 2) continue;
+      const P = (r.P ?? {}) as { forward?: { verb?: string; cardinality?: string }; reverse?: { verb?: string; cardinality?: string } };
       payload.pas_relations.push({
         id: r.relation_id,
         name: r.relation_name ?? "",
         from: m[0],
         to: m[1],
-        forward: { verb: r.P?.forward?.verb ?? "", cardinality: r.P?.forward?.cardinality ?? "" },
-        reverse: { verb: r.P?.reverse?.verb ?? "", cardinality: r.P?.reverse?.cardinality ?? "" },
+        forward: { verb: P.forward?.verb ?? "", cardinality: P.forward?.cardinality ?? "" },
+        reverse: { verb: P.reverse?.verb ?? "", cardinality: P.reverse?.cardinality ?? "" },
         a_attribute: typeof r.A === "string" ? r.A : "",
         s: r.S ?? "",
       });
@@ -472,24 +406,21 @@ export function buildStatePayloadV2(files: string[]): StateGraphPayloadV2 {
 }
 
 export function buildPayload(db?: string): GraphPayload | StateGraphPayload {
-  // 形态分派（同 scenarioKind 口径：任一文件为 dlr-state 即判 state——两形态不混装）。
-  // 注：scenarioFiles 返回**裸文件名**（dlr 路径经 readScenario 自行 join）——这里要手动 join。
-  // dlr-state 内部再分派：有 logical_entities 的 v2 文件优先（v1 过渡文件同场时被跳过）。
-  const files = scenarioFiles(db).map((f) => path.join(YAML_DIR, f));
-  const v2Files: string[] = [];
-  let v1File = "";
-  for (const full of files) {
-    try {
-      const raw = parse(fs.readFileSync(full, "utf8")) as { mapping_type?: string; logical_entities?: unknown };
-      if (raw.mapping_type !== "dlr-state") continue;
-      if (Array.isArray(raw.logical_entities)) v2Files.push(full);
-      else if (!v1File) v1File = full;
-    } catch {
-      /* 解析失败留给 dlr 路径报错 */
+  // 工具面 profile 分派：state profile（统一模板、只有 state PE）→ state 图谱载荷；
+  // 其余（v1 dlr / 统一模板 table / mixed）→ 经典 GraphPayload（经 buildBatch 统一构建）。
+  if (scenarioProfile().profile === "state") {
+    const stateFiles: string[] = [];
+    for (const f of scenarioFiles(db)) {
+      const full = path.join(YAML_DIR, f);
+      try {
+        const raw = parse(fs.readFileSync(full, "utf8")) as { mapping_type?: string; logical_entities?: unknown };
+        if (isUnifiedMappingType(raw.mapping_type) && Array.isArray(raw.logical_entities)) stateFiles.push(full);
+      } catch {
+        /* 解析失败留给后续路径报错 */
+      }
     }
+    if (stateFiles.length) return buildStatePayloadV2(stateFiles);
   }
-  if (v2Files.length) return buildStatePayloadV2(v2Files);
-  if (v1File) return buildStatePayloadV1(v1File);
   const logical_entities: GraphPayload["logical_entities"] = [];
   const physical_entities: GraphPayload["physical_entities"] = [];
   const inherits: Record<string, string> = {};
@@ -578,55 +509,4 @@ export function buildPayload(db?: string): GraphPayload | StateGraphPayload {
   }
 
   return { logical_entities, physical_entities, inherits, pas_relations };
-}
-
-// ── dlr-state（非数据库形态：实体 / 关系即节点 / 症状切片）────────────────────
-// 关系在本形态 = 带观测槽的节点（1..n 参与方，INVOLVES 连实体）——槽是本形态核心列。
-
-export interface StateBatch {
-  ns: string;
-  les: Record<string, unknown>[];
-  pes: Record<string, unknown>[];
-  rels: Record<string, unknown>[];
-  slices: Record<string, unknown>[];
-}
-
-export function readStateFile(file: string): StateScenarioYaml {
-  return parse(fs.readFileSync(file, "utf8")) as StateScenarioYaml;
-}
-
-export function buildStateBatch(sc: StateScenarioYaml): StateBatch {
-  const ns = sc.scenario_name ?? "state";
-  const b: StateBatch = { ns, les: [], pes: [], rels: [], slices: [] };
-  for (const e of sc.entities ?? []) {
-    const rec = {
-      id: e.entity_id,
-      name: e.entity_id.split(".").slice(1).join("."), // LOGICAL.Service → Service
-      description: e.description ?? "",
-      db: ns,
-    };
-    (e.side === "LE" ? b.les : b.pes).push(rec);
-  }
-  for (const r of sc.relations ?? []) {
-    b.rels.push({
-      id: `RELATION.${r.id}`,
-      class: r.class,
-      relation: r.relation,
-      carries: r.carries ?? "",
-      slot_tools: (r.slot?.tools ?? []).join(" "),
-      slot_read: r.slot?.read ?? "",
-      entities: r.entities ?? [],
-      db: ns,
-    });
-  }
-  (sc.symptom_slices ?? []).forEach((sl, i) => {
-    b.slices.push({
-      id: `SLICE.${i + 1}`,
-      template: sl.template,
-      entry_chain: sl.entry_chain ?? "",
-      cases: JSON.stringify(sl.cases ?? {}),
-      db: ns,
-    });
-  });
-  return b;
 }

@@ -1,10 +1,11 @@
 /**
  * 构建 LanceDB 向量表：DLR YAML → 向量行 → embedding → LanceDB（+ FTS 索引）
- * 支持两种 mapping_type：`dlr` 与 `dlr-state`（按文件分派；dlr 路径逐字节不变）
+ * 模板分派：统一模板（`dlr-v2`；`dlr-state` 为别名）→ toDlrV2VectorRows；v1 `dlr` → toVectorRows v1。
+ * state profile 与 table/mixed profile 走同一构建路径（统一模板的两类 PE）。
  *
  * 跑法:
- *   npx tsx src/build/buildLance.ts --all          # 全部 11 库（应产出 948 行，与 Python 侧一致）
- *   npx tsx src/build/buildLance.ts <db名>         # 单库
+ *   npx tsx src/build/buildLance.ts --all          # 全部 YAML
+ *   npx tsx src/build/buildLance.ts <db名>         # 单文件
  *   [--store <dir>] [--model <onnx目录>]
  */
 import * as fs from "node:fs";
@@ -13,8 +14,7 @@ import * as lancedb from "@lancedb/lancedb";
 import { TextEncoder } from "../embed/encoder.js";
 import { parse } from "yaml";
 import { toVectorRows } from "../model/loadDlr.js";
-import { toStateVectorRows } from "../model/loadState.js";
-import type { DlrScenarioYaml, StateScenarioYaml, VectorRow } from "../model/types.js";
+import type { DlrScenarioYaml, VectorRow } from "../model/types.js";
 import type { V2ScenarioYaml } from "../model/typesV2.js";
 
 import { YAML_DIR, STORE_DIR as DEFAULT_STORE, MODEL_DIR as DEFAULT_MODEL_DIR } from "../config.js";
@@ -48,8 +48,8 @@ for (const dbName of DBS) {
     console.warn(`  [skip] 无 YAML: ${dbName}`);
     continue;
   }
-  const sc = parse(fs.readFileSync(yamlPath, "utf8")) as DlrScenarioYaml | V2ScenarioYaml | StateScenarioYaml;
-  const rs = sc.mapping_type === "dlr-state" ? toStateVectorRows(sc) : toVectorRows(sc, dbName);
+  const sc = parse(fs.readFileSync(yamlPath, "utf8")) as DlrScenarioYaml | V2ScenarioYaml;
+  const rs = toVectorRows(sc, dbName);
   rows.push(...rs);
   console.log(`  ${dbName}: ${rs.length} 行`);
 }

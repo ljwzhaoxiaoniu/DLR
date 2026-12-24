@@ -111,8 +111,8 @@
 |---|---|---|---|
 | B0 | 计划表 + 8 项拍板落档；基线临时 store（COB/Biz） | 文档 diff；`git commit` | ✅ |
 | B1 | Profile 层：`scenarioProfile()`（template × table/state/mixed）+ 调用方切 profile，行为不变 | `state_tools_check` × COB/DAB/Biz/bird（工具面不变）；`state_smoke` COB 旧 store | ✅ |
-| B2 | 向量构建统一：state → `toDlrV2VectorRows`（state 分支）；buildLance 按模板分派；删 loadState v1；type 词表 / public / 文本公式对齐 | COB/Biz 临时 store：行数/type 分布；样本题召回对比（旧/新）；`state_smoke` | ⬜ |
-| B3 | 图统一：`buildV2Batch` 承载 state PE（LA/PA/`arcs_c`）；`public === true`；`memory`/`loadNeo4j` 删 state 分支；删 v1 StateBatch/buildStatePayloadV1；PA `binding` | 内存图计数 LE/PE/LA/PA/PAS；DAB 仅 1 属性变化；`state_tools_check` | ⬜ |
+| B2 | 向量构建统一：state → `toDlrV2VectorRows`（state 分支）；buildLance 按模板分派；删 loadState v1；type 词表 / public / 文本公式对齐 | COB/Biz 临时 store：行数/type 分布；样本题召回对比（旧/新）；`state_smoke` | ✅ COB（1923 行；LE 召回 100% 同）+ Biz 构建中 |
+| B3 | 图统一：`buildV2Batch` 承载 state PE（LA/PA/`arcs_c`）；`public === true`；`memory`/`loadNeo4j` 删 state 分支；删 v1 StateBatch/buildStatePayloadV1；PA `binding` | 内存图计数 LE/PE/LA/PA/PAS；DAB 仅 1 属性变化；`state_tools_check` | ✅（COB LE169/PE355/LA61/PA1166/PAS233；Biz 105/433/517/4711/139；DAB LA 334；viz×4 通；Neo4j 未起跳过 parity） |
 | B4 | 工具面 profile 化 + `stateModelQuery` 重写（读统一索引、`pas_relation`、read 从数据取、public 纪律）+ status | `state_tools_check`（COB/Biz 3 工具；DAB 8；bird 7）；`state_smoke`；read 模板对比 | ⬜ |
 | B5 | 场景 YAML 迁移：COB 2 → `dlr-v2`；Biz 3 → `dlr-v2`；bird 11 v1 → `dlr-v2`（召回对比通过才留） | 各场景 build 临时 store + smoke；bird 500 题 top-k 对比 | ⬜ |
 | B6 | 清理 + 文档 + 生产 store 重建 + 最终回归 | 全部 verify 脚本、文档同步、commit | ⬜ |

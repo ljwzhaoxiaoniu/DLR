@@ -89,7 +89,7 @@ export type {
 export interface VectorRow {
   id: string;
   name: string;
-  type: "logical_entity" | "entity" | "attribute" | "pas_relation" | "relation" | "symptom_slice";
+  type: "logical_entity" | "entity" | "attribute" | "pas_relation";
   description: string;
   db: string;
   /** 送进 embedding 的文本（Python 侧不落盘；这里保留用于对齐与调试） */
@@ -98,101 +98,4 @@ export interface VectorRow {
   from_le_id?: string;
   to_le_id?: string;
   A_attribute?: string;
-}
-
-// ── dlr-state（非数据库形态：实体 / 关系+观测槽 / 症状切片）──────────────────
-// 场景侧源：`sources/configs/DLR/*.yaml` 中 mapping_type: dlr-state 的文件
-// （Cloud-OpsBench 首用；schema 注记见该场景 yaml 尾注与 modeling-plan）
-
-export interface StateEntity {
-  entity_id: string;
-  side: "LE" | "PE";
-  /** 回指方案 §3.1 的行号（三表 1:1 序列化的对账锚） */
-  row?: number;
-  description?: string;
-}
-
-export interface StateRelation {
-  id: number | string;
-  class: "ARCS" | "PAS" | "observation";
-  /** 人读关系式，如 "Deployment → ReplicaSet → Pod" */
-  relation: string;
-  /** 参与实体（LOGICAL./PHYSICAL. id） */
-  entities?: string[];
-  carries?: string;
-  /** 观测槽：工具 → 读哪段（本形态的核心列） */
-  slot?: { tools?: string[]; read?: string };
-}
-
-export interface StateSymptomSlice {
-  template: string;
-  cases?: Record<string, number>;
-  entry_chain?: string;
-}
-
-// ── dlr-state v2（按系统落份：LE 嵌套观测面 PE + PAS——DLR 词汇的 state 形态）─────
-// 见 `scenarios/cloudopsbench/sources/configs/DLR/{boutique,trainticket}.yaml`；v1（类别级
-// entities/relations/slices）为过渡形态，同场出现时以 v2 为准。
-
-export interface StatePhysicalEntityV2 {
-  physical_entity_id: string;
-  /** 数据源侧资源种类（deployments / pods / services + endpoints / logs / code …） */
-  resource?: string;
-  /** 锚：基数（LE 视角）+ 锚定键（app_label / node_name / namespace） */
-  A?: { cardinality?: string; key?: string };
-  R?: unknown;
-  S?: string;
-  attributes?: { name: string; description?: string; public?: boolean }[];
-}
-
-export interface StateCapabilityV2 {
-  name: string;
-  kind?: "read" | "write" | string;
-  /** 本能力的主锚：参数名 + 本 LE 在该参数上的角色（primary / secondary） */
-  anchor?: { param?: string | null; role?: string };
-  /** 业务侧守卫（来自接口契约，不是题面口径） */
-  guard?: string;
-  source?: string;
-}
-
-export interface StateLifecycleV2 {
-  states?: string[];
-  transitions?: { from?: string; to?: string; by?: string }[];
-}
-
-export interface StateLogicalEntityV2 {
-  logical_entity_id: string;
-  biz_name: string;
-  description?: string;
-  /** 业务对象生命周期（状态 + 迁移）；schema 级，不含实例状态 */
-  lifecycle?: StateLifecycleV2;
-  /** 挂载在该对象上的 API（业务能力） */
-  capabilities?: StateCapabilityV2[];
-  physical_entities?: StatePhysicalEntityV2[];
-}
-
-export interface StatePasRelationV2 {
-  relation_id: string;
-  relation_name?: string;
-  P?: {
-    forward?: { verb?: string; cardinality?: string };
-    reverse?: { verb?: string; cardinality?: string };
-  };
-  A?: string;
-  S?: string;
-}
-
-export interface StateScenarioYaml {
-  mapping_type: "dlr-state";
-  version?: string;
-  scenario_name?: string;
-  description?: string;
-  source?: Record<string, unknown>;
-  // v2（优先）
-  logical_entities?: StateLogicalEntityV2[];
-  pas_relations?: StatePasRelationV2[];
-  // v1（过渡形态）
-  entities?: StateEntity[];
-  relations?: StateRelation[];
-  symptom_slices?: StateSymptomSlice[];
 }

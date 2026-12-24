@@ -76,19 +76,11 @@ export function renderVizHtml(db?: string): string {
 /** 结构计数（CLI 回显用；按形态分派） */
 export function payloadCounts(db?: string) {
   const p = buildPayload(db);
-  if (p.kind === "dlr-state" && p.shape === "entities") {
+  if ("kind" in p && p.kind === "dlr-state") {
     return {
       LE: p.logical_entities.length,
       PE: p.physical_entities.length,
       PAS: p.pas_relations.length,
-    };
-  }
-  if (p.kind === "dlr-state") {
-    return {
-      LE: p.logical_entities.length,
-      PE: p.physical_entities.length,
-      REL: p.relations.length,
-      SLICE: p.slices.length,
     };
   }
   return {
@@ -113,11 +105,9 @@ if (invokedDirectly) {
   const s = payloadCounts(DB);
   console.log(`[viz] ${outPath}  (${(html.length / 1024).toFixed(0)} KB 自包含)`);
   const detail =
-    "REL" in s
-      ? `LE ${s.LE} · PE ${s.PE} · REL ${s.REL} · SLICE ${s.SLICE}（dlr-state v1）`
-      : "LA" in s
-        ? `LE ${s.LE} · PE ${s.PE} · LA ${s.LA} · PA ${s.PA} · PAS ${s.PAS}`
-        : `LE ${s.LE} · PE ${s.PE} · PAS ${s.PAS}（dlr-state）`;
+    "LA" in s
+      ? `LE ${s.LE} · PE ${s.PE} · LA ${s.LA} · PA ${s.PA} · PAS ${s.PAS}`
+      : `LE ${s.LE} · PE ${s.PE} · PAS ${s.PAS}（state profile）`;
   console.log(`      ${detail}${DB ? `  [db=${DB}]` : ""}`);
 
   if (OPEN) {

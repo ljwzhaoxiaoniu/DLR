@@ -21,6 +21,7 @@ import {
   v2AttrName,
   v2AttrRef,
 } from "./typesV2.js";
+import { isUnifiedMappingType } from "./scenarioKind.js";
 
 const LOGICAL_PREFIX = "LOGICAL.";
 
@@ -40,21 +41,34 @@ export function loadDlrScenario(path: string): DlrScenarioYaml | V2ScenarioYaml 
 }
 
 function v2PeName(pe: V2PhysicalEntity): string {
-  if (peKind(pe) === "state" && !pe.physical_table_name) return peDisplayName(pe);
   return peDisplayName(pe);
 }
 
-/** dlr-v2：全部向量行；dataset = YAML 文件名的场景单元名（db 作用域 / L2 namespace） */
+/**
+ * 统一模板的作用域（向量行 `db` / 状态过滤键）：显式 `source.system` 优先，其次 dataset（YAML 文件名）。
+ *  · DAB / COB：source.system == 文件名（不变）
+ *  · Biz：typed_services.yaml 的 source.system = operations_desk（与该场景业务命名空间一致，保持不变）
+ *  · bird v1→v2：无 source.system → 文件名（= 库名）
+ */
+export function v2Scope(s: V2ScenarioYaml, dataset: string): string {
+  const sys = (s.source as Record<string, unknown> | undefined)?.system;
+  const sysStr = typeof sys === "string" ? sys.trim() : "";
+  return sysStr || dataset || s.scenario_name || "";
+}
+
+/** 统一模板（dlr-v2；含 dlr-state 别名）：全部向量行
+ *  LE（logical_entity）+ PE（entity）+ PE 属性（attribute）+ PAS（pas_relation）。
+ *  **公开语义统一为显式 `public: true`**（未标 = 非公开，不进 LE 面/召回文本）。 */
 export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow[] {
   const rows: VectorRow[] = [];
-  const scope = dataset || String(s.source && (s.source as Record<string, unknown>).system) || s.scenario_name || "";
+  const scope = v2Scope(s, dataset);
 
-  // ── 1) LE：public 属性面（C 优先 / attributes 兜底，按 {le_id}.{name} 去重）+ 语义锚
+  // ── 1) LE：public 属性面（C 优先 / attributes 兜底，按 {le_id}.{name} 去重）+ 语义锚（capabilities / lifecycle）
   for (const le of s.logical_entities ?? []) {
     const seen = new Map<string, { name: string; description: string }>();
     for (const pe of le.physical_entities ?? []) {
       for (const a of peAttrs(pe)) {
-        if (a.public === false) continue;
+        if (a.public !== true) continue;
         const name = v2AttrName(a);
         if (!name) continue;
         const key = `${le.logical_entity_id}.${name}`;
@@ -83,6 +97,8 @@ export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow
   }
 
   // ── 2) PE + 3) PE 属性（id 以 PE 为前缀，避免跨 dataset 的同名列碰撞）
+  // PE 文本统一公式：<所属 LE 名> <PE 展示名> <kind> <table/resource> <S>；
+  // 全部属性（public/private）各自一行 `attribute`（state PE 也进统一索引）。
   for (const le of s.logical_entities ?? []) {
     for (const pe of le.physical_entities ?? []) {
       const peName = v2PeName(pe);
@@ -93,7 +109,7 @@ export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow
         type: "entity",
         description: peDesc,
         db: scope,
-        text: `${peName} ${peKind(pe)} ${peTableId(pe)} ${peDesc}`.replace(/\s+/g, " ").trim(),
+        text: `${le.biz_name ?? ""} ${peName} ${peKind(pe)} ${peTableId(pe)} ${peDesc}`.replace(/\s+/g, " ").trim(),
       });
       for (const a of peAttrs(pe)) {
         const ref = v2AttrRef(a);
@@ -142,9 +158,9 @@ export function toDlrV2VectorRows(s: V2ScenarioYaml, dataset: string): VectorRow
   return rows;
 }
 
-/** 全部向量行（v1 原样；v2 分派）；datasetName 仅 v2 使用（缺省时退回 YAML 的 source.system） */
+/** 全部向量行（统一模板 v2 分派；v1 `dlr` 原样）；datasetName 仅 v2 使用 */
 export function toVectorRows(s: DlrScenarioYaml | V2ScenarioYaml, datasetName = ""): VectorRow[] {
-  if ((s as V2ScenarioYaml).mapping_type === "dlr-v2") {
+  if (isUnifiedMappingType((s as { mapping_type?: string }).mapping_type)) {
     return toDlrV2VectorRows(s as V2ScenarioYaml, datasetName);
   }
   s = s as DlrScenarioYaml;

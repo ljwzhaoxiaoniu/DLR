@@ -16,7 +16,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parse } from "yaml";
 import type { LanceHit, LanceStore } from "../store/lance.js";
-import type { StateCapabilityV2, StateLifecycleV2, StateScenarioYaml } from "../model/types.js";
+import type { V2Capability, V2Lifecycle, V2ScenarioYaml } from "../model/typesV2.js";
+import { peAttrs, peKind } from "../model/typesV2.js";
+import { isUnifiedMappingType } from "../model/scenarioKind.js";
 import { YAML_DIR } from "../config.js";
 
 export interface StateModelSliceResult {
@@ -28,9 +30,9 @@ export interface StateModelSliceResult {
       name: string;
       description: string;
       /** 业务对象生命周期（schema 级：状态名 + 迁移，不含实例状态） */
-      lifecycle: StateLifecycleV2;
+      lifecycle: V2Lifecycle;
       /** 挂载在该对象上的 API：name / read|write / anchor / guard / source */
-      capabilities: StateCapabilityV2[];
+      capabilities: V2Capability[];
       score: number;
       surfaces: { id: string; kind: string; s: string; read: string }[];
     }[];
@@ -118,35 +120,37 @@ interface Index {
       name: string;
       description: string;
       ns: string;
-      lifecycle: StateLifecycleV2;
-      capabilities: StateCapabilityV2[];
+      lifecycle: V2Lifecycle;
+      capabilities: V2Capability[];
     }
   >;
   pes: Map<
     string,
-    { id: string; leId: string; kind: string; resource: string; s: string; cardinality: string; attributes: { name: string; description: string }[] }
+    { id: string; leId: string; kind: string; resource: string; s: string; cardinality: string; attributes: { name: string; description: string; public: boolean }[] }
   >;
   pas: Map<string, { id: string; name: string; from: string; to: string; verb: string; reverse: string; a: string; s: string }>;
   surfacesByLe: Map<string, { id: string; kind: string; s: string }[]>;
 }
 
-/** 场景 YAML（v2 文件）→ 明细索引；每次调用重建（百行级，开销可忽略） */
+/** 场景 YAML（统一模板：`dlr-v2` 或别名 `dlr-state`）→ state PE 明细索引；每次调用重建（百行级，开销可忽略） */
 function loadIndex(): Index {
   const idx: Index = { les: new Map(), pes: new Map(), pas: new Map(), surfacesByLe: new Map() };
   for (const f of fs.readdirSync(YAML_DIR).filter((f) => f.endsWith(".yaml"))) {
-    const sc = parse(fs.readFileSync(path.join(YAML_DIR, f), "utf8")) as StateScenarioYaml;
-    if (sc.mapping_type !== "dlr-state" || !(sc.logical_entities ?? []).length) continue;
+    const sc = parse(fs.readFileSync(path.join(YAML_DIR, f), "utf8")) as V2ScenarioYaml;
+    if (!isUnifiedMappingType(sc.mapping_type) || !(sc.logical_entities ?? []).length) continue;
     const sysName = String((sc.source as Record<string, unknown> | undefined)?.system ?? "");
     const nsValue = sysName === "trainticket" ? "train-ticket" : sysName || "default";
     for (const le of sc.logical_entities ?? []) {
+      const statePes = (le.physical_entities ?? []).filter((pe) => peKind(pe) === "state");
+      if (!statePes.length) continue;
       idx.les.set(le.logical_entity_id, {
-        name: le.biz_name,
+        name: le.biz_name ?? "",
         description: le.description ?? "",
         ns: nsValue,
         lifecycle: le.lifecycle ?? {},
         capabilities: le.capabilities ?? [],
       });
-      for (const pe of le.physical_entities ?? []) {
+      for (const pe of statePes) {
         const kind = lastSeg(pe.physical_entity_id);
         idx.pes.set(pe.physical_entity_id, {
           id: pe.physical_entity_id,
@@ -155,7 +159,11 @@ function loadIndex(): Index {
           resource: pe.resource ?? "",
           s: pe.S ?? "",
           cardinality: pe.A?.cardinality ?? "",
-          attributes: (pe.attributes ?? []).map((a) => ({ name: a.name, description: a.description ?? "" })),
+          attributes: peAttrs(pe).map((a) => ({
+            name: a.name ?? "",
+            description: a.description ?? "",
+            public: a.public === true,
+          })),
         });
         const list = idx.surfacesByLe.get(le.logical_entity_id) ?? [];
         list.push({ id: pe.physical_entity_id, kind, s: pe.S ?? "" });
@@ -165,13 +173,14 @@ function loadIndex(): Index {
     for (const r of sc.pas_relations ?? []) {
       const parts = r.relation_id.split("_TO_");
       if (parts.length !== 2) continue;
+      const P = (r.P ?? {}) as { forward?: { verb?: string }; reverse?: { verb?: string } };
       idx.pas.set(r.relation_id, {
         id: r.relation_id,
         name: r.relation_name ?? "",
         from: parts[0],
         to: parts[1],
-        verb: r.P?.forward?.verb ?? "",
-        reverse: r.P?.reverse?.verb ?? "",
+        verb: P.forward?.verb ?? "",
+        reverse: P.reverse?.verb ?? "",
         a: typeof r.A === "string" ? r.A : "",
         s: r.S ?? "",
       });
@@ -212,7 +221,7 @@ export async function stateModelQuery(
 
   const objHits = pick(hits.filter((h) => h.type === "logical_entity"), topK, threshold);
   const surHits = pick(hits.filter((h) => h.type === "entity"), topK, threshold);
-  const relHits = pick(hits.filter((h) => h.type === "relation"), topK, threshold);
+  const relHits = pick(hits.filter((h) => h.type === "pas_relation"), topK, threshold);
 
   const data: StateModelSliceResult["data"] = {
     objects: objHits.map((h) => {

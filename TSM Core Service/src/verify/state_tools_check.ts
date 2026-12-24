@@ -58,7 +58,7 @@ if (prof.profile === "state") {
   const parsed = JSON.parse(text) as {
     confidence: number;
     data: {
-      objects: { id: string; name: string; kind: string; surfaces: { kind: string; read: string }[] }[];
+      objects: { id: string; name: string; kind: string; score: number; surfaces: { kind: string; read: string }[] }[];
       surfaces: { id: string; name: string }[];
       relations: { id: string; from_name: string; to_name: string }[];
     };

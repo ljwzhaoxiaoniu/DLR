@@ -22,6 +22,8 @@ export interface V2Attribute {
   field?: string;
   /** 属性名 / 派生虚拟属性名 / state 观测字段路径 */
   name?: string;
+  /** 属性落点（PA binding）：column | field | observation | derived；缺省由 column/field/name 推出 */
+  binding?: { kind: "column" | "field" | "observation" | "derived"; ref?: string };
   biz_name?: string;
   description?: string;
   public?: boolean;
@@ -39,6 +41,8 @@ export interface V2PhysicalEntity {
   physical_table_name?: string;
   /** state PE：观测面 resource（deployments / pods / logs …） */
   resource?: string;
+  /** 该面的锚定读法模板（覆盖 S 里的 read: 模板；占位符 <svc>/<node>/<ns>） */
+  read?: string;
   slot?: unknown;
   A?: DlrArcA;
   R?: unknown;
@@ -79,7 +83,8 @@ export interface V2LogicalEntity {
 }
 
 export interface V2ScenarioYaml {
-  mapping_type: "dlr-v2";
+  /** `dlr-v2` = 统一模板；`dlr-state` = 其 state profile 读别名（过渡兼容，永久可读） */
+  mapping_type: "dlr-v2" | "dlr-state";
   version?: string;
   scenario_name?: string;
   description?: string;
@@ -157,4 +162,26 @@ export function v2AttrFullColumn(pe: V2PhysicalEntity, a: V2Attribute): string |
 export function v2AttrDataType(a: V2Attribute): string | null {
   const t = a.observed && typeof a.observed === "object" ? (a.observed as Record<string, unknown>).type : undefined;
   return typeof t === "string" && t ? t : null;
+}
+
+// ── PA 落点（binding）：属性必有可回溯来源（column / field / observation / derived） ──────────
+// 不再是"必须锚到物理列"：state 观测面字段（observation）与派生虚拟属性（derived）可以没有物理列。
+export type V2AttrBindingKind = "column" | "field" | "observation" | "derived";
+export interface V2AttrBinding {
+  kind: V2AttrBindingKind;
+  ref?: string;
+}
+
+export function v2AttrBinding(pe: V2PhysicalEntity, a: V2Attribute): V2AttrBinding {
+  if (a.binding && a.binding.kind) {
+    return a.binding.ref !== undefined ? { kind: a.binding.kind, ref: a.binding.ref } : { kind: a.binding.kind };
+  }
+  if (a.derived === true) {
+    const ref = a.column ?? a.field ?? a.name;
+    return ref ? { kind: "derived", ref } : { kind: "derived" };
+  }
+  if (a.column) return { kind: "column", ref: a.column };
+  if (a.field) return { kind: peKind(pe) === "state" ? "observation" : "field", ref: a.field };
+  if (a.name) return { kind: peKind(pe) === "state" ? "observation" : "field", ref: a.name };
+  return { kind: "derived" };
 }

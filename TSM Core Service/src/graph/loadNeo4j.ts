@@ -4,12 +4,12 @@
  * 节点：LogicalEntity / PhysicalEntity / PhysicalAttribute / LogicalAttribute
  * 关系：HAS_LOGICAL_ATTRIBUTE（LE→LA）/ HAS_PHYSICAL_ATTRIBUTE（PE→PA）
  *       INHERITS（PE→LE）/ PAS_RELATED_TO（LE→LE）
- * dlr-state（非数据库形态，按 mapping_type 分派）：LogicalEntity / PhysicalEntity /
- *       StateRelation（关系即节点，INVOLVES→参与实体）/ StateSymptomSlice
+ * 统一模板（dlr-v2；dlr-state 为别名）与 v1 dlr 同一写入路径：state PE 与 table PE 都进同一套节点模型。
  *
  * 口径要点：
- *  - PE.arcs_c（C_column）= 该 PE 的 public 属性重建的 {LE属性名: 全限定列名}（同 mapping/dlr.py）
+ *  - PE.arcs_c（C_column）= 该 PE 的 public 属性（显式 public: true）重建的 {LE属性名: 值}
  *  - PhysicalAttribute.data_type = PRAGMA table_info 的声明类型（同 physical_scanner.py）
+ *  - PhysicalAttribute.binding = 属性落点 JSON（column | field | observation | derived）
  *
  * 跑法:
  *   npx tsx src/graph/loadNeo4j.ts --all [--wipe] [--uri ...] [--user ...] [--pass ...]
@@ -18,10 +18,8 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parse } from "yaml";
 import neo4j, { type Session } from "neo4j-driver";
-import { buildBatch, buildStateBatch, readScenario, type Batch, type StateBatch } from "../model/graphData.js";
-import type { StateScenarioYaml } from "../model/types.js";
+import { buildBatch, readScenario, type Batch } from "../model/graphData.js";
 
 import { YAML_DIR } from "../config.js";
 function arg(name: string, fallback = ""): string {
@@ -71,7 +69,7 @@ async function writeBatch(s: Session, b: Batch) {
   await run(
     `UNWIND $rows AS r MERGE (n:PhysicalAttribute {id: r.id})
      SET n.name=r.name, n.description=r.description, n.column_id=r.column_id,
-         n.data_type=r.data_type, n.db=r.db, n.ord=r.ord
+         n.binding=r.binding, n.data_type=r.data_type, n.db=r.db, n.ord=r.ord
      WITH r, n MATCH (pe:PhysicalEntity {id: r.pe_id})
      MERGE (pe)-[rel:HAS_PHYSICAL_ATTRIBUTE]->(n)
      SET rel.ord=r.ord`, b.pas);
@@ -87,30 +85,6 @@ async function writeBatch(s: Session, b: Batch) {
          rel.a_attribute=r.a_attribute, rel.s_semantic=r.s_semantic, rel.db=r.db`, b.pasRels);
 }
 
-/** dlr-state 写入：关系 = 带观测槽的节点 + INVOLVES→参与实体；切片为独立节点 */
-async function writeStateBatch(s: Session, b: StateBatch) {
-  const run = (cypher: string, rows: Record<string, unknown>[]) =>
-    rows.length ? s.run(cypher, { rows }) : Promise.resolve(null);
-  await run(
-    `UNWIND $rows AS r MERGE (n:LogicalEntity {id: r.id})
-     SET n.name=r.name, n.description=r.description, n.db=r.db`, b.les);
-  await run(
-    `UNWIND $rows AS r MERGE (n:PhysicalEntity {id: r.id})
-     SET n.name=r.name, n.description=r.description, n.db=r.db`, b.pes);
-  await run(
-    `UNWIND $rows AS r MERGE (n:StateRelation {id: r.id})
-     SET n.class=r.class, n.relation=r.relation, n.carries=r.carries,
-         n.slot_tools=r.slot_tools, n.slot_read=r.slot_read, n.db=r.db`, b.rels);
-  await run(
-    `UNWIND $rows AS r MATCH (n:StateRelation {id: r.id})
-     UNWIND r.entities AS eid
-     MATCH (m) WHERE m.id = eid
-     MERGE (n)-[:INVOLVES]->(m)`, b.rels);
-  await run(
-    `UNWIND $rows AS r MERGE (n:StateSymptomSlice {id: r.id})
-     SET n.template=r.template, n.entry_chain=r.entry_chain, n.cases=r.cases, n.db=r.db`, b.slices);
-}
-
 const driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASS));
 await driver.verifyConnectivity();
 const session = driver.session();
@@ -121,20 +95,11 @@ try {
     console.log("[graph] 已清空全部节点");
   }
   const t0 = Date.now();
-  const total = { le: 0, la: 0, pe: 0, pa: 0, pas: 0, rel: 0, slice: 0 };
+  const total = { le: 0, la: 0, pe: 0, pa: 0, pas: 0 };
   for (const dbName of DBS) {
     const p = path.join(YAML_DIR, `${dbName}.yaml`);
     if (!fs.existsSync(p)) {
       console.warn(`  [skip] 无 YAML: ${dbName}`);
-      continue;
-    }
-    const raw = parse(fs.readFileSync(p, "utf8")) as StateScenarioYaml | { mapping_type?: string };
-    if (raw.mapping_type === "dlr-state") {
-      const ob = buildStateBatch(raw as StateScenarioYaml);
-      await writeStateBatch(session, ob);
-      total.le += ob.les.length; total.pe += ob.pes.length;
-      total.rel += ob.rels.length; total.slice += ob.slices.length;
-      console.log(`  ${dbName}: [dlr-state] LE ${ob.les.length} / PE ${ob.pes.length} / REL ${ob.rels.length} / SLICE ${ob.slices.length}`);
       continue;
     }
     const { sc, colTypes } = readScenario(dbName);
@@ -147,7 +112,7 @@ try {
     );
   }
   const cnt = await session.run("MATCH (n) RETURN labels(n)[0] AS l, count(*) AS c ORDER BY l");
-  console.log(`[graph] 写入完成 (${Date.now() - t0}ms) 合计 LE ${total.le} LA ${total.la} PE ${total.pe} PA ${total.pa} PAS ${total.pas} REL ${total.rel} SLICE ${total.slice}`);
+  console.log(`[graph] 写入完成 (${Date.now() - t0}ms) 合计 LE ${total.le} LA ${total.la} PE ${total.pe} PA ${total.pa} PAS ${total.pas}`);
   for (const r of cnt.records) console.log(`   ${r.get("l")}: ${r.get("c")}`);
 } finally {
   await session.close();

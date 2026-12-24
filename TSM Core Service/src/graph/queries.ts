@@ -95,17 +95,29 @@ export class Neo4jGraph implements GraphQueries {
     const recs = await this.query(
       `MATCH (pe:PhysicalEntity {id: $id})-[rel:HAS_PHYSICAL_ATTRIBUTE]->(a:PhysicalAttribute)
        RETURN a.id AS attr_id, a.name AS name, a.description AS description,
-              a.column_id AS column_id, a.data_type AS data_type
+              a.column_id AS column_id, a.binding AS binding, a.data_type AS data_type
        ORDER BY rel.ord`,
       { id: peId },
     );
-    return recs.map((x) => ({
-      attr_id: x.get("attr_id") as string,
-      name: x.get("name") as string,
-      description: (x.get("description") as string) ?? "",
-      physical_column_id: x.get("column_id") as string,
-      data_type: (x.get("data_type") as string) ?? null,
-    }));
+    return recs.map((x) => {
+      let binding: { kind: string; ref?: string } | undefined;
+      const raw = x.get("binding") as string | null;
+      if (raw) {
+        try {
+          binding = JSON.parse(raw) as { kind: string; ref?: string };
+        } catch {
+          /* 旧库无 binding / 非 JSON → 省略 */
+        }
+      }
+      return {
+        attr_id: x.get("attr_id") as string,
+        name: x.get("name") as string,
+        description: (x.get("description") as string) ?? "",
+        physical_column_id: x.get("column_id") as string,
+        data_type: (x.get("data_type") as string) ?? null,
+        ...(binding ? { binding } : {}),
+      };
+    });
   }
 
   /** LE → LE 关系（PAS）：按 fromLeId（可选 toLeId）取方向/基数/连接键/语义注记 */
