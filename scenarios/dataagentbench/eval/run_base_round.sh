@@ -6,6 +6,8 @@
 # 默认输出: scenarios/dataagentbench/results/<tier>/r<round>/<dataset>/query<qid>/<stamp>.../
 # 可断点续跑：已有 score.json 的 (dataset,query) 会跳过；同一轮内不会重复派发同一题。
 # env: TIMEOUT（单题秒数，默认 3600）、DAB_MAX_ATTEMPTS、DAB_TIER / TSM_SOP_TIER（base|tuned；必须与后端 /status 一致）
+#      DAB_BARE=1（裸模型臂：只 dab-tools + 官方 db_description，不挂语义后端；跳过 TSM 预检；
+#                  默认输出改 results/bare/r<round>）、DAB_HINTS=1（bare 臂同时注入 db_description_withhint.txt）
 #      DAB_DIR（DAB 检出；未设时与 run_one.sh 同序自动探测：TSM_DATASET_DIR / 同级 Dataset·Benchmark）
 # 失败即停：DAB_DIR 找不到、过滤后 0 题、后端预检不通过都会非零退出（不再静默空跑）。
 set -uo pipefail
@@ -58,7 +60,11 @@ while [ $# -gt 0 ]; do
 done
 TIER="$(printf '%s' "${DAB_TIER:-${TSM_SOP_TIER:-base}}" | tr '[:upper:]' '[:lower:]')"
 case "$TIER" in base|tuned) ;; *) echo "[ERR] DAB_TIER / TSM_SOP_TIER 只支持 base | tuned（收到: $TIER）" >&2; exit 2 ;; esac
-OUT_ROOT="${OUT_ROOT:-$SCEN_DIR/results/$TIER/r$ROUND}"
+BARE="${DAB_BARE:-0}"
+DAB_HINTS="${DAB_HINTS:-0}"
+case "$BARE" in 0|1) ;; *) echo "[ERR] DAB_BARE 只支持 0 | 1（收到: $BARE）" >&2; exit 2 ;; esac
+ARM_DIR="$( [ "$BARE" = "1" ] && echo bare || echo "$TIER" )"
+OUT_ROOT="${OUT_ROOT:-$SCEN_DIR/results/$ARM_DIR/r$ROUND}"
 
 declare -A FOLDER=(
   [bookreview]=query_bookreview [crmarenapro]=query_crmarenapro [deps_dev_v1]=query_DEPS_DEV_V1
@@ -97,7 +103,7 @@ for qi in $(seq 1 "$MAXQ"); do
   done
 done
 TOTAL=${#TASKS[@]}
-echo "[base-round] round=$ROUND jobs=$JOBS tasks=$TOTAL out_root=$OUT_ROOT tier=$TIER dab_dir=$DAB_DIR"
+echo "[base-round] round=$ROUND jobs=$JOBS tasks=$TOTAL out_root=$OUT_ROOT arm=$ARM_DIR tier=$TIER bare=$BARE hints=$DAB_HINTS dab_dir=$DAB_DIR"
 
 if [ "$TOTAL" -eq 0 ]; then
   echo "[ERR] 0 题可派发（DAB_DIR 或 --datasets 过滤不对）：DAB_DIR=$DAB_DIR" >&2
@@ -109,6 +115,9 @@ if [ "$DRY_RUN" = "1" ]; then
   exit 0
 fi
 
+if [ "$BARE" = "1" ]; then
+  echo "[bare] DAB_BARE=1：跳过 TSM 后端预检与 bundle 检查（裸模型臂只挂 dab-tools + 官方 db_description）"
+else
 # 一轮 TSM 预检（失败则整体不派发）：断言 dlr-v2 工具面 / 场景 / tier——后端跑错或 tier 不符直接失败
 (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL" \
   --expect-tools "$DLR_V2_TOOLS" --exact-tools --expect-scenario dataagentbench --expect-tier "$TIER") \
@@ -120,6 +129,7 @@ if ! node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.
   echo "[ERR] headless profile 未安装 dsh-tsm-agent bundle" >&2
   echo "      安装：dsh plugin --profile headless add \"$SVC_DIR/dsh-tsm-agent\"" >&2
   exit 3
+fi
 fi
 
 mkdir -p "$OUT_ROOT/logs" "$OUT_ROOT/ledger" "$OUT_ROOT/.locks"
@@ -137,7 +147,7 @@ for task in "${TASKS[@]}"; do
   while [ "$running" -ge "$JOBS" ]; do wait -n 2>/dev/null || true; running=$((running - 1)); done
   (
     t0=$(date +%s)
-    DAB_ROUND="$ROUND" TSM_SOP_TIER="$TIER" SKIP_PRECHECK=1 TIMEOUT="${TIMEOUT:-3600}" \
+    DAB_ROUND="$ROUND" TSM_SOP_TIER="$TIER" DAB_BARE="$BARE" DAB_HINTS="$DAB_HINTS" SKIP_PRECHECK=1 TIMEOUT="${TIMEOUT:-3600}" \
       bash "$RUN_ONE" "$ds" "$qi" "$OUT_ROOT" > "$OUT_ROOT/logs/${ds}_q${qi}.log" 2>&1
     rc=$?
     t1=$(date +%s)
