@@ -15,7 +15,7 @@
 
 ## 工具面（本组合固定，无其他工具）
 
-MCP server 名为 `semantic-core`。工具面随场景形态而定：`dlr` 形态 7 个（下表）；`dlr-v2` 形态另加 `get_pas_relation`（共 8 个，场景清单 `excludeTools` 可裁剪）；`dlr-state` 形态为 3 个（`state_model_query` / `dlr_search_consensus` / `dlr_search_sop`）。
+MCP server 名为 `semantic-core`。工具面随场景 profile（由 L1 YAML 的 PE 类推出）而定：统一模板 `dlr-v2` 的 table / mixed profile 为 8 个（下表 + `get_pas_relation`；场景清单 `excludeTools` 可裁剪，如 DataAgentBench 去掉 `execute_sql`）；state profile（旧 `dlr-state` 为读别名）为 3 个（`state_model_query` / `dlr_search_consensus` / `dlr_search_sop`）；v1 `dlr` 为旧形态 7 个。
 
 `dlr` 形态的工具表（7 个）：
 
@@ -109,7 +109,7 @@ Final Answer + Evidence SQL + 标注来源（MCP 工具名 / RAG kid / 领域技
 
 ---
 
-**硬约束**：三级锚定 + SQL 闭环内可重试，3 轮内拿不到有效结果就承认失败。禁止探索闭环外的工具（本组合只挂了上述场景形态的 MCP 工具——`dlr` 7 个 / `dlr-v2` 8 个 / `dlr-state` 3 个——外加 1 个 `skill` 工具）。
+**硬约束**：三级锚定 + SQL 闭环内可重试，3 轮内拿不到有效结果就承认失败。禁止探索闭环外的工具（本组合只挂了上述场景 profile 的 MCP 工具——table/mixed 8 个（可裁）/ state 3 个——外加 1 个 `skill` 工具）。
 
 **L3 按需加载（两条触发路径）**：
 - **预防**：题面含百分比/比率/极值/排序/同名多版本等已知陷阱模式时，写 SQL 前用同题再调一次 `dlr_search_sop` 对照

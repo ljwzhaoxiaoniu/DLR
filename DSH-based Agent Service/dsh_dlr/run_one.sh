@@ -45,10 +45,10 @@ ERR_FILE="$OUT_DIR/${STAMP}_${QID}_dlr.err"
 # 批跑（run_batch.sh）设 SKIP_PRECHECK=1 跳过——预检一次就够，省掉每题几秒 tsx 启动
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
   (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL" \
-    --expect-tools dlr_semantic_query,dlr_search_consensus,dlr_search_sop,get_pe_mapping,get_full_data_info,get_le_attrs,execute_sql \
+    --expect-tools dlr_semantic_query,dlr_search_consensus,dlr_search_sop,get_pe_mapping,get_pas_relation,get_full_data_info,get_le_attrs,execute_sql \
     --exact-tools --expect-scenario birdminidev)
   if [ $? -ne 0 ]; then
-    echo "[ERR] 语义后端不可达或工具面不符（期望 dlr 7 工具、scenario=birdminidev）: $MCP_URL —— 先起/重启后端：bash \"$ROOT/DSH-based Agent Service/scripts/start_backend.sh\"" >&2
+    echo "[ERR] 语义后端不可达或工具面不符（期望 dlr-v2 8 工具、scenario=birdminidev）: $MCP_URL —— 先起/重启后端：bash \"$ROOT/DSH-based Agent Service/scripts/start_backend.sh\"" >&2
     exit 3
   fi
 fi

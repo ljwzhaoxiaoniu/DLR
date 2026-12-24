@@ -74,7 +74,7 @@ Content lives at the repo root `scenarios/<name>/` (currently `birdminidev` and 
 
 `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
 
-(Plus the harness-side skill tool `skill` — loads the `paradigm` cognition skill on demand, not an MCP tool. The `dlr-state` shape (COB) = 3: `state_model_query` · `dlr_search_consensus` · `dlr_search_sop`; the contract table lives in the [TSM Core Service README](<../TSM Core Service/README.md>).)
+(Plus the harness-side skill tool `skill` — loads the `paradigm` cognition skill on demand, not an MCP tool. Unified-template table / mixed profiles add `get_pas_relation` (8 tools, e.g. BIRD mini-dev, DataAgentBench); the state profile (formerly `dlr-state`, COB) = 3: `state_model_query` · `dlr_search_consensus` · `dlr_search_sop`; the contract table lives in the [TSM Core Service README](<../TSM Core Service/README.md>).)
 
 > The L2 tool name differs from the Python line (1.5): there it is still `dlr_search_evidence` (BIRD legacy naming).
 

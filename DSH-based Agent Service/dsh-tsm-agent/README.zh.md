@@ -59,11 +59,11 @@ MCP 端点默认 `http://127.0.0.1:28795/mcp`，可用环境变量 `TSM_MCP_URL`
 | `dlr-status` | 顶层 | Web 浮层：后端健康 + 语义资产计数（浏览器半 = `lib/client.js`，读服务的 `/status`） |
 | `preset-dlr` | agent preset | persona（语义业务助手）· `AGENTS.md` 指令加载 · 文件系统技能 · `skill` 工具 · compaction（组带 `isolate`） |
 
-网关背后的工具面随场景形态而定：
+网关背后的工具面随场景 profile（由 L1 YAML 的 PE 类推出）而定：
 
-- **`dlr`**（如 BIRD mini-dev）—— 7 个：`dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
-- **`dlr-v2`**（统一模板，如 DataAgentBench）—— 8 个：上述 7 个加 `get_pas_relation`（场景清单的 `excludeTools` 可再裁剪，如 DataAgentBench 去掉 `execute_sql`）
-- **`dlr-state`**（如 Cloud-OpsBench / BizAgentBench）—— 3 个：`state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
+- **table / mixed profile**（统一模板 `dlr-v2` 的 table PE，如 BIRD mini-dev、DataAgentBench）—— 8 个：`dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_pas_relation` · `get_le_attrs` · `get_full_data_info` · `execute_sql`（场景清单的 `excludeTools` 可再裁剪，如 DataAgentBench 去掉 `execute_sql`）
+- **state profile**（统一模板的 state PE；旧 `dlr-state` 为读别名——如 Cloud-OpsBench / BizAgentBench）—— 3 个：`state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
+- **v1 `dlr`**（旧模板）—— 7 个：上述 8 个去掉 `get_pas_relation`
 
 <a id="实现说明"></a>
 ## 实现说明

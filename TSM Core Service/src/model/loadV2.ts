@@ -16,6 +16,7 @@ import type {
   V2ScenarioYaml,
 } from "./typesV2.js";
 import { peTableId } from "./typesV2.js";
+import { isUnifiedMappingType } from "./scenarioKind.js";
 
 export type DbType = "sqlite" | "duckdb" | "postgres" | "mongo" | string;
 
@@ -56,7 +57,7 @@ export function loadV2Index(force = false): V2Index {
     } catch {
       continue;
     }
-    if (sc.mapping_type !== "dlr-v2") continue;
+    if (!isUnifiedMappingType(sc.mapping_type)) continue;
     idx.datasets.set(dataset, { dataset, sc });
     const databases = sc.databases ?? {};
     for (const le of sc.logical_entities ?? []) {

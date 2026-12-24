@@ -59,11 +59,11 @@ Rows the bundle contributes:
 | `dlr-status` | top-level | Web overlay: backend health + semantic-asset counts (browser half: `lib/client.js`, reads the service's `/status`) |
 | `preset-dlr` | agent preset | persona (semantic business assistant) · `AGENTS.md` instruction loader · filesystem skills · `skill` tool · compaction (group with `isolate`) |
 
-The tool surface behind the gateway follows the scenario shape:
+The tool surface behind the gateway follows the scenario profile (derived from the PE kinds in the L1 YAML):
 
-- **`dlr`** (e.g. BIRD mini-dev) — 7 tools: `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
-- **`dlr-v2`** (unified template, e.g. DataAgentBench) — 8 tools: the 7 above plus `get_pas_relation` (a scenario's `excludeTools` may trim further, e.g. DataAgentBench excludes `execute_sql`)
-- **`dlr-state`** (e.g. Cloud-OpsBench / BizAgentBench) — 3 tools: `state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
+- **table / mixed profile** (unified `dlr-v2` with table PE, e.g. BIRD mini-dev, DataAgentBench) — 8 tools: `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_pas_relation` · `get_le_attrs` · `get_full_data_info` · `execute_sql` (a scenario's `excludeTools` may trim further, e.g. DataAgentBench excludes `execute_sql`)
+- **state profile** (the unified template's state PE; old `dlr-state` is a read alias — e.g. Cloud-OpsBench / BizAgentBench) — 3 tools: `state_model_query` · `dlr_search_consensus` · `dlr_search_sop`
+- **v1 `dlr`** (legacy template) — 7 tools: the 8 above without `get_pas_relation`
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation

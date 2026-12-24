@@ -74,7 +74,7 @@ bash "DSH-based Agent Service/dsh_dlr/run_web.sh"
 
 `dlr_semantic_query` · `dlr_search_consensus` · `dlr_search_sop` · `get_pe_mapping` · `get_le_attrs` · `get_full_data_info` · `execute_sql`
 
-（另有 harness 侧技能工具 `skill`——按需加载 `paradigm` 认知技能，不是 MCP 工具。`dlr-state` 形态（COB）= 3 个：`state_model_query` · `dlr_search_consensus` · `dlr_search_sop`；契约表以 [TSM Core Service README](<../TSM Core Service/README.zh.md>) 为准。）
+（另有 harness 侧技能工具 `skill`——按需加载 `paradigm` 认知技能，不是 MCP 工具。统一模板 table / mixed profile 为 8 个（上列 7 个 + `get_pas_relation`，如 BIRD mini-dev、DataAgentBench）；state profile（旧称 `dlr-state`，COB）= 3 个：`state_model_query` · `dlr_search_consensus` · `dlr_search_sop`；契约表以 [TSM Core Service README](<../TSM Core Service/README.zh.md>) 为准。）
 
 > L2 工具名与 Python 线（1.5）不同：那边仍是 `dlr_search_evidence`（BIRD 遗留命名）。
 
