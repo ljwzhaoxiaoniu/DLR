@@ -10,7 +10,7 @@
  * 但不会报错；新版浮层改读 `graph`）。
  */
 import { SCENARIO, SCENARIO_NAME, SCENARIO_SOURCE, YAML_DIR, EXCLUDE_TOOLS, STORE_DIR, CONSULT_DECISION_ENABLED } from "../config.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 import { sopMode } from "../queries/searchSop.js";
 import type { LanceStore } from "../store/lance.js";
 import type { GraphHandle } from "../graph/types.js";
@@ -124,9 +124,9 @@ export async function buildStatus({ getStore, getGraph, httpBase }: StatusDeps) 
       has_sop_table: Object.prototype.hasOwnProperty.call(lance.tables, "sop"),
     },
     tools: (() => {
-      const kind = scenarioKind();
-      const base = (kind === "dlr-state" ? TOOLS_STATE : kind === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR).slice();
-      if (CONSULT_DECISION_ENABLED && kind !== "dlr-state") base.push("dlr_consult_decision");
+      const prof = scenarioProfile();
+      const base = (prof.profile === "state" ? TOOLS_STATE : prof.template === "dlr-v2" ? TOOLS_DLR_V2 : TOOLS_DLR).slice();
+      if (CONSULT_DECISION_ENABLED && prof.profile !== "state") base.push("dlr_consult_decision");
       return base.filter((t) => !EXCLUDE_TOOLS.includes(t));
     })(),
     graph,

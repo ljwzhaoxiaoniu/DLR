@@ -16,7 +16,7 @@ import { DatabaseSync } from "node:sqlite";
 import { parse } from "yaml";
 import { YAML_DIR, FIXTURES_DIR } from "../config.js";
 import { resolveDatabaseUrl } from "./peMapping.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 import { dbTypeFromUrl, loadV2Index } from "../model/loadV2.js";
 import {
   peAttrs,
@@ -118,7 +118,7 @@ export function getFullDataInfo(opts: {
   table?: string;
   columns?: string[];
 }): FullDataInfoResult {
-  if (scenarioKind() === "dlr-v2") return getFullDataInfoV2(opts);
+  if (scenarioProfile().template === "dlr-v2") return getFullDataInfoV2(opts);
   const idx = getModelIndex();
   const { peId = "", db = "", table = "", columns } = opts;
 

@@ -23,7 +23,7 @@ import type { GraphHandle } from "../graph/types.js";
 import { dlrSemanticQuery } from "../queries/semanticQuery.js";
 import { searchConsensus } from "../queries/searchConsensus.js";
 import { stateModelQuery, normalizeSystem } from "../queries/stateModelQuery.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 import { getPeMapping } from "../queries/peMapping.js";
 import { getFullDataInfo } from "../queries/fullDataInfo.js";
 import { searchSop } from "../queries/searchSop.js";
@@ -158,9 +158,9 @@ function registerStateTools(server: McpServer, systemScope?: string): void {
 export function createServer(systemScope?: string): McpServer {
   const server = new McpServer({ name: "tsm-core-dlr", version: SERVICE_VERSION });
 
-  // dlr-state 场景：只挂模型面（模型切片 + L2）。
-  const kind = scenarioKind();
-  if (kind === "dlr-state") {
+  // state profile（统一模板的 state PE 场景）：只挂模型面（模型切片 + L2 + L3）。
+  const prof = scenarioProfile();
+  if (prof.profile === "state") {
     registerStateTools(server, systemScope);
     return server;
   }
@@ -262,7 +262,7 @@ export function createServer(systemScope?: string): McpServer {
   );
 
   // dlr-v2：LE→LE 关系（PAS）——跨 LE JOIN 依据；老场景不挂，保持各自工具面不变。
-  if (kind === "dlr-v2" && on("get_pas_relation")) server.registerTool(
+  if (prof.template === "dlr-v2" && on("get_pas_relation")) server.registerTool(
     "get_pas_relation",
     {
       description:

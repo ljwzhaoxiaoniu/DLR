@@ -12,7 +12,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { GRADE_ADAPTER, SCENARIO, SCENARIO_NAME } from "../config.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 
 const arg = (name: string, fallback = ""): string => {
   const i = process.argv.indexOf(name);
@@ -79,11 +79,16 @@ if (GRADE_ADAPTER) {
   process.exit(0);
 }
 
-const kind = scenarioKind();
-if (kind !== "dlr") {
+const prof = scenarioProfile();
+// 未声明适配器时：内置 BIRD gold SQL 判定适用于 v1 dlr 形态，以及带 BIRD 考卷（eval/questions.jsonl）
+// 的 table profile 统一模板场景（birdminidev 迁到 dlr-v2 后仍走内置判定）。
+const birdLike =
+  prof.template === "dlr" ||
+  (prof.profile === "table" && fs.existsSync(path.join(SCENARIO, "eval", "questions.jsonl")));
+if (!birdLike) {
   console.error(
-    `[ERR] 场景 ${SCENARIO_NAME}（形态 ${kind}）没有声明评分适配器——在 tsm-scenario.json 加 "grade": "<脚本相对路径>"；\n` +
-      `      内置 gold SQL 判定只适用于 dlr（BIRD）形态`,
+    `[ERR] 场景 ${SCENARIO_NAME}（模板 ${prof.template} / profile ${prof.profile}）没有声明评分适配器——在 tsm-scenario.json 加 "grade": "<脚本相对路径>"；\n` +
+      `      内置 gold SQL 判定只适用于 BIRD 类 table 场景`,
   );
   process.exit(1);
 }

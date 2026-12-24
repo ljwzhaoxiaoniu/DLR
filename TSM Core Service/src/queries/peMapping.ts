@@ -11,7 +11,7 @@ import type { GraphQueries } from "../graph/types.js";
 import { resolveSqlitePath } from "../graph/physicalSchema.js";
 import type { DlrArcR } from "../model/types.js";
 import { buildUnwindExpansion, type UnwindExpansion } from "./unwind.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 import { loadV2Index } from "../model/loadV2.js";
 import { buildPeAnchor } from "./peAnchor.js";
 
@@ -52,7 +52,7 @@ async function getPeMappingV2(graph: GraphQueries, peId: string) {
 }
 
 export async function getPeMapping(graph: GraphQueries, peId: string) {
-  if (scenarioKind() === "dlr-v2") return getPeMappingV2(graph, peId);
+  if (scenarioProfile().template === "dlr-v2") return getPeMappingV2(graph, peId);
   const entity = await graph.getPhysicalEntityById(peId);
   if (!entity) {
     return { success: false as const, message: `物理实体不存在: ${peId}` };

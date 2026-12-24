@@ -2,8 +2,9 @@
  * 工具面校验（进程内，不起端口）：按场景形态断言 MCP 工具面
  *
  *   dlr 形态        → 原 7 工具（契约不变）
- *   dlr-state 形态  → [dlr_search_consensus, state_model_query]（DB 型工具不挂）
- *   dlr-state 下再经 MCP 端到端调一次 state_model_query（需已 build 到 store）
+ *   dlr-v2 table    → 8 工具（多 get_pas_relation；excludeTools 可裁）
+ *   state profile   → [dlr_search_consensus, dlr_search_sop, state_model_query]（DB 型工具不挂）
+ *   state profile 下再经 MCP 端到端调一次 state_model_query（需已 build 到 store）
  *
  * 跑法:
  *   npx tsx src/verify/state_tools_check.ts                       # 按 TSM_SCENARIO 判形态
@@ -12,10 +13,11 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "../mcp/server.js";
-import { scenarioKind } from "../model/scenarioKind.js";
+import { scenarioProfile } from "../model/scenarioKind.js";
 import { EXCLUDE_TOOLS } from "../config.js";
 
-const kind = scenarioKind();
+const prof = scenarioProfile();
+const kind = prof.kind;
 const [clientT, serverT] = InMemoryTransport.createLinkedPair();
 const server = createServer();
 await server.connect(serverT);
@@ -43,13 +45,13 @@ const DLR_V2_7 = [
   "get_pas_relation",
   "get_pe_mapping",
 ].sort();
-const STATE2 = ["dlr_search_consensus", "state_model_query"].sort();
-const baseExpected = kind === "dlr-state" ? STATE2 : kind === "dlr-v2" ? DLR_V2_7 : DLR7;
+const STATE3 = ["dlr_search_consensus", "dlr_search_sop", "state_model_query"].sort();
+const baseExpected = prof.profile === "state" ? STATE3 : prof.template === "dlr-v2" ? DLR_V2_7 : DLR7;
 const expected = baseExpected.filter((t) => !EXCLUDE_TOOLS.includes(t));
 const surfaceOk = JSON.stringify(tools) === JSON.stringify(expected);
 console.log(surfaceOk ? "[tools] 工具面 OK" : `[tools] 期望: ${expected.join(", ")}`);
 
-if (kind === "dlr-state") {
+if (prof.profile === "state") {
   const question = process.argv[2] ?? "Service Availability Disruption.";
   const r = await client.callTool({ name: "state_model_query", arguments: { question } });
   const text = (r.content as { type: string; text?: string }[])?.[0]?.text ?? "";

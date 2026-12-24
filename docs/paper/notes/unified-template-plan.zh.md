@@ -94,16 +94,28 @@
 - 删除/归档 state 过渡代码（`loadState.ts` v1 分支、`StateBatch` 等）；`scenarioKind` 三值收敛为 profile。
 - 全量回归：各场景预检 + parity + smoke（正式轮结果不重跑）；论文表 1 / 贡献 2 的「统一模板」表述对齐（笔记已改）。
 
-## 待拍板的设计决策
+## 设计决策（2026-12-24 已定：全按建议，Claude 执行）
 
-1. **state PE 是否引入 LA/PA**：现状 state 不引入属性节点；`buildV2Batch` 会从 public attributes 生成——统一后取哪边（建议：graph 统一用 LA/PA，`state_model_query` 返回仍按观测面；或加 flag 保留不生成）。
-2. **`StateRelation` / `StateSymptomSlice`**（v1 过渡节点）是否直接弃用（COB 已切 v2 文件）。
-3. **`state_model_query` 去留**：建议保留为 state profile 的 L1 工具（数据面是 K8s 观测面，工具面随 profile 裁）；或并进 `dlr_semantic_query`。
-4. **bird v1 是否吸收**：吸收则「四场景一个模板」字面成立；若成本高可列 Phase 4 末尾可选。
-5. **`readHint` 来源**：PE id 尾段（`lastSeg`）→ `resource` 字段映射（更稳、不依赖命名约定）或直接读数据里的 `read:` 模板。
-6. **别名期**：`mapping_type: dlr-state` 过渡期兼容读多久，之后只认 `dlr-v2`。
-7. **`public` 默认语义**：建议统一为「显式 `public: true` 才算公开」（DAB 仅 1 条未标受影响）；或在 COB 把 1052 条未标补 `public: false`。
-8. **PA 的落点**：`column_id` 非必填 → `binding: { kind: column|field|observation|derived, ref? }`（见 `grounded-le-attributes.zh.md`）。
+1. **state PE 引入 LA/PA**：是——统一走 `buildV2Batch`（public attrs → LA 按 LE 去重；全部 attrs → PA）；`state_model_query` 返回仍按观测面组织。
+2. **`StateRelation` / `StateSymptomSlice`**：弃用并删除（当前无场景 YAML 使用，仅剩 v1 过渡代码）。
+3. **`state_model_query` 去留**：保留为 state profile 的 L1 工具（state profile 工具面仍 3 个）。
+4. **bird v1 是否吸收**：吸收（`dlr` → `dlr-v2`，table PE）；以 500 题 top-k 召回对比通过为准，不通过则暂缓。
+5. **`readHint` 来源**：从数据取——显式 `read` 字段 → PE `S` 里的 `read:` 模板（占位符 `<svc>`/`<node>`/`<ns>` 代入）→ resource 级兜底；删 PE id 尾段硬编码。
+6. **别名期**：`dlr-state` 作为 `dlr-v2` 的永久读别名（统一模板的 state profile 标签）；场景文件迁移后不再写它。
+7. **`public` 默认语义**：统一为「显式 `public: true` 才算公开」（DAB 仅 1 条未标 `PatientDescription` 变 private）。
+8. **PA 的落点**：`binding: { kind: column|field|observation|derived, ref? }`；`column_id` 由 binding 派生保留兼容。
+
+## 实施进度表（2026-12-24 起，一批一验一提交）
+
+| 批次 | 内容 | 验证 | 状态 |
+|---|---|---|---|
+| B0 | 计划表 + 8 项拍板落档；基线临时 store（COB/Biz） | 文档 diff；`git commit` | ✅ |
+| B1 | Profile 层：`scenarioProfile()`（template × table/state/mixed）+ 调用方切 profile，行为不变 | `state_tools_check` × COB/DAB/Biz/bird（工具面不变）；`state_smoke` COB 旧 store | ✅ |
+| B2 | 向量构建统一：state → `toDlrV2VectorRows`（state 分支）；buildLance 按模板分派；删 loadState v1；type 词表 / public / 文本公式对齐 | COB/Biz 临时 store：行数/type 分布；样本题召回对比（旧/新）；`state_smoke` | ⬜ |
+| B3 | 图统一：`buildV2Batch` 承载 state PE（LA/PA/`arcs_c`）；`public === true`；`memory`/`loadNeo4j` 删 state 分支；删 v1 StateBatch/buildStatePayloadV1；PA `binding` | 内存图计数 LE/PE/LA/PA/PAS；DAB 仅 1 属性变化；`state_tools_check` | ⬜ |
+| B4 | 工具面 profile 化 + `stateModelQuery` 重写（读统一索引、`pas_relation`、read 从数据取、public 纪律）+ status | `state_tools_check`（COB/Biz 3 工具；DAB 8；bird 7）；`state_smoke`；read 模板对比 | ⬜ |
+| B5 | 场景 YAML 迁移：COB 2 → `dlr-v2`；Biz 3 → `dlr-v2`；bird 11 v1 → `dlr-v2`（召回对比通过才留） | 各场景 build 临时 store + smoke；bird 500 题 top-k 对比 | ⬜ |
+| B6 | 清理 + 文档 + 生产 store 重建 + 最终回归 | 全部 verify 脚本、文档同步、commit | ⬜ |
 
 ## 验收标准
 
