@@ -5,5 +5,5 @@
 #
 # 规则：每篇文档一对 X.md（英文主）+ X.zh.md（中文对照）。新增一篇 → 在此登记两条哈希。
 
-README.md: fd5ad08c08c5761815e2651f95f2df06924ebe22
-README.zh.md: 3c67527c95749ca13ff86b8db79af88bfbbef578
+README.md: 7e18a1adc496b8a0d2012b08c712bd9651522365
+README.zh.md: 48fa257a926f04441fdaa2b113782b3a6196d689

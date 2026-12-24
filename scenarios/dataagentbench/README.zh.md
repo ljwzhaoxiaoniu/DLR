@@ -57,10 +57,11 @@
 
 ## 3. 应用结果
 
-> 两套各自独立的建模（不是受控对照，也不是增量）。逐题按上游 `validate.py` 判分；Pass@1 = 12 数据集分层均值。
+> 两套各自独立的建模（不是受控对照，也不是增量），另附一个裸模型对照臂（同模型、同 harness、**无语义层**；1 轮）作参照。逐题按上游 `validate.py` 判分；Pass@1 = 12 数据集分层均值。
 
 | 建模 | 结果 | 备注 |
 |---|---|---|
+| **裸模型对照**（同 harness、**无语义层**；1 轮 × 54 题，`DAB_BARE=1 DAB_HINTS=1`） | **macro Pass@1 0.7000** · raw 38/54（70.4%） | instructions = 角色 + 官方 `db_description.txt` + `db_description_withhint.txt`；只挂 `dab-tools`（`query_db` / `execute_python`），不挂语义后端。只跑 1 轮，54 题全部有效。与公开同模型 untuned 基线（#176 FinDA 0.7530 · #144 data-agent 74.2%）及 sanctioned-only base 同量级，远低于完整三层模型（0.9792） |
 | **Sanctioned-only base**（干净三层，一轮建模；1 轮 × 54 题） | **macro Pass@1 0.7567** · raw 43/54（79.6%） | L1 只从 `db_description.txt` 建模；L2 35 条复述官方描述；L3 只有通用 `sop_base`（无题级注记）；不超出官方输入。≈ 同模型裸基线（#176 FinDA 0.7530 · #144 data-agent 74.2%） |
 | Tuned（**另一套**建模：旧 L1/L2/sop_base + `sop.md` 54 条题级注记；5 轮） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | 结果保留；提交未获接收只是因为 DAB 不再接收 tuned 提交（[PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) 已关）：5 轮全 0.9792，仅 `agnews:3` 失败（5/5，0.3% 数值差：335.636 vs gold 336.636） |
 
@@ -136,7 +137,7 @@ DAB_TIER=tuned bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --
 
 Fail-fast 与臂的单一真相源：`run_one.sh` 读后端 `/status` 的实际 scenario/tier/store 并记入 `manifest.json`（`sop_mode`、`backend`）；若环境里设了 `TSM_SOP_TIER` 且与后端不一致，直接失败而不是把 manifest 标错。预检断言 dlr-v2 的 7 工具面（含 `get_pas_relation`）、scenario `dataagentbench`、tier，以及 headless profile 已装 `dsh-tsm-agent` bundle。`run_base_round.sh` 在 DAB_DIR 缺失 / 未知 dataset / 0 题 / 预检失败时非零退出；`--dry-run` 只打印任务表不派发。
 
-从原始 run 目录聚合（不重跑）：`eval/summarize.mjs` 提供 `summary`（N 轮 pass@k）、`compare-arms`、`compare-runs`。例如 `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5`（以及 `--arm tuned`）可从 `results/<arm>/r1..r5` 复算上表；`compare-arms --rounds r1-r5` 给出 base→tuned 的差值与翻转题；`compare-runs --a <目录> --b <目录>` 比较两个轮次集合并列出回归。`r1`–`r5` 是提交里的 5 次试验；本地 `r0` 是更早的一轮，不在其中。
+从原始 run 目录聚合（不重跑）：`eval/summarize.mjs` 提供 `summary`（N 轮 pass@k）、`compare-arms`、`compare-runs`。例如 `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5`（以及 `--arm tuned`）可从 `results/<arm>/r1..r5` 复算上表；裸模型对照为 `summary --results results/bare --rounds r1`（由 `DAB_BARE=1 DAB_HINTS=1 bash eval/run_base_round.sh --round 1` 产出）；`compare-arms --rounds r1-r5` 给出 base→tuned 的差值与翻转题；`compare-runs --a <目录> --b <目录>` 比较两个轮次集合并列出回归。`r1`–`r5` 是提交里的 5 次试验；本地 `r0` 是更早的一轮，不在其中。
 
 agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发）。
 
@@ -144,13 +145,14 @@ agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发
 
 > 与 §3 同源。
 
-| 指标 | Sanctioned-only base（一轮） | Tuned（另一套建模；PR 未获接收） |
-|---|---:|---:|
-| macro Pass@1（分层） | 0.7567 | 0.9792 |
-| raw 通过率 | 43/54（0.7963） | 265/270（0.9815） |
-| 轮次 | 1 轮 × 54 题 | 5 轮（r1–r5） |
-| 失败 | 11 题 | 5 次（全是 `agnews:3`） |
+| 指标 | 裸模型对照（无语义层；1 轮） | Sanctioned-only base（1 轮） | Tuned（另一套建模；PR 未获接收） |
+|---|---:|---:|---:|
+| macro Pass@1（分层） | 0.7000 | 0.7567 | 0.9792 |
+| raw 通过率 | 38/54（0.7037） | 43/54（0.7963） | 265/270（0.9815） |
+| 轮次 | 1 轮 × 54 题 | 1 轮 × 54 题 | 5 轮（r1–r5） |
+| 失败 | 16 题 | 11 题 | 5 次（全是 `agnews:3`） |
 
+- 裸模型对照（`results/bare/r1`）：`DAB_BARE=1 DAB_HINTS=1`（instructions = 角色 + 官方 `db_description.txt` + `db_description_withhint.txt`；只挂 `dab-tools`，无语义后端）；只跑 1 轮，54 题全部有效（rc=0），单题均值约 146 s。仅作参照——无/低语义各臂之间（裸 0.7000 · 公开同模型 untuned 0.7530 / 74.2% · sanctioned-only base 0.7567）的单轮离散，远小于与完整三层模型（0.9792）的差距。
 - 单题耗时：约 132 s（旧 tuned 提交 5 轮全量、3 并发；单题超时 30 分钟）；
 - 运行中断（历史 tuned 提交记录，已披露；无答案质量重试）：tuned r3 在 38 题后暂停，为沙箱镜像加 `scikit-learn` / `scipy` 后补跑余下 16 题；已完成试验保留。
 
@@ -171,7 +173,7 @@ scenarios/dataagentbench/
 ├── submission/
 │   ├── base/                  # 旧 base 提交包（已关闭；答案、轨迹、知识包、校验和）
 │   └── tuned/                 # 旧 tuned 提交包（已关闭；+ sop.md、notes、校验和）
-├── results/                   # 跑批留档（base-clean/r1、base/r*、tuned/r*；本地，gitignored）
+├── results/                   # 跑批留档（bare/r1、base-clean/r1、base/r*、tuned/r*；本地，gitignored）
 ├── backup/                    # 工作副本（标题修复前的 sop、sources v1）
 └── package.json               # npm 打包（tsm-scenario-dataagentbench）
 ```

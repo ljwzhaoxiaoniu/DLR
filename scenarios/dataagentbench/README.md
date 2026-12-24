@@ -57,10 +57,11 @@ Two local MCP servers, one fixed combination:
 
 ## 3. Application results
 
-> Two independent modeling sets (not a controlled pair, not incremental). Each query is scored by its upstream `validate.py`; Pass@1 = stratified mean over the 12 datasets.
+> Two independent modeling sets (not a controlled pair, not incremental), plus a bare control arm (same model, same harness, **no semantic layer**; 1 round) for reference. Each query is scored by its upstream `validate.py`; Pass@1 = stratified mean over the 12 datasets.
 
 | Modeling set | Result | Notes |
 |---|---|---|
+| **Bare control** (same harness, **no semantic layer**; 1 round × 54 queries, `DAB_BARE=1 DAB_HINTS=1`) | **macro Pass@1 0.7000** · raw 38/54 (70.4%) | instructions = role + official `db_description.txt` + `db_description_withhint.txt`; only `dab-tools` (`query_db` / `execute_python`); no semantic backend. 1 round only, all 54 runs valid. Sits in the same band as the public same-model untuned baselines (#176 FinDA 0.7530 · #144 data-agent 74.2%) and the sanctioned-only base — far below the full three-level model (0.9792) |
 | **Sanctioned-only base** (clean three-level, one-round modeling; 1 round × 54 queries) | **macro Pass@1 0.7567** · raw 43/54 (79.6%) | L1 modeled from `db_description.txt` only; L2 35 entries restating the official descriptions; L3 = generic `sop_base` only (no per-question notes); nothing beyond the official inputs. ≈ same-model plain baselines (#176 FinDA 0.7530 · #144 data-agent 74.2%) |
 | Tuned (a **different** modeling set: earlier L1/L2/sop_base + `sop.md` 54 per-question notes; 5 runs) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | result kept; the submission was not accepted only because DAB no longer accepts tuned submissions ([PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) closed): all 5 runs 0.9792, only `agnews:3` fails (5/5, 0.3% numerical diff: 335.636 vs gold 336.636) |
 
@@ -136,7 +137,7 @@ DAB_TIER=tuned bash scenarios/dataagentbench/eval/run_base_round.sh --round 0 --
 
 Fail-fast and a single source of truth for the arm: `run_one.sh` reads the backend `/status` for the actual scenario/tier/store and records it in `manifest.json` (`sop_mode`, `backend`); if `TSM_SOP_TIER` is set in the environment and differs from the backend, it fails instead of mislabelling the run. Preflight asserts the dlr-v2 7-tool surface (including `get_pas_relation`), scenario `dataagentbench`, the tier, and that the headless profile carries the `dsh-tsm-agent` bundle. `run_base_round.sh` fails fast on a missing `DAB_DIR` / unknown dataset / zero tasks / failed preflight; `--dry-run` prints the task list without dispatching.
 
-Aggregation from raw run directories (no re-run): `eval/summarize.mjs` provides `summary` (N-round pass@k), `compare-arms` and `compare-runs`. For example `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5` (and `--arm tuned`) reproduces the tables above from `results/<arm>/r1..r5`; `compare-arms --rounds r1-r5` prints the base→tuned delta and flips; `compare-runs --a <dir> --b <dir>` diffs two round sets and lists regressions. Rounds `r1`–`r5` are the five submitted trials; the local `r0` is an early round outside them.
+Aggregation from raw run directories (no re-run): `eval/summarize.mjs` provides `summary` (N-round pass@k), `compare-arms` and `compare-runs`. For example `node scenarios/dataagentbench/eval/summarize.mjs summary --arm base --rounds r1-r5` (and `--arm tuned`) reproduces the tables above from `results/<arm>/r1..r5`; the bare control is `summary --results results/bare --rounds r1` (`DAB_BARE=1 DAB_HINTS=1 bash eval/run_base_round.sh --round 1` produces it); `compare-arms --rounds r1-r5` prints the base→tuned delta and flips; `compare-runs --a <dir> --b <dir>` diffs two round sets and lists regressions. Rounds `r1`–`r5` are the five submitted trials; the local `r0` is an early round outside them.
 
 The agent-side assembly lives in the repo at `DSH-based Agent Service/dsh_dab/` (not shipped with this package).
 
@@ -144,13 +145,14 @@ The agent-side assembly lives in the repo at `DSH-based Agent Service/dsh_dab/` 
 
 > Same source as §3.
 
-| Metric | Sanctioned-only base (1 round) | Tuned (a separate modeling set; PR not accepted) |
-|---|---:|---:|
-| macro Pass@1 (stratified) | 0.7567 | 0.9792 |
-| raw pass rate | 43/54 (0.7963) | 265/270 (0.9815) |
-| rounds | 1 round × 54 queries | 5 rounds (r1–r5) |
-| failures | 11 queries | 5 trials (all `agnews:3`) |
+| Metric | Bare control (no semantic layer; 1 round) | Sanctioned-only base (1 round) | Tuned (a separate modeling set; PR not accepted) |
+|---|---:|---:|---:|
+| macro Pass@1 (stratified) | 0.7000 | 0.7567 | 0.9792 |
+| raw pass rate | 38/54 (0.7037) | 43/54 (0.7963) | 265/270 (0.9815) |
+| rounds | 1 round × 54 queries | 1 round × 54 queries | 5 rounds (r1–r5) |
+| failures | 16 queries | 11 queries | 5 trials (all `agnews:3`) |
 
+- Bare control (`results/bare/r1`): `DAB_BARE=1 DAB_HINTS=1` (instructions = role + official `db_description.txt` + `db_description_withhint.txt`; only `dab-tools`, no semantic backend); 1 round only, all 54 trials valid (rc=0), average trial ≈ 146 s. Reported as a reference point — single-round spread among the no/low-semantic arms (bare 0.7000 · public same-model untuned 0.7530 / 74.2% · sanctioned-only base 0.7567) is small next to the gap to the full three-level model (0.9792).
 - Trial runtime: average trial ≈ 132 s (old tuned submission, 5 full passes at concurrency 3; 30-minute per-trial timeout);
 - Runtime interruptions (historical tuned submission note, disclosed; no answer-quality retries): tuned r3 was paused after 38 completed trials to add `scikit-learn` / `scipy` to the sandbox image and resumed for the remaining 16; completed trials were kept.
 
@@ -171,7 +173,7 @@ scenarios/dataagentbench/
 ├── submission/
 │   ├── base/                  # old base submission package (closed; answers, traces, knowledge bundle, sums)
 │   └── tuned/                 # old tuned submission package (closed; + sop.md, notes, sums)
-├── results/                   # run archives (base-clean/r1, base/r*, tuned/r*; local, gitignored)
+├── results/                   # run archives (bare/r1, base-clean/r1, base/r*, tuned/r*; local, gitignored)
 ├── backup/                    # working copies (pre-heading-fix sop, sources v1)
 └── package.json               # npm packaging (tsm-scenario-dataagentbench)
 ```
