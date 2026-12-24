@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-> **Position**: applies TSM (three-level semantic modeling) + DLR to an **external, multi-database data-analysis benchmark** — DataAgentBench (DAB): 12 datasets / 54 queries / 9 domains across 4 DBMSes (SQLite, DuckDB, PostgreSQL, MongoDB), each query scored by its own upstream validator. The scenario holds two **independent modeling sets** (not a controlled pair): the **sanctioned-only base** (clean three-level, one-round modeling: L1 modeled from `db_description.txt` only, L2 = 35 restatements of the official descriptions, L3 = generic `sop_base.md` only with no per-question notes) and the **tuned** set (a different modeling: earlier L1/L2/sop_base + 54 per-question `sop.md` notes; that submission was closed by DAB and is kept as a historical record). It is also the first scenario with a **WSL/Docker data plane** (`dab-tools`: read-only `query_db` + sandboxed `execute_python`), and it produced benchmark-governance observations ([issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)).
+> **Position**: applies TSM (three-level semantic modeling) + DLR to an **external, multi-database data-analysis benchmark** — DataAgentBench (DAB): 12 datasets / 54 queries / 9 domains across 4 DBMSes (SQLite, DuckDB, PostgreSQL, MongoDB), each query scored by its own upstream validator. The scenario holds two **independent modeling sets** (not a controlled pair): the **sanctioned-only base** (clean three-level, one-round modeling: L1 modeled from `db_description.txt` only, L2 = 35 restatements of the official descriptions, L3 = generic `sop_base.md` only with no per-question notes) and the **tuned** set (a different modeling: earlier L1/L2/sop_base + 54 per-question `sop.md` notes; its PR was not accepted only because DAB no longer accepts tuned submissions — the result is kept). It is also the first scenario with a **WSL/Docker data plane** (`dab-tools`: read-only `query_db` + sandboxed `execute_python`), and it produced benchmark-governance observations ([issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)).
 > **Spec and principles** (LE / PE / ARCS / PAS, modeling rules and self-check): [docs/03-design.md](../../docs/03-design.md);
 > scenario-package conventions (directory layout, scenario-switch checklist): [docs/04-application.md](../../docs/04-application.md).
 
@@ -24,7 +24,7 @@ Query counts per dataset: agnews 4 · bookreview 3 · crmarenapro 13 · deps_dev
 
 - **Every trial counts**: failures are included, with no trial selection or best-of-five (the old tuned submission is 5 rounds × 54 queries = 270 records; the clean base is 1 round = 54 records);
 - **Hints = Yes**: `db_description_withhint.txt` is not injected verbatim; the 35 L2 entries are restatements of the official `db_description.txt` / `db_description_withhint.txt` descriptions (the DAB rubric counts a restated hint as hints used);
-- **Two independent modeling sets (not a controlled pair)**: the sanctioned-only base (clean three-level, one-round modeling: L1/L2 rearranged from the official descriptions + generic `sop_base`) and the tuned set (a different modeling: earlier L1/L2/sop_base + 54 per-question `sop.md` notes; that tuned submission was closed by DAB and is kept as a historical record);
+- **Two independent modeling sets (not a controlled pair)**: the sanctioned-only base (clean three-level, one-round modeling: L1/L2 rearranged from the official descriptions + generic `sop_base`) and the tuned set (a different modeling: earlier L1/L2/sop_base + 54 per-question `sop.md` notes; its PR was not accepted because DAB no longer accepts tuned; the result is kept);
 - **Answer channel**: only `return_answer` counts — an answer written in prose without the tool call is scored as a failure.
 
 ## 2. Modeling approach (raw material → three levels)
@@ -62,7 +62,7 @@ Two local MCP servers, one fixed combination:
 | Modeling set | Result | Notes |
 |---|---|---|
 | **Sanctioned-only base** (clean three-level, one-round modeling; 1 round × 54 queries) | **macro Pass@1 0.7567** · raw 43/54 (79.6%) | L1 modeled from `db_description.txt` only; L2 35 entries restating the official descriptions; L3 = generic `sop_base` only (no per-question notes); nothing beyond the official inputs. ≈ same-model plain baselines (#176 FinDA 0.7530 · #144 data-agent 74.2%) |
-| Tuned (a **different** modeling set: earlier L1/L2/sop_base + `sop.md` 54 per-question notes; 5 runs) | macro Pass@1 0.9792 · raw 265/270 (0.9815) | **submission closed** — [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) (DAB no longer accepts tuned submissions); kept as a historical record: all 5 runs 0.9792, only `agnews:3` fails (5/5, 0.3% numerical diff: 335.636 vs gold 336.636) |
+| Tuned (a **different** modeling set: earlier L1/L2/sop_base + `sop.md` 54 per-question notes; 5 runs) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | result kept; the submission was not accepted only because DAB no longer accepts tuned submissions ([PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) closed): all 5 runs 0.9792, only `agnews:3` fails (5/5, 0.3% numerical diff: 335.636 vs gold 336.636) |
 
 Clean-base per-dataset Pass@1 (1 round):
 
@@ -83,7 +83,7 @@ Clean-base per-dataset Pass@1 (1 round):
 | **Macro (stratified)** | **54** | **0.7567** |
 
 - The 11 failing queries sit at under-specified gold spots (e.g. PANCANCER_ATLAS q1 codes vs names, DEPS_DEV_V1 q1 `>` names, GITHUB_REPOS q1 denominator, agnews classification, stockmarket name matching, yelp date parsing);
-- Leaderboard submissions (both closed by DAB; agent "TSM (DLR) Core + DSH", team `DLR Proj`): base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) (§2.2 rules leakage) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) (no longer accepts tuned);
+- Leaderboard submissions (agent "TSM (DLR) Core + DSH", team `DLR Proj`): base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) (closed for §2.2 rules leakage) · tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) (not accepted — DAB no longer accepts tuned submissions);
 - Submission packages (answers JSON, traces, knowledge bundles, checksums; archived old submissions): [`submission/base/`](submission/base/) · [`submission/tuned/`](submission/tuned/);
 - Benchmark-governance observations (clean semantic layer ≈ same-model baseline; review-driven answer hedging in PR #178 traces; under-specified gold): [issue #186](https://github.com/ucbepic/DataAgentBench/issues/186).
 
@@ -144,7 +144,7 @@ The agent-side assembly lives in the repo at `DSH-based Agent Service/dsh_dab/` 
 
 > Same source as §3.
 
-| Metric | Sanctioned-only base (1 round) | Tuned (historical; submission closed) |
+| Metric | Sanctioned-only base (1 round) | Tuned (a separate modeling set; PR not accepted) |
 |---|---:|---:|
 | macro Pass@1 (stratified) | 0.7567 | 0.9792 |
 | raw pass rate | 43/54 (0.7963) | 265/270 (0.9815) |

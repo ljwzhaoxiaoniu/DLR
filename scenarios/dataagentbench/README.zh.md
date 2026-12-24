@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-> **定位**：把 TSM（三级语义建模）+ DLR 用到**外部、多数据库的数据分析基准**——DataAgentBench（DAB）：12 个数据集 / 54 题 / 9 个领域，横跨 4 种 DBMS（SQLite、DuckDB、PostgreSQL、MongoDB），按每题自带的上游 validator 判分。本场景是两套**各自独立的建模**（不是受控对照）：**sanctioned-only base**（干净三层、一轮建模：L1 只从 `db_description.txt` 建模，L2 35 条全为官方描述复述，L3 只有通用 `sop_base.md`、无题级注记）与 **tuned**（另一套建模：旧 L1/L2/sop_base + 54 条题级注记 `sop.md`；该提交已被 DAB 关闭，仅作历史记录）。它也是第一个带 **WSL/Docker 数据面**的场景（`dab-tools`：只读 `query_db` + 沙箱 `execute_python`），并产生了 benchmark governance 观察（[issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)）。
+> **定位**：把 TSM（三级语义建模）+ DLR 用到**外部、多数据库的数据分析基准**——DataAgentBench（DAB）：12 个数据集 / 54 题 / 9 个领域，横跨 4 种 DBMS（SQLite、DuckDB、PostgreSQL、MongoDB），按每题自带的上游 validator 判分。本场景是两套**各自独立的建模**（不是受控对照）：**sanctioned-only base**（干净三层、一轮建模：L1 只从 `db_description.txt` 建模，L2 35 条全为官方描述复述，L3 只有通用 `sop_base.md`、无题级注记）与 **tuned**（另一套建模：旧 L1/L2/sop_base + 54 条题级注记 `sop.md`；PR 未获接收——DAB 不再接收 tuned 提交；结果保留）。它也是第一个带 **WSL/Docker 数据面**的场景（`dab-tools`：只读 `query_db` + 沙箱 `execute_python`），并产生了 benchmark governance 观察（[issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)）。
 > **规范与原则**（LE / PE / ARCS / PAS、建模规则与自检）：[docs/03-design.zh.md](../../docs/03-design.zh.md)；
 > 场景包约定（目录布局、换场景清单）：[docs/04-application.zh.md](../../docs/04-application.zh.md)。
 
@@ -24,7 +24,7 @@
 
 - **每次试验都算数**：失败一并计入，不做试验挑选或 best-of-five（旧 tuned 提交 5 轮 × 54 题 = 270 条；clean base 1 轮 = 54 条）；
 - **Hints = Yes**：`db_description_withhint.txt` 不逐字注入；L2 的 35 条都是 `db_description.txt` / `db_description_withhint.txt` 官方描述的复述（DAB rubric 把重述 hint 计为使用 hints）；
-- **两套独立的建模（非受控对照）**：sanctioned-only base（干净三层、一轮建模：L1/L2 仅官方描述重排 + 通用 `sop_base`）与 tuned（另一套建模：旧 L1/L2/sop_base + 54 条题级 `sop.md`；该 tuned 提交已被 DAB 关闭，仅作历史记录）；
+- **两套独立的建模（非受控对照）**：sanctioned-only base（干净三层、一轮建模：L1/L2 仅官方描述重排 + 通用 `sop_base`）与 tuned（另一套建模：旧 L1/L2/sop_base + 54 条题级 `sop.md`；PR 未获接收，结果保留）；
 - **作答通道**：只有 `return_answer` 算数——不调工具、只在正文里写答案记作失败。
 
 ## 2. 建模方式（原材料 → 三层）
@@ -62,7 +62,7 @@
 | 建模 | 结果 | 备注 |
 |---|---|---|
 | **Sanctioned-only base**（干净三层，一轮建模；1 轮 × 54 题） | **macro Pass@1 0.7567** · raw 43/54（79.6%） | L1 只从 `db_description.txt` 建模；L2 35 条复述官方描述；L3 只有通用 `sop_base`（无题级注记）；不超出官方输入。≈ 同模型裸基线（#176 FinDA 0.7530 · #144 data-agent 74.2%） |
-| Tuned（**另一套**建模：旧 L1/L2/sop_base + `sop.md` 54 条题级注记；5 轮） | macro Pass@1 0.9792 · raw 265/270（0.9815） | **提交已关闭**——[PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)（DAB 不再接收 tuned 提交）；保留作历史记录：5 轮全 0.9792，仅 `agnews:3` 失败（5/5，0.3% 数值差：335.636 vs gold 336.636） |
+| Tuned（**另一套**建模：旧 L1/L2/sop_base + `sop.md` 54 条题级注记；5 轮） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | 结果保留；提交未获接收只是因为 DAB 不再接收 tuned 提交（[PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) 已关）：5 轮全 0.9792，仅 `agnews:3` 失败（5/5，0.3% 数值差：335.636 vs gold 336.636） |
 
 Clean base 逐数据集 Pass@1（1 轮）：
 
@@ -83,7 +83,7 @@ Clean base 逐数据集 Pass@1（1 轮）：
 | **Macro（分层）** | **54** | **0.7567** |
 
 - 11 道错题集中在 gold 欠定处（如 PANCANCER_ATLAS q1 代码 vs 名称、DEPS_DEV_V1 q1 `>` 名称、GITHUB_REPOS q1 分母、agnews 分类、stockmarket 名称匹配、yelp 日期解析）；
-- 榜单提交（均已被 DAB 关闭；agent "TSM (DLR) Core + DSH"，team `DLR Proj`）：base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179)（§2.2 规则泄漏）· tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)（不再接收 tuned）；
+- 榜单提交（agent "TSM (DLR) Core + DSH"，team `DLR Proj`）：base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179)（§2.2 规则泄漏，已关闭）· tuned [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)（DAB 不再接收 tuned，未获接收）；
 - 提交包（答案 JSON、轨迹、知识包、校验和；旧提交留档）：[`submission/base/`](submission/base/) · [`submission/tuned/`](submission/tuned/)；
 - benchmark governance 观察（干净语义层 ≈ 同模型基线；PR #178 trace 的 review-driven answer hedging；欠定 gold）：[issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)。
 
@@ -144,7 +144,7 @@ agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发
 
 > 与 §3 同源。
 
-| 指标 | Sanctioned-only base（一轮） | Tuned（历史记录，提交已关闭） |
+| 指标 | Sanctioned-only base（一轮） | Tuned（另一套建模；PR 未获接收） |
 |---|---:|---:|
 | macro Pass@1（分层） | 0.7567 | 0.9792 |
 | raw 通过率 | 43/54（0.7963） | 265/270（0.9815） |

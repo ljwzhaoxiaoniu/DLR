@@ -18,7 +18,7 @@
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | 场景包 —— Cloud-OpsBench（K8s 根因诊断，754 例）：三层源 + 上游评分器适配 + 跑批结果。全量 754 例 **JRA 753/754（99.87%）** |
 | `scenarios/bizagentbench/` · [`tsm-scenario-bizagentbench`](https://www.npmjs.com/package/tsm-scenario-bizagentbench) | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 44/50（88%）** |
-| `scenarios/dataagentbench/` · [`tsm-scenario-dataagentbench`](https://www.npmjs.com/package/tsm-scenario-dataagentbench) | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题）：三层源 + WSL/Docker 数据面 harness + 提交包。**sanctioned-only base macro 0.7567（一轮建模）· tuned 0.9792（历史记录，提交已关闭）** |
+| `scenarios/dataagentbench/` · [`tsm-scenario-dataagentbench`](https://www.npmjs.com/package/tsm-scenario-dataagentbench) | 场景包 —— DataAgentBench（多库数据分析，12 数据集 / 54 题）：三层源 + WSL/Docker 数据面 harness + 提交包。**sanctioned-only base macro 0.7567（一轮建模）· tuned 0.9792（另一套建模；PR 未获接收——DAB 不再接收 tuned）** |
 | *自带场景* | 场景层**可插拔** —— 把 `TSM_SCENARIO` 指向任意自带三层源（可选考卷）的场景包即可。换场景 checklist 见 [docs/04-application.zh.md](docs/04-application.zh.md) |
 
 <a id="benchmarks"></a>
@@ -77,7 +77,7 @@
 | 建模 | 结果 | 备注 |
 |---|---|---|
 | **Sanctioned-only base** —— 干净三层，一轮建模（1 轮 × 54 题） | **macro Pass@1 0.7567** · raw 43/54（79.6%） | L1 只从 `db_description.txt` 建模；L2 35 条全部复述官方描述；L3 只有通用 `sop_base`（无题级注记）；不超出官方输入。≈ 同模型裸基线（#176 FinDA 0.7530 · #144 data-agent 74.2%） |
-| Tuned —— **另一套**建模（旧 L1/L2/sop_base + `sop.md` 54 条题级注记，5 轮） | macro Pass@1 0.9792 · raw 265/270（0.9815） | **提交已关闭** —— [PR #180](https://github.com/ucbepic/DataAgentBench/pull/180)（DAB 不再接收 tuned 提交）；保留作历史记录（5 轮全为 0.9792；仅 `agnews:3` 差 0.3%）。其同批 base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) 因 §2.2 规则泄漏被关闭 |
+| Tuned —— **另一套**建模（旧 L1/L2/sop_base + `sop.md` 54 条题级注记，5 轮） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | 结果保留；提交未获接收只是因为 DAB 不再接收 tuned 提交（[PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) 已关）。5 轮全为 0.9792；仅 `agnews:3` 差 0.3%。其同批 base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) 因 §2.2 规则泄漏被关闭 |
 
 *两行是两套独立的建模尝试，不是一组受控对照。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。clean base 结果：`scenarios/dataagentbench/results/base-clean/r1/`。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。untuned-only 制度下的 benchmark governance 观察（干净语义层 ≈ 同模型基线；PR #178 trace 的 review-driven answer hedging；欠定 gold）：[DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)。*
 
@@ -201,7 +201,7 @@ TSM Core Service（TypeScript）：LanceDB（向量）+ ONNX 编码器（进程�
 
 包内还有：`eval/questions.jsonl`（考卷——一行一题 `{question, expected, source}`；74 处缺陷裁定题的答案键取 L3 节口径，其余取 gold）、`results/<轮次>/`（跑批留档）、`fixtures/`（verify 套件对照真值）、`DETAIL.md` + `DETAIL/<库>.md`（台账）。
 
-现有场景四个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。**`dataagentbench`**：DataAgentBench —— 12 个多库数据集 / 54 题，**sanctioned-only base macro 0.7567**（一轮建模；≈ 同模型裸基线）· **tuned 0.9792**（另一套建模；提交已关闭）· 治理观察见 [#186](https://github.com/ucbepic/DataAgentBench/issues/186)。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench 提交包](scenarios/dataagentbench/submission/)。
+现有场景四个 —— **`birdminidev`**：BIRD mini-dev，11 库 / 500 题全部跑完并判定，**500/500**（✅ 426 + 🔁 74 数据集缺陷裁定；零错误）；每题 token 中位 ≈ 5.6 万（均值 7.3 万），约 6 步 / 10 次工具调用。**`cloudopsbench`**：Cloud-OpsBench —— 754 例 K8s 根因诊断，**JRA 753/754（99.87%）**。**`bizagentbench`**：BizAgentBench —— 50 例支付运营，**strict 44/50（88%）**。**`dataagentbench`**：DataAgentBench —— 12 个多库数据集 / 54 题，**sanctioned-only base macro 0.7567**（一轮建模；≈ 同模型裸基线）· **tuned 0.9792**（另一套建模；PR 未获接收——DAB 不再接收 tuned）· 治理观察见 [#186](https://github.com/ucbepic/DataAgentBench/issues/186)。台账：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench 提交包](scenarios/dataagentbench/submission/)。
 
 换场景：把服务指向另一个包（`TSM_SCENARIO=<路径>`）、重建，按 [docs/04-application.zh.md](docs/04-application.zh.md) 的 checklist 走。
 
