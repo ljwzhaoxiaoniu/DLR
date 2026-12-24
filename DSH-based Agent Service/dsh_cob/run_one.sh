@@ -130,7 +130,7 @@ MCP_URL="${TSM_MCP_URL:-http://127.0.0.1:28796/mcp/$SYS_DIR}"
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
   (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$MCP_URL" \
     --expect-tools state_model_query,dlr_search_consensus,dlr_search_sop --exact-tools --expect-scenario cloudopsbench) \
-    || { echo "[ERR] COB 语义后端不可达或工具面不符（期望 dlr-state 3 工具）: $MCP_URL —— 先跑 dsh_cob/scripts/start_backend.sh" >&2; exit 4; }
+    || { echo "[ERR] COB 语义后端不可达或工具面不符（期望 state profile 3 工具）: $MCP_URL —— 先跑 dsh_cob/scripts/start_backend.sh" >&2; exit 4; }
   BENCH_OK=0
   for t in 1 2 3; do
     (cd "$TSM_DIR" && npx tsx src/verify/precheck.ts "$BENCH_URL") && { BENCH_OK=1; break; }
