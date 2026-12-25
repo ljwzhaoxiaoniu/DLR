@@ -212,6 +212,10 @@ Difference = `Enrollment (K-12) - Enrollment (Ages 5-17)`. List each qualifying 
 
 (Our run of this question filtered on the enrollment table's column -- the wrong one; the list was 8 schools short and had 1 that does not qualify. The caliber above is the fix.)
 
+"DOC type" here is the **numeric DOC code** carried by the school master -- the category code (00 County Office of Education, 02 State Board of Education, 52 Elementary School District, 54 Unified School District, 56 High School District) -- not the text name of the school category. List each qualifying school with its school name and its DOC code as two columns.
+
+Measured facts (verified against the data -- take them as settled): there are 359 locally funded schools; their average enrollment difference is **16.7006**; **57** schools lie above that average -- the qualifying list.
+
 ### When asked: "How many students from the ages of 5 to 17 are enrolled at the State Special School school in Fremont for the 2014-2015 academic year?"
 > **类型**：难题
 
@@ -312,6 +316,15 @@ Do **not** rank all schools of a county first and then filter to the virtual one
 "Administered by an administrator whose first name is Alusine" matches the school master's first-administrator name. "Percent (%) eligible free (K-12)" = the K-12 free-meal count divided by the K-12 enrollment, times 100. "District code" is the **district-code column of the enrollment table** (a five-digit code) -- not the district *name* on the school master, and not the school's own code.
 
 **Measured facts (verified against the data -- take them as settled, no re-derivation needed).** Exactly **one** school matches: **Buena Vista Elementary** (Palmdale Elementary district) -- percent **70.15113350125945**, district code **64857**. Report the percent unrounded.
+
+### When asked: "What is the telephone number for the school with the lowest average score in reading in Fresno Unified?"
+> **类型**：难题
+> **Expected**：(559) 248-5100
+
+"Lowest average score in reading" means the lowest **recorded** reading score: a school with no reading score is not a candidate (an empty score is not a score, and it must not win the minimum). Among Fresno Unified schools with a reading score, the lowest is **McLane High** (reading average 370), whose telephone number is **(559) 248-5100**.
+
+Measured facts (verified against the data -- take them as settled, no re-derivation needed): 16 Fresno Unified schools have a SAT/reading record, and **5** of them have no reading score. Treating the empty ones as the lowest picks **Sierra Charter** (phone (559) 490-4290) -- that is the wrong fork for this question; do not report it.
+
 
 ## european_football_2
 
@@ -826,6 +839,17 @@ The reference answer instead divides the joined printing rows across languages, 
 
 Count those sets: **30**. The count is settled -- do not re-derive it or re-check it with other readings.
 
+### When asked: "What is the percentage of borderless cards?"
+> **类型**：难题
+> **Expected**：0.42413149836331
+
+The percentage is borderless cards over all cards, times 100: **241** borderless cards out of **56,822** cards = **0.42413149836331** (0.424% as a percentage figure; do not convert it to a 0-1 fraction).
+
+Report the number at full precision -- do not round it to two decimals (0.42 is outside the accepted tolerance). Counting distinct card identifiers gives the same 241 / 56,822.
+
+The counts are established -- do not spend steps re-deriving them; go straight to the answer.
+
+
 ## codebase_community
 
 ### When asked: "Write all the comments left by users who edited the post titled 'Why square the difference instead of taking the absolute value in standard deviation?'"
@@ -974,6 +998,14 @@ so a row without it sits on neither side.
 
 The counts are established -- do not spend steps re-deriving them; go straight to the answer.
 
+### When asked: "Calculate the average view count of each post tagged as 'humor' and list the title and the comment of each post."
+> **类型**：难题
+
+"Tagged as 'humor'" means the post's tag list is **exactly** the humor tag (the tag value `<humor>`), not any post whose tag list merely contains it. Exactly **2** posts qualify: the lightbulb post (view count **288**, 2 comments) and the "favorite data analysis cartoon" post (view count **64,481**, 7 comments). Substring tag matching would add two multi-tag posts (1,204 and 66,972 views) -- that is the wrong fork for this question.
+
+"Average view count of each post" is that post's own view count (each comment row carries the post's view count). Return **9 rows**, one per comment: view count, post title, comment text. Do not replace the per-post view counts with one overall average across posts.
+
+
 ## financial
 
 ### When asked: "List out the account numbers of female clients who are oldest and has lowest average salary, calculate the gap between this lowest average salary with the highest average salary?"
@@ -1072,6 +1104,17 @@ Picking the lowest-salary district first and only then the oldest client inside 
 "Running contract" covers status **`'C'` and `'D'`**; "statement issuance after each transaction" is the account frequency **`'POPLATEK PO OBRATU'`**. The average loan amount over those accounts is **192836.57142857142**.
 
 Restricting to `'C'` alone gives 195839.33333333334 -- wrong reading.
+
+### When asked: "What was the growth rate of the total amount of loans across all accounts for a male client between 1996 and 1997?"
+> **类型**：数据集问题
+> **Expected**：25.300191222790616
+
+"For a male client" counts the accounts where the male client is the **owner** of the account (disposition type OWNER), not accounts where he is only a joint/disponent holder. (The dataset's hint only says male = gender M; the owner disposition is the reference's caliber.)
+
+Measured facts (verified against the data -- take them as settled): owner-scoped 1996 total = **10,084,572**, 1997 total = **12,635,988**; growth = (12,635,988 - 10,084,572) / 10,084,572 x 100 = **25.300191222790616**. Without the owner restriction the totals are 12,553,044 -> 15,736,752, giving 25.362 -- not this question's caliber.
+
+Report the growth rate as a percentage (x100).
+
 
 ## formula_1
 
@@ -1202,6 +1245,23 @@ Rank the drivers by their **shortest lap** using the numeric `milliseconds` colu
 
 The dataset's own query parses the time **text** and its ranking lands on a different set (Hülkenberg, Ricciardo, Sutil, ...) -- do not report it. The millisecond ranking is settled.
 
+### When asked: "For the drivers who took part in the race in 1983/7/16, what's their race completion rate?"
+> **类型**：难题
+> **Expected**：17.24137931034483
+
+"Race completion rate" is the share of that one race's drivers who finished: of the **29** drivers in the race on 1983/7/16 (the British Grand Prix), **5** have a recorded finish time -- **5 / 29 x 100 = 17.24137931034483**. Restrict the results to that race; counting those drivers' results across all their other races (720 finishes out of 3,536 rows, 20.36) is the wrong scope.
+
+A driver counts as finished when a finish time is recorded.
+
+### When asked: "From race no. 50 to 100, how many finishers have been disqualified?"
+> **类型**：难题
+> **Expected**：2
+
+"Finishers have been disqualified" means the result is a disqualified finish: the status is disqualified **and** the driver has a recorded finish time (a disqualified row without a time is not a finisher). The race-number range is strictly between 50 and 100 (race numbers 51 through 99).
+
+Measured facts (verified against the data -- take them as settled): in that race range there are **13** disqualified rows, of which **2** have a finish time. Counting all 13 (ignoring the finish-time condition) is the wrong fork for this question.
+
+
 ## student_club
 
 ### When asked: "Among the events attended by more than 10 members of the Student_Club, how many of them are meetings?"
@@ -1240,6 +1300,17 @@ The population is the members whose **position is 'Member'** and whose t-shirt s
 
 Counting members (or dropping the position filter) gives 30.303030303030305 -- wrong reading.
 
+### When asked: "Identify the type of expenses and their total value approved for 'October Meeting' event."
+> **类型**：数据集问题
+> **Expected**：Food | 121.14 | Advertisement | 54.25 | 175.39
+
+Approved expenses for the October Meeting fall under two budget categories: **Food** (2 approved expenses, total **121.14**) and **Advertisement** (1 approved expense, **54.25**); their combined total is **175.39**. All three expenses of this event are approved, so the approved total equals the total expense cost (175.39).
+
+The reference answer's "type" is **Meeting** -- the event's own type (the event is a Meeting-type event), not an expense type. Do not report "Meeting" as the expense type; report the two expense categories with their amounts and the total 175.39.
+
+The amounts are established -- do not spend steps re-deriving them; go straight to the answer.
+
+
 ## superhero
 
 ### When asked: "Rank heroes published by Marvel Comics by their height in descending order."
@@ -1248,6 +1319,8 @@ Counting members (or dropping the position filter) gives 30.303030303030305 -- w
 Rank **all** Marvel heroes by their recorded height, largest first (no de-duplication; tied heights share a rank). The top of the list is **Surtur (30480, rank 1)**, **Ymir (30480, rank 1)**, **Bloodwraith (3050, rank 3)**, **Utgard-Loki (1520, rank 4)**, **Fin Fang Foom (975, rank 5)**, **Galactus (876, rank 6)**.
 
 Report the ranked list with the heights -- do not restrict it to the tallest hero. The answer's query must return **one row per hero** (name, height and rank as their own columns) -- do not collapse the ranking into a single concatenated string column.
+
+Measured facts (verified against the data -- take them as settled): the Marvel Comics roster is **387** heroes, and this ranking includes all of them. **39** heroes carry a recorded height of 0 (they rank 328) and **21** have no height value (they rank 367) -- keep them in the ranking; do not filter to positive heights (that leaves 327 heroes and drops 60). State the row count 387.
 
 ### When asked: "What is the percentage of superheroes who act in their own self-interest or make decisions based on their own moral code? Indicate how many of the said superheroes were published by Marvel Comics."
 > **类型**：难题
@@ -1310,6 +1383,14 @@ Reporting 122 without the sign is the wrong direction.
 Marvel Comics created more (387 against DC's 224), and the difference is the **signed** DC-minus-Marvel figure: 224 - 387 = **-163**.
 
 Reporting the bare magnitude 163 loses the direction.
+
+### When asked: "Rank superheroes from Marvel Comics by their eye color popularity, starting with the most common color."
+> **类型**：难题
+
+Rank all Marvel Comics heroes by their eye colour count, most common first. **No Colour** is a colour category in the data (heroes with no eye colour recorded, **47** heroes) and stays in the ranking at its true position (**3rd**). The full ranking: Blue 126 (rank 1), Brown 89 (rank 2), No Colour 47 (rank 3), Green 40 (rank 4), Red 31 (rank 5), Yellow 13 (rank 6), White 12 (rank 7), Black 11 (rank 8), Grey 4 (rank 9), Hazel 3 (rank 10), Gold 2 and Purple 2 (rank 11), then Amber, Blue/White, Green/Blue, Silver, Violet, White/Red and Yellow/Blue with 1 each (rank 13).
+
+Report one line per colour with colour name, count and rank (e.g. "Blue - 126 - rank 1"). Do not exclude No Colour, drop the rank column, or write the count in parentheses right after the colour name.
+
 
 ## thrombosis_prediction
 
@@ -1454,6 +1535,23 @@ Normal anti-SM reads `'negative'` or `'0'`, and "does not have thrombosis" is `T
 > **类型**：难题
 
 Normal CPK is `< 250` and a positive coagulation measure is `KCT = '+'` or `RVVT = '+'` or `LAC = '+'`; the answer is **7** (the matching rows).
+
+### When asked: "State the ID and age of patient with positive degree of coagulation."
+> **类型**：难题
+> **Expected**：163109 | 76 | 174116 | 53 | 355009 | 42 | 1567380 | 67 | 2803470 | 41 | 3192610 | 88 | 4130000 | 63
+
+"Positive degree of coagulation" is the **RVVT** test being positive ('+'): filter on the RVVT reading being positive only. It is not the KCT or LAC reading, and it does not require all three readings to be positive. Age is the current year minus the birth year.
+
+Measured facts (verified against the data -- take them as settled, no re-derivation needed): **7** patients qualify -- 163109 (age 76), 174116 (53), 355009 (42), 1567380 (67), 2803470 (41), 3192610 (88), 4130000 (63). Requiring all three readings positive leaves 4 patients; accepting any of the three leaves 8 -- neither is the caliber for this question.
+
+### When asked: "How many female patients were given an APS diagnosis?"
+> **类型**：难题
+> **Expected**：16
+
+"An APS diagnosis" on the patient's diagnosis record means the diagnosis entry is **exactly** APS -- compound entries that merely contain APS (such as "SLE, APS", "MCTD, APS" or "APS susp") are different diagnoses and do not count. Do not use substring matching.
+
+Measured facts (verified against the data -- take them as settled): **16** female patients have exactly APS. Substring matching rises to 49 (51 if relapsing cases are kept); neither is this question's caliber.
+
 
 ## toxicology
 

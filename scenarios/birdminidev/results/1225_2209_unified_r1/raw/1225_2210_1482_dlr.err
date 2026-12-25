@@ -1,0 +1,4 @@
+dsh: warning: 2 entries did not activate
+agent-team (@deepseek-ai/dsh-agent-team): pending (waiting for service: subagents)
+tool-agent-team (@deepseek-ai/dsh-tool-agent-team): pending (waiting for services: agentTeams, subagents)
+[llm-deepseek-api-key] model listing from https://api.deepseek.com/models failed (LlmError: DeepSeek model listing request to https://api.deepseek.com/models timed out after 5000 ms); using the bundled catalog

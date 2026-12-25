@@ -1,0 +1,4 @@
+dsh: warning: 2 entries did not activate
+agent-team (@deepseek-ai/dsh-agent-team): pending (waiting for service: subagents)
+tool-agent-team (@deepseek-ai/dsh-tool-agent-team): pending (waiting for services: agentTeams, subagents)
+[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)
