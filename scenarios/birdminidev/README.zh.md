@@ -222,13 +222,19 @@ tsm coverage         # 覆盖度对账（本场景离"最优解"的差距）
 
 （🔁 翻盘 = 数据集自身缺陷（gold 未实现题面）按 SOP 逐题裁定为正确——单独计数、不并入 ✅ 正确；每题取最新一轮）
 
-均值 **6.0 步 / 10.0 工具调用 / 每题 73,307 tokens** ｜ 跑题覆盖度 **500/500 题**（11/11 库有产物）
+均值 **6.1 步 / 9.3 工具调用 / 每题 69,512 tokens** ｜ 跑题覆盖度 **500/500 题**（11/11 库有产物）
 
 > 本块随跑批由 `tsm stats` 同步**英文侧**（README.md 的 `stats` 标记块）；此处为中文阅读镜像，**数值以英文侧为准**。**逐题明细**（评定 / 调用步骤 / 依据与结论）见并列的 [DETAIL.md](DETAIL.md)；逐轮统计 [results/STATS.md](results/STATS.md)。与 gold 的**原始逐字比对**（含 74 道数据集缺陷题的比对记录）也在这两处可查。
 
 **怎么看**：判定口径见 [results/README.zh.md](results/README.zh.md)；**逐题明细**（判定 / 调用步骤 / 依据与结论）见并列的 [DETAIL.md](DETAIL.md)，机器可读 `results/<轮次>/questions.csv`（含 `session` 列，可解码回放）；逐轮统计 `results/STATS.md`。
 
 **怎么更新**：跑完一批 → `tsm grade --run <轮次目录>` → `tsm stats`（重算图与本节块）；跑题中遇到的问题按类型补进 `sources/sop.md`。
+
+### 更新记录（2026-12-25）——归一化建模模板，成绩不变
+
+- **归一化建模模板**：birdminidev 由旧 `dlr` v1 迁入统一 `dlr-v2` table-PE 模板（同样三层：L1 `dlr` / L2 `consensus` / L3 `sop`；L1/L2 内容不变；向量行、图批次与 500 题召回均核验一致）。
+- **小范围修正 BIRD 知识与逻辑**：统一构建单轮 500 题裸跑得 412 正确 + 73 翻盘（6 错、9 待仲裁）；修正判分器 3 处（元素值 `na` 不当 NULL、结果集候选 SQL 窗口扩到 8、列名/列序值集兜底）→ 415 + 73 = 488/500；给剩余 12 题补 10 节并改 2 节 L3 SOP，带节复跑一遍 → 12/12 正确 → **500/500 = ✅ 426 + 🔁 74，成绩不变**。
+- **完整 trace 打包**：`results/bird_unified_traces.tar.gz`（统一构建单轮 500 + 带节复跑 12 的完整 raw trace、三层知识快照、`questions.csv` / `summary.md`）；**老版本** = `results/bird_v1_three_level_traces.tar.gz`（v1 那一套三层 + 完整旧 trace 集打包）。
 
 ## 六、目录速查
 

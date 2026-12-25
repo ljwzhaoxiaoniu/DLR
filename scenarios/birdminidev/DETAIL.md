@@ -51,9 +51,9 @@
 
 | 指标 | 值 |
 |---|---|
-| token 平均 / 中位 | 73,307 / 55,898 |
-| token 最低 / 最高 | 26,925 / 689,012 |
-| 步数均值 / 工具调用均值 | 6 / 10 |
+| token 平均 / 中位 | 69,512 / 60,507 |
+| token 最低 / 最高 | 32,466 / 295,824 |
+| 步数均值 / 工具调用均值 | 6 / 9 |
 
 > **口径**：本文档汇总按**去重题数**计（同题多轮取**最新一轮**的判定/评定）——与 [results/STATS.md](results/STATS.md) 的**按次数**分布会不同（重跑过或跑挂过的题，那边会多计一次）。仅覆盖已跑轮次，勿外推为全数据集结论。token = input + cache_read + output（不含 CoT 的 reasoning 分项由 harness 单独计）。
 
@@ -125,17 +125,17 @@
 
 | 数据库 | 已跑 | ✅ 正确 | 🔁 翻盘 | ❌ 错误 | ⚠️ 待仲裁 | token 中位 |
 |---|---|---|---|---|---|---|
-| [california_schools](DETAIL/california_schools.md) | 30 | 29 | 1 | 0 | 0 | 66,005 |
-| [card_games](DETAIL/card_games.md) | 52 | 40 | 12 | 0 | 0 | 60,552 |
-| [codebase_community](DETAIL/codebase_community.md) | 49 | 41 | 8 | 0 | 0 | 47,901 |
-| [debit_card_specializing](DETAIL/debit_card_specializing.md) | 30 | 18 | 12 | 0 | 0 | 43,973 |
-| [european_football_2](DETAIL/european_football_2.md) | 51 | 37 | 14 | 0 | 0 | 60,026 |
-| [financial](DETAIL/financial.md) | 32 | 26 | 6 | 0 | 0 | 64,174 |
-| [formula_1](DETAIL/formula_1.md) | 66 | 59 | 7 | 0 | 0 | 61,576 |
-| [student_club](DETAIL/student_club.md) | 48 | 47 | 1 | 0 | 0 | 54,420 |
-| [superhero](DETAIL/superhero.md) | 52 | 51 | 1 | 0 | 0 | 45,861 |
-| [thrombosis_prediction](DETAIL/thrombosis_prediction.md) | 50 | 44 | 6 | 0 | 0 | 88,615 |
-| [toxicology](DETAIL/toxicology.md) | 40 | 34 | 6 | 0 | 0 | 45,684 |
+| [california_schools](DETAIL/california_schools.md) | 30 | 29 | 1 | 0 | 0 | 76,854 |
+| [card_games](DETAIL/card_games.md) | 52 | 40 | 12 | 0 | 0 | 74,347 |
+| [codebase_community](DETAIL/codebase_community.md) | 49 | 41 | 8 | 0 | 0 | 53,328 |
+| [debit_card_specializing](DETAIL/debit_card_specializing.md) | 30 | 19 | 11 | 0 | 0 | 49,287 |
+| [european_football_2](DETAIL/european_football_2.md) | 51 | 37 | 14 | 0 | 0 | 62,484 |
+| [financial](DETAIL/financial.md) | 32 | 26 | 6 | 0 | 0 | 73,431 |
+| [formula_1](DETAIL/formula_1.md) | 66 | 59 | 7 | 0 | 0 | 66,990 |
+| [student_club](DETAIL/student_club.md) | 48 | 46 | 2 | 0 | 0 | 57,005 |
+| [superhero](DETAIL/superhero.md) | 52 | 51 | 1 | 0 | 0 | 58,517 |
+| [thrombosis_prediction](DETAIL/thrombosis_prediction.md) | 50 | 44 | 6 | 0 | 0 | 73,724 |
+| [toxicology](DETAIL/toxicology.md) | 40 | 34 | 6 | 0 | 0 | 48,480 |
 
 ## 数据集缺陷与裁定（SOP 条目缘由）
 
@@ -159,7 +159,7 @@
 | q639 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Based on posts posted by Community, calculate the percentage | The fraction puts **one set of posts** on both sides: the posts that use the R language, among the posts that account posted. That account o |
 | q640 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Calculate the difference in view count from post posted by M | "The posts posted by an author" are the posts that author owns, and a post's view count is the count the post itself records -- counted once |
 | q672 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Among the users located in United Kingdom, how many users wh | The question counts **users**, and "a favorite amount of 4 or more" is a post's own favorite count (not a sum across the user's posts). Of t |
-| q682 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Which is the most valuable post in 2010? Please give its id | "Most valuable" is the post carrying the largest **FavoriteCount**, and "in 2010" is the **post's own** creation year (the evidence reads MA |
+| q682 | codebase_community | ⚠️ UNCERTAIN | 🔁 翻盘 | 数据集问题 | Which is the most valuable post in 2010? Please give its id | "Most valuable" is the post carrying the largest **FavoriteCount**, and "in 2010" is the **post's own** creation year (the evidence reads MA |
 | q683 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | What is the percentage of posts whose owners had a reputatio | "In 2011" scopes the whole question -- the posts of that year, and among them the share whose owner's reputation is over 1000. That year has |
 | q710 | codebase_community | ❌ FAIL | 🔁 翻盘 | 数据集问题 | In posts with 1 comment, how many of the comments have 0 sco | "In posts with 1 comment" picks the posts whose **recorded comment count** is exactly 1 -- not the posts that merely happen to have one comm |
 | q1473 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 | What was the average monthly consumption of customers in SME | Consumption is recorded customer-month by customer-month: every recorded figure is already one customer's consumption for one month. So "ave |
@@ -168,7 +168,6 @@
 | q1490 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 · 难题 | How many percent of LAM customer consumed more than 46.73? | "Percent of customers" is counted **per customer**, not per customer-month record. One customer = one unit in both the numerator and the den |
 | q1498 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 | What is the highest monthly consumption in the year 2012? | Consumption is recorded customer-month by customer-month, and each recorded figure is already one customer's monthly consumption. So the yea |
 | q1500 | debit_card_specializing | ⚠️ UNCERTAIN | 🔁 翻盘 | 数据集问题 | Please list the product description of the products consumed | The individual-purchase records are only a **four-day sample**: they cover 2012-08-23 through 2012-08-26, and nothing else. Any month outsid |
-| q1501 | debit_card_specializing | ⚠️ UNCERTAIN | 🔁 翻盘 | 数据集问题 | Please list the countries of the gas stations with transacti | Same sample-window fact: the individual-purchase records cover only 2012-08-23~26, so no purchases took place in June 2013, and the truthful |
 | q1505 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Among the customers who paid in euro, how many of them have | "Of them" means **customers**: count each Euro customer once, however many months cross the threshold. The condition is on a monthly figure |
 | q1525 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 | What is the percentage of the customers who used EUR in 2012 | "Percentage of customers" = **customers**, not transactions: one customer counts once, in both the numerator and the denominator, and both a |
 | q1526 | debit_card_specializing | ❌ FAIL | 🔁 翻盘 | 数据集问题 · 难题 | For the customer who paid 634.8 in 2012/8/25, what was the c | "paid 634.8" identifies the customer through a single purchase of that amount on that date -- a purchase-level condition, not a monthly tota |
@@ -202,6 +201,7 @@
 | q963 | formula_1 | ❌ FAIL | 🔁 翻盘 | 数据集问题 | How many French drivers who obtain the laptime less than 02: | Count **drivers**, not lap records: **9** French drivers hold a lap under two minutes (compare the time numerically, e.g. `milliseconds < 12 |
 | q1011 | formula_1 | ⚠️ UNCERTAIN | 🔁 翻盘 | 数据集问题 | Which top 20 driver created the shortest lap time ever recor | Rank the drivers by their **shortest lap** using the numeric `milliseconds` column and take the top twenty; the first eight are Lewis Hamilt |
 | q1322 | student_club | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Among the events attended by more than 10 members of the Stu | A meeting is an event with `type = 'Meeting'`; "attended by more than 10 members" means more than ten attendance rows. **Four** meetings qua |
+| q1404 | student_club | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Identify the type of expenses and their total value approved | Approved expenses for the October Meeting fall under two budget categories: **Food** (2 approved expenses, total **121.14**) and **Advertise |
 | q772 | superhero | ❌ FAIL | 🔁 翻盘 | 数据集问题 | List the eyes, hair and skin colour of all female superheroe | List the **colour names**, one row per hero: **Buffy** (eyes Green, hair Blond, skin No Colour), **Elastigirl** (Brown, Brown, No Colour), * |
 | q1152 | thrombosis_prediction | ❌ FAIL | 🔁 翻盘 | 数据集问题 | What is the ratio of outpatient to inpatient followed up tre | The question asks the ratio of **outpatient to inpatient** among SLE patients, so the outpatient count sits on top: 84 / 110 = **0.763636363 |
 | q1205 | thrombosis_prediction | ❌ FAIL | 🔁 翻盘 | 数据集问题 | Was the patient with the number 57266's uric acid within a n | Patient 57266 is male with UA readings 6.2 and 5.4 -- both **within** the normal male range (UA <= 8.0). The answer must carry the dataset's |

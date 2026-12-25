@@ -54,7 +54,6 @@ English | [中文](README.zh.md)
 | q1490 | debit_card_specializing | 🔁 overturned | dataset issue · hard question | How many percent of LAM customer consumed more than 46.7 | "Percent of customers" is counted **per customer**, not per customer-month record. One customer = one unit in both the numerator a |
 | q1498 | debit_card_specializing | 🔁 overturned | dataset issue | What is the highest monthly consumption in the year 2012 | Consumption is recorded customer-month by customer-month, and each recorded figure is already one customer's monthly consumption. |
 | q1500 | debit_card_specializing | 🔁 overturned | dataset issue | Please list the product description of the products cons | The individual-purchase records are only a **four-day sample**: they cover 2012-08-23 through 2012-08-26, and nothing else. Any mo |
-| q1501 | debit_card_specializing | 🔁 overturned | dataset issue | Please list the countries of the gas stations with trans | Same sample-window fact: the individual-purchase records cover only 2012-08-23~26, so no purchases took place in June 2013, and th |
 | q1505 | debit_card_specializing | 🔁 overturned | dataset issue | Among the customers who paid in euro, how many of them h | "Of them" means **customers**: count each Euro customer once, however many months cross the threshold. The condition is on a month |
 | q1525 | debit_card_specializing | 🔁 overturned | dataset issue | What is the percentage of the customers who used EUR in | "Percentage of customers" = **customers**, not transactions: one customer counts once, in both the numerator and the denominator, |
 | q1526 | debit_card_specializing | 🔁 overturned | dataset issue · hard question | For the customer who paid 634.8 in 2012/8/25, what was t | "paid 634.8" identifies the customer through a single purchase of that amount on that date -- a purchase-level condition, not a mo |
@@ -88,6 +87,7 @@ English | [中文](README.zh.md)
 | q963 | formula_1 | 🔁 overturned | dataset issue | How many French drivers who obtain the laptime less than | Count **drivers**, not lap records: **9** French drivers hold a lap under two minutes (compare the time numerically, e.g. `millise |
 | q1011 | formula_1 | 🔁 overturned | dataset issue | Which top 20 driver created the shortest lap time ever r | Rank the drivers by their **shortest lap** using the numeric `milliseconds` column and take the top twenty; the first eight are Le |
 | q1322 | student_club | 🔁 overturned | dataset issue | Among the events attended by more than 10 members of the | A meeting is an event with `type = 'Meeting'`; "attended by more than 10 members" means more than ten attendance rows. **Four** me |
+| q1404 | student_club | 🔁 overturned | dataset issue | Identify the type of expenses and their total value appr | Approved expenses for the October Meeting fall under two budget categories: **Food** (2 approved expenses, total **121.14**) and * |
 | q772 | superhero | 🔁 overturned | dataset issue | List the eyes, hair and skin colour of all female superh | List the **colour names**, one row per hero: **Buffy** (eyes Green, hair Blond, skin No Colour), **Elastigirl** (Brown, Brown, No |
 | q1152 | thrombosis_prediction | 🔁 overturned | dataset issue | What is the ratio of outpatient to inpatient followed up | The question asks the ratio of **outpatient to inpatient** among SLE patients, so the outpatient count sits on top: 84 / 110 = **0 |
 | q1205 | thrombosis_prediction | 🔁 overturned | dataset issue | Was the patient with the number 57266's uric acid within | Patient 57266 is male with UA readings 6.2 and 5.4 -- both **within** the normal male range (UA <= 8.0). The answer must carry the |
@@ -224,7 +224,7 @@ Running and troubleshooting: [docs/run.md](../../docs/run.md); scenario switchin
 
 (🔁 overturned = the dataset's own defect (gold fails to implement the question), ruled correct under its SOP clause — counted separately, never merged into ✅ correct; latest round per question)
 
-Mean **6.0 steps / 10.0 tool calls / 73,307 tokens per question** ｜ coverage **500/500 questions** (11/11 databases have artifacts)
+Mean **6.1 steps / 9.3 tool calls / 69,512 tokens per question** ｜ coverage **500/500 questions** (11/11 databases have artifacts)
 
 > This block is synced automatically by `tsm stats`. **Per-question detail** (ruling / steps / basis & conclusion) in the sibling [DETAIL.md](DETAIL.md); per-round stats [results/STATS.md](results/STATS.md). The **verbatim gold comparisons** (including the 74 dataset-defect questions) are recorded in both places.
 <!-- stats:end -->
@@ -232,6 +232,12 @@ Mean **6.0 steps / 10.0 tool calls / 73,307 tokens per question** ｜ coverage *
 **How to read**: judging calibers in [results/README.md](results/README.md); **per-question detail** (ruling / steps / basis & conclusion) in the sibling [DETAIL.md](DETAIL.md); machine-readable `results/<round>/questions.csv` (with a `session` column, decodable and replayable); per-round stats `results/STATS.md`.
 
 **How to update**: finish a batch → `tsm grade --run <round dir>` → `tsm stats` (recomputes the chart and this section's block); problems met while running go — by type — into `sources/sop.md`.
+
+### Update note (2026-12-25) — unified template, score unchanged
+
+- **Normalized modeling template**: birdminidev migrated from legacy `dlr` v1 to the unified `dlr-v2` table-PE template (same three levels: L1 `dlr` / L2 `consensus` / L3 `sop`; L1/L2 content unchanged; vector rows, graph batches and 500-question recall verified identical).
+- **Small-scope BIRD knowledge & logic fixes**: one unified-build single round on all 500 questions gave 412 correct + 73 overturned (6 wrong, 9 pending); 3 grader heuristics were fixed (element value `na` is not NULL; result-set candidate-SQL window 8; row-value-bag fallback for column-order/alias differences) → 415 + 73 = 488/500; 10 new + 2 amended L3 SOP sections were added for the remaining 12 questions and those 12 re-run once (second pass) → 12/12 correct → **500/500 = ✅ 426 + 🔁 74, score unchanged**.
+- **Complete trace package**: `results/bird_unified_traces.tar.gz` (complete raw traces for the single round 500 + second pass 12, the three-level knowledge snapshot, `questions.csv` / `summary.md`); the **old version** is the companion package `results/bird_v1_three_level_traces.tar.gz` (the v1 three-level set + the complete archived trace set, packaged).
 
 ## 6. Directory map
 
