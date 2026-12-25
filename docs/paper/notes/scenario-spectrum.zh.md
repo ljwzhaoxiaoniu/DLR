@@ -6,7 +6,7 @@
 
 | 形态 | 场景 | 统一模板的 PE 类（现行 mapping_type） | 资产构成 | 代表结果（须按各自口径标注） |
 |---|---|---|---|---|
-| **基本库表问数** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数 | 500/500 覆盖；SOP 裁定：✅426 + 🔁74 翻盘 = 500 全部正确；均值 6.0 步 / 10.0 工具 / 73k tokens/题 |
+| **基本库表问数（带冲突资产的仲裁）** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数；**question / evidence / 数据源 / gold 四者存在冲突（且原件一律不改）** | 500/500 覆盖；评定：✅426（与 gold 一致）+ 🔁74（SOP 裁定翻盘 = 数据集缺陷认定，12 类类型学）= **500 全对，0 错 0 待仲裁**；均值 6.0 步 / 10.0 工具 / 73k tokens/题 |
 | **JSON/状态类** | `cloudopsbench`（K8s RCA） | state PE（`dlr-v2` 统一模板；旧 `dlr-state` 为读别名） | 非关系快照/观测面/日志 JSON；两系统（boutique/trainticket） | 754/754 覆盖；JRA 753/754（99.87%）· CA 753 · FA 754 · ECR 740/754；⚠ **L3 重 / L1 薄的一端：分主要靠 L3 SOP 硬堆 + AGENTS 运行态层，L1/L2 贡献有限，不作 L1/L2 价值证据**（见下） |
 | **混合（数据+API+知识）** | `bizagentbench`（支付运营） | state PE + capabilities（`dlr-v2` 统一模板 world/surface） | 改动状态的业务：404 collections / 3,121 records / 601 capabilities + 789 文档（621 可搜） | 50/50 覆盖；best-of-round strict **44/50（88%）**，G44/P48/F49，IF 4%；论文基线同模型 strict 43.3%；**旗舰证据，待干净 5 轮 trial** |
 | **多库多表** | `dataagentbench`（DAB） | table PE（`dlr-v2` 统一模板） | 12 datasets / 54 queries，SQLite/DuckDB/PostgreSQL/MongoDB 混排、跨 store join | **受控两臂：裸模型 1 轮 macro 0.7000（38/54）→ 完整三层 0.9792（5 轮，265/270），+0.2792**；sanctioned-only clean base 1 轮 0.7567 ≈ 同模型公开 untuned 基线 0.753/0.742；历史 base 0.8052（§2.2 关闭）；另作 benchmark governance（issue #186） |
@@ -42,10 +42,14 @@
 ## 四场景叙事分工（2026-12-24 定调）
 
 > 用户 2026-12-24："这样 dab 和 bird 就一样了；L1 L2 是干净的原始信息的重排，L3 sop 是对错误的补充；COB 应该是什么观点我没解释好；BIZ 应该是一个更综合的问题。"
+>
+> 用户 2026-12-25（修正 BIRD 的定位）："BIRD 的机制没必要对比裸模型，最关键的是点出：在问题、evidence、数据源之间存在冲突的时候，怎么在不改变数据源、evidence、问题、gold 之间冲突、错题的前提下，让 agent 给出正确答案。"
+>
+> **BIRD 的机制定位 = 冲突仲裁（conflict adjudication），不是裸模型对照**：BIRD mini-dev 的题里 **question / evidence（hints）/ 数据源（实际数据）/ gold** 四者互相矛盾（gold 错、evidence 笔误、evidence 与 gold 不一致、口径歧义、数据缺口……），且**四者原件一律不改**（保持数据集原始 gold/evidence）。做法：把冲突显式化并分层裁决——L1 给数据源真实事实（表/列/值域，让 agent 能看出"文档说的和库里不一样"）、L2 给领域口径、L3 SOP 给题级仲裁节（每题一节，写明该题按什么口径作答，带 `数据集问题` 标签供判分识别 🔁 翻盘），优先级 `disputes > L3 > L2 > 源字段字面`。结果：426 与 gold 一致 + **74 翻盘（14.8%，12 类缺陷类型学）** = **500/500 评定正确**、0 错 0 待仲裁、74 处全部可逐条复核。**不做裸模型对照**：gold 本身有缺陷时，按 gold 判分的裸模型臂是对着坏参照打分，口径不成立——要证的是"冲突下的正确答案"，不是"对裸模型的增益"（那由 DAB 的受控两臂承担）。
 
 | 场景 | 形态 | 在论文里的观点 / 角色 |
 |---|---|---|
-| `birdminidev` | `dlr-v2` table PE（库表问数，单库） | **与 DAB 同一模式**：L1/L2 = 干净的原始信息重排（稳定得分的来源）；L3 SOP = 对错误的补充（74 道翻盘） |
+| `birdminidev` | `dlr-v2` table PE（库表问数，单库） | **冲突仲裁**（不改 question/evidence/数据源/gold）：L1/L2 给源事实与口径、L3 题级仲裁；426 + 74 翻盘 = 500 全对（与 DAB 同为表级问数线，但 DAB 管泛化+受控增益，bird 管冲突下的正确性） |
 | `dataagentbench` | `dlr-v2` table PE（多库多表） | **同上模式**：裸模型 1 轮 0.7000 → 完整三层 0.9792（+27.9pp）；clean base（0.7567）≈ 同模型基线；11 道错题在 gold 欠定处 → 只给错题 / 不稳定题补 SOP；另作 benchmark governance（#186） |
 | `cloudopsbench` | `dlr-v2` state PE（状态 / 观测面 JSON） | **形态完备 + 层重随 workload 跷跷板**（拟定观点，见下） |
 | `bizagentbench` | `dlr-v2` state PE + capabilities（world/surface：数据 + API + 知识） | **更综合的问题**：数据 + API 能力 + 知识（语义层整体替换文档 KB）+ 改状态长程任务 + 确定性 G/P/F；三层 + 运行态层协同，旗舰 |
