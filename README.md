@@ -72,14 +72,17 @@ Four external benchmarks, all run end-to-end under this architecture (every case
 
 **DataAgentBench — multi-database data analysis · 12 datasets · 54 queries** · scenario [`dataagentbench`](scenarios/dataagentbench/)
 
-Two separate modeling sets (not a controlled pair, not incremental):
+Two separate modeling sets (not a controlled pair, not incremental) plus a bare control arm (same harness, no semantic layer; 1 round):
 
 | Modeling set | Result | Notes |
 |---|---|---|
+| **Bare control** — same harness, **no semantic layer** (1 round × 54 queries) | **macro Pass@1 0.7000** · raw 38/54 (70.4%) | `DAB_BARE=1 DAB_HINTS=1`: instructions = role + official `db_description.txt` + `db_description_withhint.txt`; only `dab-tools` (`query_db` / `execute_python`), no semantic backend. 1 round, all 54 trials valid. Same band as the public same-model untuned baselines (#176 FinDA 0.7530 · #144 data-agent 74.2%) and the sanctioned-only base |
 | **Sanctioned-only base** — clean 3-layer, one-round modeling (1 round × 54 queries) | **macro Pass@1 0.7567** · raw 43/54 (79.6%) | L1 modeled from `db_description.txt` only; L2 35 entries restating the official descriptions; L3 = generic `sop_base` only (no per-question notes); nothing beyond the official inputs. ≈ same-model plain baselines (#176 FinDA 0.7530 · #144 data-agent 74.2%) |
 | Tuned — a **different** modeling set (earlier L1/L2/sop_base + `sop.md` 54 per-question notes, 5 runs) | **macro Pass@1 0.9792** · raw 265/270 (0.9815) | result kept; the submission could not be accepted only because DAB no longer accepts tuned submissions ([PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) closed). All 5 runs 0.9792; only `agnews:3` fails by 0.3%. Its companion base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) was closed for rules leakage (§2.2) |
 
-*The two rows are two independent modeling attempts, not a controlled pair. DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate (macro). Clean-base results: `scenarios/dataagentbench/results/base-clean/r1/`. Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/). Benchmark-governance observations from the untuned-only regime (clean semantic layer ≈ same-model baseline; review-driven answer hedging in PR #178 traces; under-specified gold): [DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186).*
+![DataAgentBench — bare model vs full three-level semantic layer: macro Pass@1](assets/charts/dataagentbench.svg)
+
+*The two modeling rows are independent modeling attempts, not a controlled pair; the bare control is the same-harness reference (1 round). DAB's official Pass@1 is the mean over datasets of each dataset's average per-query pass rate (macro). Bare and clean-base results: `scenarios/dataagentbench/results/bare/r1/` · `results/base-clean/r1/`. Submission packages (answers, traces, knowledge bundles): [`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/). Benchmark-governance observations from the untuned-only regime (clean semantic layer ≈ same-model baseline; review-driven answer hedging in PR #178 traces; under-specified gold): [DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186).*
 
 Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench submissions: [base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 

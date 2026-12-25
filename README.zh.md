@@ -72,14 +72,17 @@
 
 **DataAgentBench —— 多库数据分析 · 12 数据集 · 54 题** · 场景包 [`dataagentbench`](scenarios/dataagentbench/)
 
-两套各自独立的建模（不是受控对照，也不是增量）：
+两套各自独立的建模（不是受控对照，也不是增量），另附裸模型对照臂（同 harness、无语义层；1 轮）：
 
 | 建模 | 结果 | 备注 |
 |---|---|---|
+| **裸模型对照** —— 同 harness、**无语义层**（1 轮 × 54 题） | **macro Pass@1 0.7000** · raw 38/54（70.4%） | `DAB_BARE=1 DAB_HINTS=1`：instructions = 角色 + 官方 `db_description.txt` + `db_description_withhint.txt`；只挂 `dab-tools`（`query_db` / `execute_python`），不挂语义后端。1 轮，54 题全部有效。与公开同模型 untuned 基线（#176 FinDA 0.7530 · #144 data-agent 74.2%）及 sanctioned-only base 同量级 |
 | **Sanctioned-only base** —— 干净三层，一轮建模（1 轮 × 54 题） | **macro Pass@1 0.7567** · raw 43/54（79.6%） | L1 只从 `db_description.txt` 建模；L2 35 条全部复述官方描述；L3 只有通用 `sop_base`（无题级注记）；不超出官方输入。≈ 同模型裸基线（#176 FinDA 0.7530 · #144 data-agent 74.2%） |
 | Tuned —— **另一套**建模（旧 L1/L2/sop_base + `sop.md` 54 条题级注记，5 轮） | **macro Pass@1 0.9792** · raw 265/270（0.9815） | 结果保留；提交未获接收只是因为 DAB 不再接收 tuned 提交（[PR #180](https://github.com/ucbepic/DataAgentBench/pull/180) 已关）。5 轮全为 0.9792；仅 `agnews:3` 差 0.3%。其同批 base [PR #179](https://github.com/ucbepic/DataAgentBench/pull/179) 因 §2.2 规则泄漏被关闭 |
 
-*两行是两套独立的建模尝试，不是一组受控对照。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。clean base 结果：`scenarios/dataagentbench/results/base-clean/r1/`。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。untuned-only 制度下的 benchmark governance 观察（干净语义层 ≈ 同模型基线；PR #178 trace 的 review-driven answer hedging；欠定 gold）：[DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)。*
+![DataAgentBench —— 裸模型 vs 完整三层语义模型：macro Pass@1](assets/charts/dataagentbench.svg)
+
+*两行建模是独立的建模尝试，不是一组受控对照；裸模型对照是同 harness 的参照（1 轮）。DAB 官方 Pass@1 = 各数据集 per-query 通过率的均值（macro）。裸模型与 clean base 结果：`scenarios/dataagentbench/results/bare/r1/` · `results/base-clean/r1/`。提交包（答案 / traces / 知识层）：[`scenarios/dataagentbench/submission/`](scenarios/dataagentbench/submission/)。untuned-only 制度下的 benchmark governance 观察（干净语义层 ≈ 同模型基线；PR #178 trace 的 review-driven answer hedging；欠定 gold）：[DAB issue #186](https://github.com/ucbepic/DataAgentBench/issues/186)。*
 
 台账（逐题 + 证据）：[birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · DataAgentBench 提交包：[base](scenarios/dataagentbench/submission/base/) · [tuned](scenarios/dataagentbench/submission/tuned/)
 
