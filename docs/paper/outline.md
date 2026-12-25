@@ -31,6 +31,25 @@ LLM data agents must bridge natural-language questions and heterogeneous structu
    - 6.5 **E1b dataagentbench (multi-store SQL, 54 queries; unified template `dlr-v2` table PE)** — **same positioning as E1a, DAB adds scale-out + the controlled two-arm comparison**: **bare control (same model + same dsh harness + dab-tools + official `db_description`/hints, NO semantic layer; 1 round × 54, all valid): macro 0.7000 (38/54)** vs **full three-level TSM (L1 + L2 + `sop_base` + 54-section SOP, archived 5 rounds): 0.9792 (265/270) → +0.2792 macro (+27.9 pp)** (Figure: `assets/charts/dataagentbench.svg`); sanctioned-only clean base 1 round macro 0.7567 (43/54) ≈ same-model public baselines 0.7530 (#176) / 74.2% (#144); incremental design: **base + L3 SOP only for the failing / unstable questions — stably-scoring questions get no per-question SOP** (per-question SOP is tuned, no longer accepted by DAB; paper-only analysis, labelled); historical tuned arm 0.9792 vs base 0.8052 (closed under DAB §2.2; historical label only); governance observations on PR #178 traces (130/270 review concerns, 102 passed; 105/237 passing multi-submit) (Table 4). L1/L2 value is carried by birdminidev + DAB; SOP's role = fixing wrong answers / evidence.
    - 6.6 **Efficiency & cost** — per-scenario steps / tool calls / tokens / cache-read (Table 5).
    - 6.7 **Missing experiments (decide before writing)** — biz clean 5-round trial; same-harness no-semantic-layer control for COB/Biz (DAB bare control **done**: 0.7000 → 0.9792; bird has no bare arm **by design** — gold-scored bare comparison is ill-posed on defective gold); multi-round variance for bird/COB (numbers above are latest-per-question snapshots); verified external baselines.
+
+### E1 writing plan — Table QA as two complementary questions (2026-12-25)
+
+**E1a (birdminidev) — conflict adjudication without mutating assets.**
+- *Claim sentence*: "We ask whether an agent can give the correct answer when the question, its evidence, the underlying database and the gold reference disagree — without modifying any of the four."
+- *Formalization*: conflict quadruple (Q, E, D, G) = question, evidence (hints), database (actual data), gold. Conflict typology: 12 types grouped into families — **gold/reference defects** (counting object, text-as-number, SQL precedence, join fan-out, time-series aggregation, denominator ambiguity, sign/direction, half condition, boolean inversion, ties), **evidence defect** (evidence-vs-gold mismatch), **data-source gap** (missing partition / sample window). Family assignment is our paper-level grouping; the 12 types and example question ids are in `scenarios/birdminidev/DETAIL.md` (缺陷类型学).
+- *Invariant*: Q, E, D, G stay original (no edits to data, evidence, question or gold) — the semantic layer is an external adjudication substrate, not a data repair.
+- *Mechanism*: explicit cross-layer precedence `disputes > L3 > L2 > source literal`; L1 states source facts (lets the agent see "doc says <10, table says <100"), L2 domain conventions, L3 SOP = question-level rulings (one section per conflict question, caliber + required output form, tagged `dataset issue` for the grader); admission discipline: only conflicting / failing questions get a section.
+- *Dual ledger (do not merge)*: ledger A = gold agreement: PASS 426/500 (85.2%), UNCERTAIN 15, FAIL 59. Ledger B = adjudicated correctness: **426 + 74 overturns (14.8%) = 500/500 correct, 0 wrong / 0 pending**; every overturn anchored to its L3 ruling, type and question id.
+- *Why no bare-model arm*: with defective gold, a gold-scored bare arm scores against a broken reference (correct answers are marked wrong) — the claim is "correct answer under conflict", not "lift over bare".
+- *Limitations to state*: rulings are author-written (mitigated by: published in `sop.md`, typed, assets untouched, per-question auditable); in enterprise deployment business owners author rulings (ties to SOP-as-asset); multi-round variance for bird not measured (numbers are latest-per-question snapshots on the final archived round).
+
+**E1b (DataAgentBench) — controlled gain + scale-out generality.**
+- *Claim sentence*: "With clean assets and an identical model and harness, we measure how much the three-level semantic layer adds over the bare model, and how far the same table-PE template generalizes across heterogeneous stores."
+- Two-arm numbers (Figure `assets/charts/dataagentbench.svg`, Table 7): bare control 0.7000 (38/54, 1 round, all valid) → full three-level 0.9792 (265/270, 5 archived rounds) = +0.2792 (+27.9 pp); sanctioned-only clean base 0.7567 (43/54, 1 round) ≈ published same-model untuned baselines 0.7530 (#176) / 74.2% (#144); template spans SQLite / DuckDB / PostgreSQL / MongoDB (multi-database `databases` map, `source.{table_id, db_name, db_type}` + dialect `query_hint`, attribute `binding: column | field`).
+- Boundary: when rules allow only restating the official descriptions, the semantic layer collapses to the bare baseline (0.7567 ≈ 0.7000–0.753) → the gain comes from modeling conventions + arbitration, not schema transcription; governance observations issue #186.
+
+**Shared framing sentence (abstract/contributions)**: *The semantic layer serves two roles that benchmarks usually conflate: on conflicting assets it is an adjudication layer that yields correct answers while leaving data, evidence, questions and gold untouched (BIRD: 500/500, 74 dataset-defect overturns); on clean assets it is a navigation and convention layer whose contribution we isolate with a controlled two-arm comparison (DAB: bare 0.700 → full three-level 0.979) and whose template spans four DBMSes.*
+
 7. **Discussion** — when semantic layers help; model-capability confounds; layered attribution (COB is L3-SOP-heavy: gains mainly from SOP + AGENTS layer, not evidence of L1/L2 value); benchmark incentive design: under compliance, zero harness-code intrusion + fewer, business-friendly prompts (generalization is the point of a semantic layer; otherwise a stovepipe agent suffices), with CloudOpsBench and BizAgentBench as positive guidance and DataAgentBench as a cautionary case (`notes/benchmark-incentives.zh.md`).
 8. **Limitations & Ethics** — failure modes, leakage, variance, reproducibility.
 9. **Conclusion**.
@@ -40,11 +59,14 @@ LLM data agents must bridge natural-language questions and heterogeneous structu
 - Fig. 1 — TSM three levels + data flow.
 - Fig. 2 — DLR LE/PE + ARCS/PAS + progressive disclosure tool path.
 - Fig. 3 — TSM Core Service / DSH architecture.
+- Fig. 4 — BIRD conflict adjudication: conflict quadruple (Q, E, D, G) with precedence, and the dual ledger (426 gold-consistent + 74 adjudicated overturns = 500/500).
 - Table 1 — scenario matrix (sources, layers, tools, scale).
 - Table 2 — main results per scenario (protocol labels: best / latest / clean).
 - Table 3 — CloudOpsBench six-metric comparison vs strongest bare-model baselines (different-backbone caveat).
 - Table 4 — DataAgentBench study: clean vs tuned vs baseline; hedging trace statistics.
 - Table 5 — efficiency: steps / tool calls / tokens / cache-read per scenario.
+- Table 6 — BIRD conflict typology: 12 defect types → conflict family, example question ids, ruling anchor (`sop.md` section).
+- Table 7 — DataAgentBench controlled two-arm: bare 0.7000 (1 round) / sanctioned-only clean 0.7567 (1 round) / full three-level 0.9792 (5 rounds) + published same-model untuned refs (0.7530, 74.2%); chart `assets/charts/dataagentbench.svg`.
 
 ## 说理 vs 实验：取舍（2026-12-24 用户反馈）
 
