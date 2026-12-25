@@ -30,6 +30,12 @@
 - `bizagentbench` 是"最有价值说明"（旗舰），`birdminidev` + `dataagentbench` 同一条「表级问数」证据线（见下），COB 作形态完备 / L3 跷跷板证据。
 - **COB 的分层归因（用户 2026-12-24）**："COB 我理解是靠 SOP 硬堆，跟 L1/L2 的贡献度不大。" —— COB 是三级体系"**L3 重 / L1 薄**"跷跷板的另一端（见 `scenarios/cloudopsbench/README.zh.md` 定位）：5 节走链 SOP 极重（判型双胞胎判别线、链序条款、提交落笔条款），加上 AGENTS 运行态层；L1/L2 主要负责锚/读法骨架。**论文里 COB 只能作"L3 SOP + 运行态层能承载长链 agentic RCA"的证据，不得当 L1/L2 语义建模价值的证据**（且无分层消融，勿过度归因）。
 
+## 统一模板迁移后的重跑口径（用户 2026-12-25 定）
+
+- **birdminidev / cloudopsbench / bizagentbench：不重跑全量，只做迁移兼容性验证**——理由是统一模板迁移保持语义等价：bird 500/500 题 LE top-5 召回逐题一致、图批次 v1==v2 逐字段等；COB 6 症状题 + 20 导航题 LE/PE/PAS 召回 100% 同、`state_model_query` smoke 对象/关系/confidence 与基线一致（仅 read 模板改为从数据 `S` 的 `read:` 取、响应增 public 字段）；Biz 50 题 LE/PE/REL 召回 100% 同、行逐字段同（仅 `relation`→`pas_relation` 改名）。**build 通 + 预检通 + smoke 通 + 召回逐题一致 = 兼容性过关**；全量重跑（COB 754 例 ≈ 175M tokens/轮、bird 500 题 ≈ 37M tokens/轮）不提供额外论据，不做。
+- 论文标注：bird / COB / Biz 成绩测于迁移前归档轮（原 `dlr` / `dlr-state` 形态），脚注给迁移等价性校验；DAB 的受控裸模型臂是唯一新增实验（1 轮）。
+- 可选低成本审计（审稿追问时）：bird 抽 74 翻盘题、COB 抽 12 家族各 1 例，各跑 1 轮作迁移审计，不报全量。
+
 ## 分层归因：L1/L2 与 SOP 的分工（用户 2026-12-24）
 
 > 用户 2026-12-24："L1/L2 价值靠 birdminidev 和 DAB 其实很能说明问题，sop 是改错题 改证据；这样 DAB 其实应该压缩一下 在现在的 base 上面做增量比较好，稳定得分的哪些 没必要逐题 SOP。"
