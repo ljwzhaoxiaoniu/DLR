@@ -156,6 +156,16 @@ The agent-side assembly lives in the repo at `DSH-based Agent Service/dsh_dab/` 
 - Trial runtime: average trial ≈ 132 s (old tuned submission, 5 full passes at concurrency 3; 30-minute per-trial timeout);
 - Runtime interruptions (historical tuned submission note, disclosed; no answer-quality retries): tuned r3 was paused after 38 completed trials to add `scikit-learn` / `scipy` to the sandbox image and resumed for the remaining 16; completed trials were kept.
 
+### Trace packages (2026-12-26)
+
+Complete trace bundles (uploaded; `submission/` still holds the original leaderboard packages):
+
+- `results/dab_bare_r1_traces.tar.gz` — bare-model control, 54 queries × 1 round (macro 0.7000; no knowledge set).
+- `results/dab_base_sanctioned_r1_traces.tar.gz` — sanctioned-only base (untuned / compliant), 54 queries × 1 round (macro 0.7567); includes **its own** knowledge set (`knowledge/`: L1, L2 35 entries, generic `sop_base.md`; no `sop.md`).
+- `results/dab_tuned_5round_traces.tar.gz` — highly tuned three-level, 5 rounds × 54 = 270 trials (macro 0.9792); knowledge = the **shared 179/180 set** (L1 / L2 45 entries / `sop_base.md`) + highly tuned `sop.md` (54 per-question notes).
+
+Knowledge ownership: PR #179 (base) and PR #180 (tuned) share **one** knowledge set — PR #179 has only `sop_base` (no highly tuned SOP); PR #180 adds the highly tuned `sop.md`. The compliant untuned arm has **its own** knowledge set. Local-only extra archive (not uploaded): `results/dab_base_179_5round_traces.tar.gz` — PR #179's 5-round traces with the shared knowledge set (no `sop.md`).
+
 ## 6. Directory map
 
 ```
