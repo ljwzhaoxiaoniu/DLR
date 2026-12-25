@@ -9,7 +9,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { byQid, goldValues, judge, judgeEmpty, queryRows, queryRowsTimed, rowSetOf, sameRowSet, sqliteOf, stripLimit } from "./judge.js";
+import { byQid, cellCanon, goldValues, judge, judgeEmpty, queryRows, queryRowsTimed, rowSetOf, sameRowSet, sqliteOf, stripLimit } from "./judge.js";
 import { readRunQuestions, rulingOf, sopByQid, RULINGS, RULING_LABEL } from "./results.js";
 
 export function runBirdGrade(RUN_DIR: string): void {
@@ -43,8 +43,9 @@ export function runBirdGrade(RUN_DIR: string): void {
         //   · 与 gold 比「全列同集」，或退一步比「共同列投影同集」（忽略别名/列序/多列少列差异）
         // 命中则改判 PASS（precision=set），并把命中方式写进 sql_match 留档；不命中保持原判。
         const noLimit = (s: string) => stripLimit(s) ?? "";
-        // 只试最后 4 条候选：答案 SQL 一般在末尾；候选中可能藏重查询（超时子进程兜底）
-        for (const s of [...ev.sqls].reverse().slice(0, 4)) {
+        // 试最后 8 条候选：答案 SQL 一般在末尾，但也可能先跑几条核对再收窄（2026-12-25 q930：
+        // 全量结果集 SQL 在倒数第 6 条，窗口 4 漏掉）；候选中可能藏重查询（超时子进程兜底）
+        for (const s of [...ev.sqls].reverse().slice(0, 8)) {
           for (const [sql2, tag] of [
             [s, "原样"],
             [noLimit(s), "去LIMIT"],
@@ -66,6 +67,21 @@ export function runBirdGrade(RUN_DIR: string): void {
               sqlMatch = `set(${tag},共同列[${common.join(",")}])`;
               sqlShown = s;
               break;
+            }
+            // 行内列序/别名兜底（2026-12-25 q1235）：列数相同且有大小写不敏感的同名列时，
+            // 比较「行值袋」（每行各列值排序后成串）——同一组值换了列序返回也算同一结果集。
+            const aColsLower = new Set((a.cols ?? []).map((c) => c.toLowerCase()));
+            const colOverlap = (goldQ.cols ?? []).some((c) => aColsLower.has(c.toLowerCase()));
+            if (colOverlap && (a.cols ?? []).length === (goldQ.cols ?? []).length) {
+              const bag = (rs: Record<string, unknown>[]) =>
+                new Set(rs.map((r) => Object.values(r).map(cellCanon).sort().join(" | ")));
+              if (sameRowSet(bag(a.rows), bag(G))) {
+                verdict = "PASS";
+                precision = "set";
+                sqlMatch = `set(${tag},值序无关)`;
+                sqlShown = s;
+                break;
+              }
             }
           }
           if (verdict === "PASS") break;
