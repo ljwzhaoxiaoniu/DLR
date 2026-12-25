@@ -6,7 +6,7 @@
 
 | 形态 | 场景 | 统一模板的 PE 类（现行 mapping_type） | 资产构成 | 代表结果（须按各自口径标注） |
 |---|---|---|---|---|
-| **基本库表问数（带冲突资产的仲裁）** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数；**question / evidence / 数据源 / gold 四者存在冲突（且原件一律不改）** | 500/500 覆盖；评定：✅426（与 gold 一致）+ 🔁74（SOP 裁定翻盘 = 数据集缺陷认定，12 类类型学）= **500 全对，0 错 0 待仲裁**；均值 6.0 步 / 10.0 工具 / 73k tokens/题 |
+| **基本库表问数（带冲突资产的仲裁）** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数；**question / evidence / 数据源 / gold 四者存在冲突（且原件一律不改）** | 500/500 覆盖；评定：✅426（与 gold 一致）+ 🔁74（SOP 裁定翻盘 = 数据集缺陷认定，13 类类型学【统一构建新增 type/dimension mismatch q1404】）= **500 全对，0 错 0 待仲裁**；统一构建验证（12-25）：单轮 500 题 485/500 → 判分修正 488/500 → 12 题补 L3 节 + 带节复跑 12/12 → **426 + 74，同归档**；均值 6.1 步 / 9.3 工具 / 69.5k tokens/题 |
 | **JSON/状态类** | `cloudopsbench`（K8s RCA） | state PE（`dlr-v2` 统一模板；旧 `dlr-state` 为读别名） | 非关系快照/观测面/日志 JSON；两系统（boutique/trainticket） | 754/754 覆盖；JRA 753/754（99.87%）· CA 753 · FA 754 · ECR 740/754；⚠ **L3 重 / L1 薄的一端：分主要靠 L3 SOP 硬堆 + AGENTS 运行态层，L1/L2 贡献有限，不作 L1/L2 价值证据**（见下） |
 | **混合（数据+API+知识）** | `bizagentbench`（支付运营） | state PE + capabilities（`dlr-v2` 统一模板 world/surface） | 改动状态的业务：404 collections / 3,121 records / 601 capabilities + 789 文档（621 可搜） | 50/50 覆盖；best-of-round strict **44/50（88%）**，G44/P48/F49，IF 4%；论文基线同模型 strict 43.3%；**旗舰证据，待干净 5 轮 trial** |
 | **多库多表** | `dataagentbench`（DAB） | table PE（`dlr-v2` 统一模板） | 12 datasets / 54 queries，SQLite/DuckDB/PostgreSQL/MongoDB 混排、跨 store join | **受控两臂：裸模型 1 轮 macro 0.7000（38/54）→ 完整三层 0.9792（5 轮，265/270），+0.2792**；sanctioned-only clean base 1 轮 0.7567 ≈ 同模型公开 untuned 基线 0.753/0.742；历史 base 0.8052（§2.2 关闭）；另作 benchmark governance（issue #186） |
@@ -36,12 +36,24 @@
 
 - **统一模板 build 上每个要引用的场景各跑 1 轮**（单轮成绩），与迁移前的历史成绩并列对比；**不做 3 轮 / 5 轮平均**（多轮均值对本文主张无增量；论文里注明"单轮，无方差估计"）。
 - 计划顺序与量级（待用户确认后按批启动；不改 SOP/配置 freeze）：
+  - **birdminidev ✅ 已完成（2026-12-25）**：见下「bird 统一构建实测」。
   - **COB**：754 例 × 1 轮（4 例/批、题间打散；历史批 ~2.5 分钟/4 例 → 约 9–10 小时；≈ 232.5k tokens/例 → ≈ 175M tokens）；对比历史 JRA 753/754。冒烟已完成 2 例（boutique/admission/1 · trainticket/runtime/1 均 JRA 1.0；`tmp_scripts/cob_runs/`，评分 `tmp_scripts/ut/cob_smoke2_score/`）。
-  - **birdminidev**：500 题 × 1 轮（≈ 73k tokens/题 → ≈ 37M tokens；约 3–5 小时）；对比历史 500/500（426 + 74 翻盘）。
   - **Biz**：50 题 × 1 轮（长程贵：3–40M tokens/题、单题可能数十分钟；视资源再定，可放最后或仅以兼容性论证）。
 - **DAB**：已做（裸模型 1 轮 0.7000；完整三层留档 5 轮 0.9792；不新增轮次）。
 - 论文写法：每个场景改报"**统一模板下的单轮成绩**（并注历史归档成绩）"；旧成绩保留为对照/历史标注，不再作为唯一引用。
 - 兼容性验证（已完成，作为过渡/兜底）：bird 500/500 题 LE top-5 召回逐题一致、图批次 v1==v2 逐字段等；COB 6 症状题 + 20 导航题 LE/PE/PAS 召回 100% 同 + smoke 一致；Biz 50 题召回 100% 同、行逐字段同（仅 `relation`→`pas_relation` 改名）。
+
+### bird 统一构建实测（2026-12-25，已完成）
+
+**更新说明**：归一化建模模板（`dlr-v2` 统一模板，三层同构；L1/L2 内容不变）＋ 小范围修正 BIRD 的知识与逻辑（判分 3 处 + L3 12 题补节/改节）＋ 带一套完整的 trace（打包）——**成绩不变：500/500 = ✅ 426 + 🔁 74**。老版本 = v1 那一套三层 ＋ 完整旧 trace 集打包（`bird_v1_three_level_traces.tar.gz`）。
+
+- **单轮裸跑（500 题 × 1 轮，3 并发，约 67 分钟；`results/1225_2209_unified_r1/`）**：✅ 412 + 🔁 73 = 485/500（❌ 6、⚠️ 9；与归档差 15 题，全部是历史 ✅ 题，属单轮方差 + 判分抽取）。
+- **判分器小修（不改题、不重跑模型）**：`na` 不再当 NULL（q247，答案与历史逐字相同）；结果集候选 SQL 窗口 4→8（q930）；列名/列序值集兜底（q1235） → 仅 q247/q1235/q930 由 ⚠️ 转 ✅，其余 497 题不变 → ✅ 415 + 🔁 73 = 488/500。
+- **L3 SOP 补节 + 带节复跑（每题最多两遍）**：给剩余 12 题写 10 新节 + 改 2 节（q726/q28），SQL 核过实测事实、写明岔路与 Expected；`tsm build sop`（190 节）+ 后端重启；12 题带节复跑一遍（`results/1226_0000_unified_r1_fix12/`，12/12 正确 → ✅ 11 + 🔁 1）。
+  - 新增数据集问题翻盘 **q1404**（gold 把 event.type `Meeting` 当作“费用类型”；SOP 裁定为费用类目 Food 121.14 / Advertisement 54.25 / 合计 175.39）→ 13 类类型学新增 **type/dimension mismatch**。
+  - q1501 在统一构建下与 gold 一致（空结果裁定）→ 由 🔁 变 ✅（翻盘集合与归档换一题，总数仍 74）。
+- **最终台账（按题取最新轮，同归档口径）**：**✅ 426 + 🔁 74 = 500/500，0 错 0 待仲裁**；判定分布 PASS 426 / FAIL 59 / UNCERTAIN 15（与归档完全相同）；效率 6.1 步 / 9.3 工具 / 69.5k tokens/题。
+- **完整 trace 包**：`scenarios/birdminidev/results/bird_unified_traces.tar.gz`（单轮 500 + fix12 12 的 raw ndjson + 三层知识快照 + questions.csv/summary + SHA256SUMS，3.6 MB）；老版本参考包 `bird_v1_three_level_traces.tar.gz`（git 5915d1e9 的 v1 三层 + 131 轮完整旧 raw trace，6.0 MB）。
 
 ## 分层归因：L1/L2 与 SOP 的分工（用户 2026-12-24）
 

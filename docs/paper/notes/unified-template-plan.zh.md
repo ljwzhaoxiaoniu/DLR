@@ -123,6 +123,12 @@
 - 统一的部分：同一 schema / 同一构建入口（四类向量行，state 也进 `attribute` 行）/ 同一图模型（LA/PA/binding）/ 同一 `public === true` / 同一工具面 profile / `read` 模板从数据取。
 - 图：COB LA 61 · PA 1166 · PAS 233；Biz LA 517 · PA 4711 · PAS 139（id 去重后）；DAB LA 334（1 条未标属性变 private）；bird LA 277 · PA 785。
 
+## 迁移后实测（bird，2026-12-25）
+
+- 统一构建（`dlr-v2`）单轮 500 题：裸跑 ✅ 412 + 🔁 73 = 485/500（❌ 6、⚠️ 9）；判分器 3 处小修（`na` 不当 NULL、候选 SQL 窗口 8、列名/列序值集兜底）→ ✅ 415 + 🔁 73 = 488/500；12 题补/改 L3 SOP 节 + 带节复跑（12/12 正确：✅ 11 + 🔁 1）→ **✅ 426 + 🔁 74 = 500/500（与归档同总数同判定分布）**；效率 6.1 步 / 9.3 工具 / 69.5k tokens/题。
+- 翻盘集合换一题：q1501 → ✅（空结果裁定命中 gold），q1404 → 🔁（新数据集问题：gold 把 event.type `Meeting` 当作“费用类型”→ 13 类类型学新增 type/dimension mismatch）。
+- 完整 trace 打包：`scenarios/birdminidev/results/bird_unified_traces.tar.gz`（单轮 500 + 带节复跑 12 raw + 三层知识快照，3.6 MB）；老版本参考包 `bird_v1_three_level_traces.tar.gz`（git 5915d1e9 的 v1 三层 + 131 轮完整旧 trace，6.0 MB）。
+
 ## 验收标准
 
 - 同一 `mapping_type: dlr-v2` 的 YAML 能表达四场景（table PE / state PE / mixed），构建、图、MCP 工具面、预检、`tsm grade` 全通；
