@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-[![BIRD mini-dev · 500/500 (100%)](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_(100%25)-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 744/754 (98.67%)](https://img.shields.io/badge/Cloud--OpsBench-JRA_744%2F754_(98.67%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 45/50 (90%)](https://img.shields.io/badge/BizAgentBench-strict_45%2F50_(90%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.7567 (75.7%)](https://img.shields.io/badge/DataAgentBench-base_0.7567_(75.7%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent)
+[![BIRD mini-dev · 500/500 (100%)](https://img.shields.io/badge/BIRD_mini--dev-500%2F500_(100%25)-brightgreen)](#benchmarks) [![Cloud-OpsBench · JRA 744/754 (98.67%)](https://img.shields.io/badge/Cloud--OpsBench-JRA_744%2F754_(98.67%25)-brightgreen)](#benchmarks) [![BizAgentBench · strict 45/50 (90%)](https://img.shields.io/badge/BizAgentBench-strict_45%2F50_(90%25)-brightgreen)](#benchmarks) [![DataAgentBench · base 0.7567 (75.7%)](https://img.shields.io/badge/DataAgentBench-base_0.7567_(75.7%25)-brightgreen)](#benchmarks) [![npm](https://img.shields.io/npm/v/dsh-tsm-agent)](https://www.npmjs.com/package/dsh-tsm-agent) [![Glama MCP server](https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR/badges/score.svg)](https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR)
 
 **DLR（Decoupled Logic Representation）** 是本项目原创的**数据源级**语义建模范式：**LE / PE** 双层模型 + **ARCS**（投影锚定）与 **PAS**（语义路由）两个机制，把逻辑概念层与物理数据层解耦，让 LLM agent 可靠地把自然语言问题落到关系数据库上。详见 [docs/03-design.zh.md](docs/03-design.zh.md)。
 

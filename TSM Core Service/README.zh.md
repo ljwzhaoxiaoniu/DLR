@@ -66,6 +66,8 @@ npm 安装态可由任意 MCP 客户端直接拉起，走 **stdio**（或本地 
 
 首次启动前的一次性准备（npm 安装态数据落 `~/.tsm`）：`npm i -g tsm-core-dlr tsm-scenario-birdmini`，在 `~/.tsm/.env` 写 `TSM_SCENARIO=tsm-scenario-birdmini`（数据集在别处时再加 `TSM_DATASET_DIR`），再跑 `tsm fetch-model` 与 `tsm build all` —— 完整走查见 [docs/run.zh.md](../docs/run.zh.md)。要本地 Streamable HTTP 而非 stdio：`tsm serve --http 28795` → `http://127.0.0.1:28795/mcp`（健康检查：`/status`）。
 
+已发布到 Official MCP Registry：`io.github.ljwzhaoxiaoniu/tsm-core-dlr`（仓库根 `server.json`）；并收录于 [Glama](https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR) —— 可在该页浏览工具与质量分，或用 MCP Inspector 在线试。
+
 ## MCP 工具（`dlr` 形态 7 个）
 
 `dlr_semantic_query`（L1 召回）· `dlr_search_consensus`（L2 领域共识）· **`dlr_search_sop`**（L3，按题检索交付）·

@@ -65,6 +65,8 @@ The npm packages launch directly from any MCP client over **stdio** (or over loc
 
 One-time setup before first launch (npm-installed mode keeps data under `~/.tsm`): `npm i -g tsm-core-dlr tsm-scenario-birdmini`, put `TSM_SCENARIO=tsm-scenario-birdmini` (plus `TSM_DATASET_DIR` if the dataset lives elsewhere) in `~/.tsm/.env`, then run `tsm fetch-model` and `tsm build all` — full walkthrough in [docs/run.md](../docs/run.md). For local Streamable HTTP instead of stdio: `tsm serve --http 28795` → `http://127.0.0.1:28795/mcp` (health: `/status`).
 
+Published to the Official MCP Registry as `io.github.ljwzhaoxiaoniu/tsm-core-dlr` (repo `server.json`) and listed on [Glama](https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR) — browse the tools and quality score there, or test the server online with MCP Inspector.
+
 ## MCP tools (`dlr` shape, 7)
 
 `dlr_semantic_query` (L1 recall) · `dlr_search_consensus` (L2 consensus) · **`dlr_search_sop`** (L3, retrieval-delivered) ·
