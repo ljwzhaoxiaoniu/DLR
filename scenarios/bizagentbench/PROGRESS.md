@@ -4,6 +4,8 @@
 > **目标（2026-11-02 用户定）**：摸清 TSM+DLR 在当前 BizAgentBench 建模状态下的最终成绩；**过程只记本文件 + 本地 commit，不对外推送（GitHub / 公开文档 / npm 等）；等建模/成绩稳定后再开始推送**。
 > 对外成果见 [DETAIL.md](DETAIL.md) / [eval/ledger.json](eval/ledger.json)；本文是续做用的工作记录。
 
+> **2026-12-26 统一构建（`dlr-v2`）收官**：单 store 三轮（首轮 50×1；仅对非 strict 题修订 L3 SOP/AGENTS 后 15 题第二遍、剩余 8 题第三遍）最终台账 **strict 45/50（90%），G 45 / P 48 / F 50，IF 4%**；剩余 5 题 006/012/022/032/050（全 G 维）；完整 trace `results/biz_unified_traces.tar.gz`（49 MB）；当前口径见 [DETAIL.md](DETAIL.md) §〇 与 `eval/ledger.json`（`unified_build_2026_12_26`）。以下 2026-10/11 内容保留为迁移前历史工作记录。
+
 ## 一、已完成
 
 | 题 | 场景 | strict | 调用 | tokens | 关键收获 |
