@@ -60,7 +60,7 @@ The state profile (the unified template's state PE) = **3 tools** (`state_model_
 
 ## 3. Application results (this scenario's model)
 
-> Data caliber: **unified-build (`dlr-v2` state PE) single round over 754 cases + a second pass on 13 questions after the SOP scheduling-branch revision (+7 regression anchors, +6-question closure pass)**, per-case latest; the pre-migration archived 190 rounds (`tsm-v1-*`) remain as reference. Calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
+> Data caliber: **unified-build (`dlr-v2` state PE) single round over 754 cases + a second pass on 13 questions after the SOP scheduling-branch revision (+7 regression anchors, +6-question closure pass)**, per-case latest; the pre-migration archived 190-round ledger numbers remain as reference (old `tsm-v1-*` round dirs removed from the current tree; history kept in git). Calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
 
 - **Coverage 754/754 (100%)**; **JRA 744/754 (98.67%)** · CA 747 · FA 745 · **ECR-closed 734/754 (97.35%)** (pre-migration archive: JRA 753/754 · CA 753 · FA 754 · ECR 740);
 - Process scores (means): **MC 0.9912 · EOC 0.9650 · ECR 0.9735** · EE 0.2974 · steps 16.1 · invalid 0.13%;
