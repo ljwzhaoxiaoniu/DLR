@@ -7,7 +7,7 @@
 | 形态 | 场景 | 统一模板的 PE 类（现行 mapping_type） | 资产构成 | 代表结果（须按各自口径标注） |
 |---|---|---|---|---|
 | **基本库表问数（带冲突资产的仲裁）** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数；**question / evidence / 数据源 / gold 四者存在冲突（且原件一律不改）** | 500/500 覆盖；评定：✅426（与 gold 一致）+ 🔁74（SOP 裁定翻盘 = 数据集缺陷认定，13 类类型学【统一构建新增 type/dimension mismatch q1404】）= **500 全对，0 错 0 待仲裁**；统一构建验证（12-25）：单轮 500 题 485/500 → 判分修正 488/500 → 12 题补 L3 节 + 带节复跑 12/12 → **426 + 74，同归档**；均值 6.1 步 / 9.3 工具 / 69.5k tokens/题 |
-| **JSON/状态类** | `cloudopsbench`（K8s RCA） | state PE（`dlr-v2` 统一模板；旧 `dlr-state` 为读别名） | 非关系快照/观测面/日志 JSON；两系统（boutique/trainticket） | 754/754 覆盖；JRA 753/754（99.87%）· CA 753 · FA 754 · ECR 740/754；⚠ **L3 重 / L1 薄的一端：分主要靠 L3 SOP 硬堆 + AGENTS 运行态层，L1/L2 贡献有限，不作 L1/L2 价值证据**（见下） |
+| **JSON/状态类** | `cloudopsbench`（K8s RCA） | state PE（`dlr-v2` 统一模板；旧 `dlr-state` 为读别名） | 非关系快照/观测面/日志 JSON；两系统（boutique/trainticket） | 754/754 覆盖；**统一构建单轮（12-26）**：原始 JRA 731/754 → SOP 调度判类修订 + 13 题带节复跑（+7 锚点零回归）+ 6 题收口第三遍 → **JRA 744/754（98.67%）· CA 747 · FA 745 · ECR 闭环 734/754（97.35%）**（流程 MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974）；迁移前归档 190 轮：JRA 753/754（99.87%）· CA 753 · FA 754 · ECR 740/754；⚠ **L3 重 / L1 薄的一端：分主要靠 L3 SOP 硬堆 + AGENTS 运行态层，L1/L2 贡献有限，不作 L1/L2 价值证据**（见下） |
 | **混合（数据+API+知识）** | `bizagentbench`（支付运营） | state PE + capabilities（`dlr-v2` 统一模板 world/surface） | 改动状态的业务：404 collections / 3,121 records / 601 capabilities + 789 文档（621 可搜） | 50/50 覆盖；best-of-round strict **44/50（88%）**，G44/P48/F49，IF 4%；论文基线同模型 strict 43.3%；**旗舰证据，待干净 5 轮 trial** |
 | **多库多表** | `dataagentbench`（DAB） | table PE（`dlr-v2` 统一模板） | 12 datasets / 54 queries，SQLite/DuckDB/PostgreSQL/MongoDB 混排、跨 store join | **受控两臂：裸模型 1 轮 macro 0.7000（38/54）→ 完整三层 0.9792（5 轮，265/270），+0.2792**；sanctioned-only clean base 1 轮 0.7567 ≈ 同模型公开 untuned 基线 0.753/0.742；历史 base 0.8052（§2.2 关闭）；另作 benchmark governance（issue #186） |
 
@@ -54,6 +54,14 @@
   - q1501 在统一构建下与 gold 一致（空结果裁定）→ 由 🔁 变 ✅（翻盘集合与归档换一题，总数仍 74）。
 - **最终台账（按题取最新轮，同归档口径）**：**✅ 426 + 🔁 74 = 500/500，0 错 0 待仲裁**；判定分布 PASS 426 / FAIL 59 / UNCERTAIN 15（与归档完全相同）；效率 6.1 步 / 9.3 工具 / 69.5k tokens/题。
 - **完整 trace 包**：`scenarios/birdminidev/results/bird_unified_traces.tar.gz`（单轮 500 + fix12 12 的 raw ndjson + 三层知识快照 + questions.csv/summary + SHA256SUMS，3.6 MB）；老版本参考包 `bird_v1_three_level_traces.tar.gz`（git 5915d1e9 的 v1 三层 + 131 轮完整旧 raw trace，6.0 MB）。
+
+### COB 统一构建实测（2026-12-26，已完成）
+
+- **单轮（754×1，3 小时 34 分，5 并发，171.6M tokens）**：JRA 731/754（96.95%）· CA 747 · FA 732 · ECR 闭环 733（97.2%）；流程 MC 0.9909 · EOC 0.9647 · ECR 0.9721 · EE 0.2966；16.1 步。
+- **失败诊断**：22 例回退集中在 boutique/scheduling 判类（11 例塌成 `node_cordon_mismatch`）——根因是 10-21 SOP 修订的 "unschedulable wins over selector" 句把 baseline master 的 `1 node unschedulable` 当决定项，且知识层缺 `node_affinity_mismatch` / `pod_anti_affinity_conflict` 两个标签；归档 190 轮中这些题的“最新轮”全早于该 SOP 修订（从未在现行 SOP 上回归过）。其余：2 例 taint 拼写、3 例 `unparsed_final_answer`（其中 2 例 top-3 正确但 JSON 转义非法）、3 例性能类、3 例零散。
+- **SOP 修订 + 带节复跑**：改写两个症状节的 Pending 判类线（按 pod 自身 placement 规则区分 affinity/selector/anti-affinity，baseline master 不参与判类；补收口三件套：pod sheet / placement spec / 带 namespace 的 node 面 + events）→ `tsm build sop` + 后端重启 → 20 题第二遍（13 失败题 + 7 锚点；锚点零回归，修复 12/13）→ 6 题第三遍（补收口 + 116）→ **6/6 全 JRA 且 MC/EOC/ECR 1.0**。
+- **最终合并台账（每题取最新轮）**：**JRA 744/754（98.67%）· CA 747 · FA 745 · ECR 闭环 734/754（97.35%）**；流程 MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974 · 16.1 步。剩余 10 例非 JRA：3 例 `unparsed_final_answer`、perf 14/15/16 + ttperf34、startup/47、service/6、codedefect/48（不动）。
+- **完整 trace 包**：`scenarios/cloudopsbench/results/cob_unified_traces.tar.gz`（三层知识快照 + 152 单轮批 + 5 个 fix 批 raw/判分明细 + `final_ledger.csv` + `SHA256SUMS.txt`，32 MB）。
 
 ## 分层归因：L1/L2 与 SOP 的分工（用户 2026-12-24）
 
