@@ -52,6 +52,20 @@ npx tsx src/graph/loadNeo4j.ts --all --wipe  # 图（LE 50 / PE 74 / LA 277 / PA
 npx tsx src/mcp/server.ts --http 28795       # MCP server（dsh 直连；stdio 模式去掉 --http）
 ```
 
+## 作为 MCP server 接入（任意 MCP 客户端）
+
+npm 安装态可由任意 MCP 客户端直接拉起，走 **stdio**（或本地 **Streamable HTTP**）：
+
+```json
+{
+  "mcpServers": {
+    "tsm": { "command": "tsm", "args": ["serve", "--stdio"] }
+  }
+}
+```
+
+首次启动前的一次性准备（npm 安装态数据落 `~/.tsm`）：`npm i -g tsm-core-dlr tsm-scenario-birdmini`，在 `~/.tsm/.env` 写 `TSM_SCENARIO=tsm-scenario-birdmini`（数据集在别处时再加 `TSM_DATASET_DIR`），再跑 `tsm fetch-model` 与 `tsm build all` —— 完整走查见 [docs/run.zh.md](../docs/run.zh.md)。要本地 Streamable HTTP 而非 stdio：`tsm serve --http 28795` → `http://127.0.0.1:28795/mcp`（健康检查：`/status`）。
+
 ## MCP 工具（`dlr` 形态 7 个）
 
 `dlr_semantic_query`（L1 召回）· `dlr_search_consensus`（L2 领域共识）· **`dlr_search_sop`**（L3，按题检索交付）·

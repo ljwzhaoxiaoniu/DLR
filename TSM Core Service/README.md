@@ -51,6 +51,20 @@ npx tsx src/graph/loadNeo4j.ts --all --wipe  # graph (LE 50 / PE 74 / LA 277 / P
 npx tsx src/mcp/server.ts --http 28795       # MCP server (dsh connects directly; drop --http for stdio)
 ```
 
+## Use it as an MCP server (any MCP client)
+
+The npm packages launch directly from any MCP client over **stdio** (or over local **Streamable HTTP**):
+
+```json
+{
+  "mcpServers": {
+    "tsm": { "command": "tsm", "args": ["serve", "--stdio"] }
+  }
+}
+```
+
+One-time setup before first launch (npm-installed mode keeps data under `~/.tsm`): `npm i -g tsm-core-dlr tsm-scenario-birdmini`, put `TSM_SCENARIO=tsm-scenario-birdmini` (plus `TSM_DATASET_DIR` if the dataset lives elsewhere) in `~/.tsm/.env`, then run `tsm fetch-model` and `tsm build all` — full walkthrough in [docs/run.md](../docs/run.md). For local Streamable HTTP instead of stdio: `tsm serve --http 28795` → `http://127.0.0.1:28795/mcp` (health: `/status`).
+
 ## MCP tools (`dlr` shape, 7)
 
 `dlr_semantic_query` (L1 recall) · `dlr_search_consensus` (L2 consensus) · **`dlr_search_sop`** (L3, retrieval-delivered) ·
