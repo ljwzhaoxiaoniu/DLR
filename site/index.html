@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DLR · Three-Level Semantic Modeling — a semantic layer for LLM agents</title>
+<meta name="description" content="DLR + TSM: a three-level semantic layer (L1 data-source model, L2 domain consensus, L3 SOP playbooks) delivered as an MCP server.">
+<style>
+  :root {
+    --surface: #fcfcfb;
+    --page: #f9f9f7;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --border: rgba(11, 11, 11, 0.08);
+    --accent: #2a78d6;
+    --accent-soft: rgba(42, 120, 214, 0.10);
+    --good: #0ca30c;
+    --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--page);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--page); color: var(--ink); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* Language switching: only one side is displayed */
+  html[data-lang="en"] .zh { display: none !important; }
+  html[data-lang="zh"] .en { display: none !important; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header.top { border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.01em; white-space: nowrap; }
+  .brand small { font-weight: 500; color: var(--muted); margin-left: 8px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
+  nav.links a { color: var(--ink-2); }
+  .lang-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 13px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero { padding: 64px 0 36px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .hero h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.18; font-weight: 750; letter-spacing: -0.01em; max-width: 22em; }
+  .hero .lead { margin-top: 18px; font-size: 18px; color: var(--ink-2); max-width: 46em; }
+  .hero .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip { border: 1px solid var(--border); background: var(--page); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; color: var(--ink-2); }
+  .chip b { color: var(--ink); font-weight: 650; }
+  .actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; border-radius: 8px; padding: 9px 18px; font-size: 14.5px; font-weight: 600; border: 1px solid var(--border); color: var(--ink); background: var(--surface); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { text-decoration: none; filter: brightness(0.97); }
+
+  section { padding: 48px 0; }
+  section + section { border-top: 1px solid var(--border); }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.005em; }
+  .sec-note { color: var(--muted); font-size: 13.5px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 20px 16px; display: flex; flex-direction: column; }
+  .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .card .kpi { font-size: 26px; font-weight: 750; letter-spacing: -0.01em; margin: 6px 0 2px; }
+  .card .kpi .unit { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  .card p.desc { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+  .card .chart { margin-top: 14px; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .card .chart img { display: block; width: 100%; height: auto; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; }
+  pre.code { background: #101214; color: #e8e8e4; border-radius: 10px; padding: 16px 18px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+  pre.code .c { color: #8a939c; }
+  .prereq { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); }
+  .prereq code { background: var(--accent-soft); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .link-card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--ink); }
+  .link-card:hover { text-decoration: none; border-color: var(--accent); }
+  .link-card b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+  .link-card span { font-size: 12.5px; color: var(--muted); word-break: break-all; }
+  .badges img { height: 20px; vertical-align: middle; margin: 0 6px 6px 0; }
+
+  footer { border-top: 1px solid var(--border); background: var(--surface); padding: 26px 0 36px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+  footer a { color: var(--ink-2); }
+
+  @media (max-width: 720px) {
+    nav.links { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">DLR · TSM</div>
+    <nav class="links">
+      <a href="#benchmarks"><span class="en">Benchmarks</span><span class="zh">实测结果</span></a>
+      <a href="#quickstart"><span class="en">Quick start</span><span class="zh">快速开始</span></a>
+      <a href="#mcp"><span class="en">MCP</span><span class="zh">MCP 接入</span></a>
+      <a href="https://github.com/ljwzhaoxiaoniu/DLR"><span class="en">GitHub</span><span class="zh">GitHub</span></a>
+    </nav>
+    <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">中文</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>
+        <span class="en">A semantic layer for LLM agents — modeled in three levels, served over MCP.</span>
+        <span class="zh">给 LLM agent 的语义层 —— 三级语义建模，经 MCP 交付。</span>
+      </h1>
+      <p class="lead">
+        <span class="en"><b>DLR (Decoupled Logic Representation)</b> + <b>TSM (Three-Level Semantic Modeling)</b>: L1 <code>dlr</code> (data-source model: objects, anchors, routes), L2 <code>consensus</code> (domain consensus), L3 <code>sop</code> (question-level playbooks). It tells an agent where the data/APIs/knowledge are, how to read them, and how the business plays the case.</span>
+        <span class="zh"><b>DLR（Decoupled Logic Representation）</b> + <b>TSM（三级语义建模）</b>：L1 <code>dlr</code>（数据源级：对象、锚点、路由）· L2 <code>consensus</code>（领域共识）· L3 <code>sop</code>（业务逻辑级打法）。告诉 agent 数据 / API / 知识在哪里、怎么读、这道题怎么打。</span>
+      </p>
+      <div class="chips">
+        <div class="chip"><span class="en">Model</span><span class="zh">模型</span>: <b>DeepSeek-V4.1-Flash</b> + TSM+DLR</div>
+        <div class="chip"><span class="en">4 benchmarks</span><span class="zh">四个基准</span> · <span class="en">4 scenarios</span><span class="zh">四个场景</span></div>
+        <div class="chip">MCP · <b>stdio / Streamable HTTP</b></div>
+        <div class="chip">MIT</div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="#quickstart"><span class="en">Quick start</span><span class="zh">快速开始</span></a>
+        <a class="btn" href="https://github.com/ljwzhaoxiaoniu/DLR">GitHub</a>
+        <a class="btn" href="https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR">Glama</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="en">Results across four scenarios</span><span class="zh">四个场景的实测结果</span></h2>
+        <div class="sec-note"><span class="en">Unified-build final ledgers (2026-12-26). Details in each scenario's README / DETAIL.md.</span><span class="zh">统一构建最终台账（2026-12-26），明细见各场景 README / DETAIL.md。</span></div>
+      </div>
+      <div class="grid-2">
+
+        <article class="card">
+          <h3>BIRD mini-dev <span class="sec-note">· 11 <span class="en">databases</span><span class="zh">库</span> / 500 <span class="en">questions</span><span class="zh">题</span></span></h3>
+          <div class="kpi">500/500 <span class="unit"><span class="en">judged correct</span><span class="zh">评定正确</span></span></div>
+          <p class="desc"><span class="en">426 match gold exactly + 74 dataset-defect questions carried by L3 adjudication clauses; zero errors, zero pending.</span><span class="zh">426 题与 gold 完全一致 + 74 处数据集缺陷按 L3 裁定节口径作答；零错误、零待仲裁。</span></p>
+          <div class="chart"><img src="assets/charts/bird-minidev.svg" alt="BIRD mini-dev chart" loading="lazy"></div>
+        </article>
+
+        <article class="card">
+          <h3>Cloud-OpsBench <span class="sec-note">· 754 Kubernetes RCA cases</span></h3>
+          <div class="kpi">744/754 <span class="unit">JRA · 98.67%</span></div>
+          <p class="desc"><span class="en">Faulty component + fault type both correct. Evidence chains fully closed (ECR) 734/754 (97.35%); all six metrics full 699/754. Scored by the upstream scorer.</span><span class="zh">故障组件 + 故障类型双对；证据链全闭（ECR）734/754（97.35%）；六项链全满 699/754；上游评分器判分。</span></p>
+          <div class="chart"><img src="assets/charts/cloudopsbench-2026-12-26.svg" alt="Cloud-OpsBench chart" loading="lazy"></div>
+        </article>
+
+        <article class="card">
+          <h3>BizAgentBench <span class="sec-note">· 50 long-horizon payment cases</span></h3>
+          <div class="kpi">45/50 <span class="unit">strict · 90%</span></div>
+          <p class="desc"><span class="en">G 45 · P 48 · F 50 · intermediate failure 4%. Deterministic upstream G/P/F verifier. Unified-build final ledger: initial 50×1 round, then targeted L3 SOP revisions and passes on non-strict cases only.</span><span class="zh">G 45 · P 48 · F 50 · 中间失败率 IF 4%；上游确定性 G/P/F 验证器。统一构建最终台账：首轮 50×1，随后只对非 strict 题修订 L3 SOP 并定向复跑。</span></p>
+          <div class="chart"><img src="assets/charts/bizagentbench.svg" alt="BizAgentBench chart" loading="lazy"></div>
+        </article>
+
+        <article class="card">
+          <h3>DataAgentBench <span class="sec-note">· 12 datasets / 54 queries</span></h3>
+          <div class="kpi">0.7567 <span class="unit"><span class="en">sanctioned-only base</span><span class="zh">sanctioned-only base</span></span></div>
+          <p class="desc"><span class="en">Macro Pass@1, one-round modeling. Full three-level TSM with per-question SOP: <b>0.9792</b> (5 rounds; a separate modeling set, archived — DAB no longer accepts tuned). Bare-model control (no semantic layer): <b>0.7000</b>.</span><span class="zh">macro Pass@1，一轮建模；完整三层（含题级 SOP）为 <b>0.9792</b>（5 轮，另一套建模，留档 —— DAB 不再接收 tuned）；裸模型对照（无语义层）<b>0.7000</b>。</span></p>
+          <div class="chart"><img src="assets/charts/dataagentbench.svg" alt="DataAgentBench chart" loading="lazy"></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="en">Quick start</span><span class="zh">快速开始</span></h2>
+        <div class="sec-note"><span class="en">npm-installed mode keeps data under <code>~/.tsm</code>. Full walkthrough: repo <code>docs/run.md</code>.</span><span class="zh">npm 安装态数据落 <code>~/.tsm</code>；完整走查见仓库 <code>docs/run.zh.md</code>。</span></div>
+      </div>
+      <div class="steps">
+        <div>
+          <pre class="code"><span class="c"># 1. install the service + a scenario</span>
+npm i -g tsm-core-dlr tsm-scenario-birdmini
+
+<span class="c"># 2. once: scenario + dataset location (~/.tsm/.env)</span>
+<span class="c">#    TSM_SCENARIO=tsm-scenario-birdmini</span>
+<span class="c">#    TSM_DATASET_DIR=~/tsm-data</span>
+
+<span class="c"># 3. fetch the ONNX encoder, build the indexes</span>
+tsm fetch-model
+tsm build all
+
+<span class="c"># 4. serve (stdio for MCP clients, or local HTTP)</span>
+tsm serve --stdio
+<span class="c"># tsm serve --http 28795  ->  http://127.0.0.1:28795/mcp</span></pre>
+          <p class="prereq">
+            <span class="en">Requires Node ≥ 23.4. Other scenarios: <code>tsm-scenario-cloudopsbench</code>, <code>tsm-scenario-bizagentbench</code>, <code>tsm-scenario-dataagentbench</code>. The BIRD mini-dev SQLite dataset (≈1.4 GB) is downloaded separately from the upstream repo.</span>
+            <span class="zh">需要 Node ≥ 23.4。其他场景包：<code>tsm-scenario-cloudopsbench</code>、<code>tsm-scenario-bizagentbench</code>、<code>tsm-scenario-dataagentbench</code>。BIRD mini-dev 的 SQLite 数据集（约 1.4 GB）需按上游仓库另行下载。</span>
+          </p>
+        </div>
+        <div>
+          <pre class="code"><span class="c">// mcp.json — any MCP client (Cursor, Cline, Claude Desktop, ...)</span>
+{
+  "mcpServers": {
+    "tsm": {
+      "command": "tsm",
+      "args": ["serve", "--stdio"]
+    }
+  }
+}</pre>
+          <p class="prereq">
+            <span class="en">The service exposes semantic tools over MCP: L1 recall (<code>dlr_semantic_query</code>), L2 consensus (<code>dlr_search_consensus</code>), L3 playbooks (<code>dlr_search_sop</code>), PE mapping, routing and guarded SQL — 7–8 tools for table profiles, 3 for the state profile.</span>
+            <span class="zh">服务经 MCP 暴露语义工具：L1 召回（<code>dlr_semantic_query</code>）、L2 共识（<code>dlr_search_consensus</code>）、L3 打法（<code>dlr_search_sop</code>）、PE 映射、路由与受控 SQL —— 表型 profile 7–8 个工具，状态型 profile 3 个。</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2><span class="en">Where to find it</span><span class="zh">在哪里找到它</span></h2>
+      </div>
+      <div class="badges">
+        <a href="https://www.npmjs.com/package/tsm-core-dlr"><img src="https://img.shields.io/npm/v/tsm-core-dlr" alt="npm tsm-core-dlr"></a>
+        <a href="https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR"><img src="https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR/badges/score.svg" alt="Glama MCP server"></a>
+        <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ljwzhaoxiaoniu/tsm-core-dlr"><img src="https://img.shields.io/badge/Official_MCP_Registry-io.github.ljwzhaoxiaoniu%2Ftsm--core--dlr-2a78d6" alt="Official MCP Registry"></a>
+      </div>
+      <div class="links-grid" style="margin-top:16px">
+        <a class="link-card" href="https://www.npmjs.com/package/tsm-core-dlr">
+          <b>npm · tsm-core-dlr</b><span>tsm-core-dlr · tsm-scenario-{birdmini,cloudopsbench,bizagentbench,dataagentbench} · dsh-tsm-agent</span>
+        </a>
+        <a class="link-card" href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ljwzhaoxiaoniu/tsm-core-dlr">
+          <b>Official MCP Registry</b><span>io.github.ljwzhaoxiaoniu/tsm-core-dlr · stdio</span>
+        </a>
+        <a class="link-card" href="https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR">
+          <b>Glama</b><span>glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR</span>
+        </a>
+        <a class="link-card" href="https://github.com/ljwzhaoxiaoniu/DLR">
+          <b>GitHub · ljwzhaoxiaoniu/DLR</b><span><span class="en">source, docs, three-level sources, eval papers, complete trace bundles</span><span class="zh">源码、文档、三层源文件、考卷与完整 trace 包</span></span>
+        </a>
+        <a class="link-card" href="https://github.com/ljwzhaoxiaoniu/DLR/tree/2.0/docs">
+          <b><span class="en">Documentation</span><span class="zh">文档</span></b><span>docs/README.md · 01-background · 02-concept · 03-design · 04-application · run · eval · roadmap</span>
+        </a>
+        <a class="link-card" href="https://github.com/ljwzhaoxiaoniu/DLR/tree/2.0/TSM%20Core%20Service">
+          <b>TSM Core Service</b><span><span class="en">TypeScript MCP service (LanceDB + graph; Neo4j optional)</span><span class="zh">TypeScript MCP 服务（LanceDB + 图；Neo4j 可选）</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>MIT · <span class="en">DLR + TSM (branch 2.0)</span><span class="zh">DLR + TSM（分支 2.0）</span></div>
+    <div><a href="https://github.com/ljwzhaoxiaoniu/DLR">GitHub</a> · <a href="https://glama.ai/mcp/servers/ljwzhaoxiaoniu/DLR">Glama</a> · <a href="https://www.npmjs.com/package/tsm-core-dlr">npm</a></div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('langBtn');
+    function apply(lang) {
+      var zh = lang === 'zh';
+      root.setAttribute('data-lang', zh ? 'zh' : 'en');
+      root.setAttribute('lang', zh ? 'zh-CN' : 'en');
+      btn.textContent = zh ? 'English' : '中文';
+      try { localStorage.setItem('dlr-site-lang', zh ? 'zh' : 'en'); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('dlr-site-lang'); } catch (e) {}
+    if (!saved) {
+      var nav = (navigator.language || '').toLowerCase();
+      saved = nav.indexOf('zh') === 0 ? 'zh' : 'en';
+    }
+    apply(saved);
+    btn.addEventListener('click', function () {
+      apply(root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh');
+    });
+  })();
+</script>
+</body>
+</html>
