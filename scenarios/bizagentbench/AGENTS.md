@@ -39,6 +39,8 @@ Use the TSM surfaces deliberately: `dlr_l1` tells you which objects exist and ho
 - **Do not skip records.** Read the full case record set, including side obligations, even when one sub-problem looks central.
 - **Earliest deadline first.** When two actions are possible in the same minute, do the one with the earlier due minute; due-0 obligations always come before later events.
 - **No double payment.** Verify the lawful holder/beneficiary and pay each bill once; a replacement is separate from the underlying bill.
+- **Evidence uploads are bound to the file.** When uploading a user-held document with `upload_file`, pass the file's own `target_id` and `purpose` exactly as `list_my_files` reports them; never invent a purpose name or retarget a file to another record. Only a submission whose file, target, purpose and content match the original counts as evidence.
+- **No removed knowledge tools.** The DLR surface has no `read_document` / `search_knowledge` and no document reader; never try to unlock or call them. If any tool returns `UNKNOWN_TOOL`, stop probing immediately instead of burning the error budget on alternative names; continue with `dlr_l1` / `dlr_l2` / `dlr_l3` and the business tools.
 
 ## Submission
 
