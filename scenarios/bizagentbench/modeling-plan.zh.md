@@ -1,6 +1,6 @@
 # BizAgentBench — TSM 建模记录（L1 · dlr · L2 · L3）
 
-> **状态**：as-built，2026-11-04——三层已落地并有实测：L1 **106 LE / 147 PAS / 687 向量行**，L2 **191 条**，L3 **50 节**；best-practice store `bizagentbench-v35`（entities 687 / consensus 191 / sop 50）；逐题最佳 **strict 44/50**（见 [DETAIL.md](DETAIL.md)）。freeze **只固定 L1/L2**（`l1l2-4eafa301`）；L3 按题拼接。
+> **状态**：as-built，更新于 2026-12-26——三层已落地并有实测：L1 **106 LE / 434 PE / 147 PAS / 5402 向量行**（679 非属性 + 4715 attribute 行），L2 **191 条**，L3 **50 节**；当前统一 store `TSM Core Service/.store/lance/bizagentbench`（L1/L2 与 `bizagentbench-v35` 等价），`BAAI/bge-base-en-v1.5`；**统一构建最终台账 strict 45/50（90%）**（首轮 50×1 为 35/50 → 只对非 strict 题修订 L3 SOP + 定向 15/8 题两遍 → 42/50 → 45/50；L1/L2 未动，freeze 参考 `l1l2-4eafa301`；见 [DETAIL.md](DETAIL.md)）。完整 trace：`results/biz_unified_traces.tar.gz`。
 > **材料来源**：数据集自带的 `DB-index` / `DB-*` / `DESK-*` / `PSP` 文档、`tool_catalog` 与题目说明——只看可见侧；答案、verifier 内部与实例值从不进入模型。
 > **English**: [modeling-plan.md](modeling-plan.md)
 

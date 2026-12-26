@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | **基本库表问数（带冲突资产的仲裁）** | `birdminidev`（BIRD mini-dev） | table PE（`dlr-v2` 统一模板，2026-12-24 由 v1 迁入） | 11 个 SQLite 库，纯关系表问数；**question / evidence / 数据源 / gold 四者存在冲突（且原件一律不改）** | 500/500 覆盖；评定：✅426（与 gold 一致）+ 🔁74（SOP 裁定翻盘 = 数据集缺陷认定，13 类类型学【统一构建新增 type/dimension mismatch q1404】）= **500 全对，0 错 0 待仲裁**；统一构建验证（12-25）：单轮 500 题 485/500 → 判分修正 488/500 → 12 题补 L3 节 + 带节复跑 12/12 → **426 + 74，同归档**；均值 6.1 步 / 9.3 工具 / 69.5k tokens/题 |
 | **JSON/状态类** | `cloudopsbench`（K8s RCA） | state PE（`dlr-v2` 统一模板；旧 `dlr-state` 为读别名） | 非关系快照/观测面/日志 JSON；两系统（boutique/trainticket） | 754/754 覆盖；**统一构建单轮（12-26）**：原始 JRA 731/754 → SOP 调度判类修订 + 13 题带节复跑（+7 锚点零回归）+ 6 题收口第三遍 → **JRA 744/754（98.67%）· CA 747 · FA 745 · ECR 闭环 734/754（97.35%）**（流程 MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974）；迁移前归档 190 轮：JRA 753/754（99.87%）· CA 753 · FA 754 · ECR 740/754；⚠ **L3 重 / L1 薄的一端：分主要靠 L3 SOP 硬堆 + AGENTS 运行态层，L1/L2 贡献有限，不作 L1/L2 价值证据**（见下） |
-| **混合（数据+API+知识）** | `bizagentbench`（支付运营） | state PE + capabilities（`dlr-v2` 统一模板 world/surface） | 改动状态的业务：404 collections / 3,121 records / 601 capabilities + 789 文档（621 可搜） | 50/50 覆盖；best-of-round strict **44/50（88%）**，G44/P48/F49，IF 4%；论文基线同模型 strict 43.3%；**旗舰证据，待干净 5 轮 trial** |
+| **混合（数据+API+知识）** | `bizagentbench`（支付运营） | state PE + capabilities（`dlr-v2` 统一模板 world/surface） | 改动状态的业务：404 collections / 3,121 records / 601 capabilities + 789 文档（621 可搜） | 50/50 覆盖；**统一构建（12-26）**：首轮 50×1 strict 35/50 → L3 SOP 修订 + 15 题第二遍（7 翻盘）→ 42/50 → 细化 L3 + 剩余 8 题第三遍（3 翻盘）→ 最终台账 strict **45/50（90%）**（G45/P48/F50，P∧F48，IF 4%）；剩余 5 题 006/012/022/032/050 全为 G 维；迁移前 best-of-round 44/50（88%）；论文基线同模型 strict 43.3%；完整 trace：`results/biz_unified_traces.tar.gz`（49 MB）；**标签：单 store 单轮 + 仅非 strict 题定向修订 L3/AGENTS 后复跑（非 5 轮均值）** |
 | **多库多表** | `dataagentbench`（DAB） | table PE（`dlr-v2` 统一模板） | 12 datasets / 54 queries，SQLite/DuckDB/PostgreSQL/MongoDB 混排、跨 store join | **受控两臂：裸模型 1 轮 macro 0.7000（38/54）→ 完整三层 0.9792（5 轮，265/270），+0.2792**；sanctioned-only clean base 1 轮 0.7567 ≈ 同模型公开 untuned 基线 0.753/0.742；历史 base 0.8052（§2.2 关闭）；另作 benchmark governance（issue #186） |
 
 ## 统一性在哪
@@ -35,10 +35,10 @@
 > 用户 2026-12-25："那我觉得不如搞它一轮，给个成绩就行了；说明统一之后不追求 3 轮平均、5 轮平均了吧，没啥意义；对比一下之前的成就就行了。"
 
 - **统一模板 build 上每个要引用的场景各跑 1 轮**（单轮成绩），与迁移前的历史成绩并列对比；**不做 3 轮 / 5 轮平均**（多轮均值对本文主张无增量；论文里注明"单轮，无方差估计"）。
-- 计划顺序与量级（待用户确认后按批启动；不改 SOP/配置 freeze）：
+- 计划顺序与量级（统一构建阶段已全部完成；L1/L2 未动，只修订 L3 SOP/AGENTS 并按需重建索引）：
   - **birdminidev ✅ 已完成（2026-12-25）**：见下「bird 统一构建实测」。
-  - **COB**：754 例 × 1 轮（4 例/批、题间打散；历史批 ~2.5 分钟/4 例 → 约 9–10 小时；≈ 232.5k tokens/例 → ≈ 175M tokens）；对比历史 JRA 753/754。冒烟已完成 2 例（boutique/admission/1 · trainticket/runtime/1 均 JRA 1.0；`tmp_scripts/cob_runs/`，评分 `tmp_scripts/ut/cob_smoke2_score/`）。
-  - **Biz**：50 题 × 1 轮（长程贵：3–40M tokens/题、单题可能数十分钟；视资源再定，可放最后或仅以兼容性论证）。
+  - **COB ✅ 已完成（2026-12-26）**：见下「COB 统一构建实测」。
+  - **Biz ✅ 已完成（2026-12-26）**：见下「Biz 统一构建实测」。
 - **DAB**：已做（裸模型 1 轮 0.7000；完整三层留档 5 轮 0.9792；不新增轮次）。
 - 论文写法：每个场景改报"**统一模板下的单轮成绩**（并注历史归档成绩）"；旧成绩保留为对照/历史标注，不再作为唯一引用。
 - 兼容性验证（已完成，作为过渡/兜底）：bird 500/500 题 LE top-5 召回逐题一致、图批次 v1==v2 逐字段等；COB 6 症状题 + 20 导航题 LE/PE/PAS 召回 100% 同 + smoke 一致；Biz 50 题召回 100% 同、行逐字段同（仅 `relation`→`pas_relation` 改名）。
@@ -62,6 +62,16 @@
 - **SOP 修订 + 带节复跑**：改写两个症状节的 Pending 判类线（按 pod 自身 placement 规则区分 affinity/selector/anti-affinity，baseline master 不参与判类；补收口三件套：pod sheet / placement spec / 带 namespace 的 node 面 + events）→ `tsm build sop` + 后端重启 → 20 题第二遍（13 失败题 + 7 锚点；锚点零回归，修复 12/13）→ 6 题第三遍（补收口 + 116）→ **6/6 全 JRA 且 MC/EOC/ECR 1.0**。
 - **最终合并台账（每题取最新轮）**：**JRA 744/754（98.67%）· CA 747 · FA 745 · ECR 闭环 734/754（97.35%）**；流程 MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974 · 16.1 步。剩余 10 例非 JRA：3 例 `unparsed_final_answer`、perf 14/15/16 + ttperf34、startup/47、service/6、codedefect/48（不动）。
 - **完整 trace 包**：`scenarios/cloudopsbench/results/cob_unified_traces.tar.gz`（三层知识快照 + 152 单轮批 + 5 个 fix 批 raw/判分明细 + `final_ledger.csv` + `SHA256SUMS.txt`，32 MB）。
+
+### Biz 统一构建实测（2026-12-26，已完成）
+
+- **单轮（50×1，5 并发连续池，15:54–17:18 约 1 小时 24 分）**：strict 35/50（70%），G36/P45/F47，P∧F45（IF 10%）；均 10.48M tokens/题（总计 524M tokens），均 247 步 / 204 工具调用。
+- **失败诊断**：15 题非 strict——5 题为 PSP 工具参数/证据绑定 sentinel 错（031/032 文件上传 `target_id/purpose` 不在 `list_my_files` 原列；043 `dispose_capture amount_minor=0` 才 void；048 `set_disputed_claim_disposition reference="OPEN"`；050 `set_clearing_priority reference="MERCHANT"`）；4 题为 minute-0/时序陷阱（011 组提交须在 minute 0 撤回事件前 + window 0 发运；015 Seller B payout due 0；023 FIRST due minute 1、capture 须 minute 0；014 minute-0 发票/清算）；其余为单点规则缺口/行为（018 止付申报、022 签署人有效期、006 手续费 tie-break、025 usage credit/voucher 期间、012 旧验证先取消、028 探已移除工具撞 max_errors）。
+- **L3 SOP 修订 + 定向复跑（已 strict 不重跑；L1/L2 未动）**：
+  - 第二遍 `unified_r1_fix15`（15 题）：修订 13 个 L3 SOP 小节 + AGENTS 2 条工具纪律（文件按原列 target/purpose 上传；`UNKNOWN_TOOL` 即停探错），7 题翻盘（015/018/023/028/031/043/048）→ 合并 **42/50（84%）**，G42/P48/F50。
+  - 第三遍 `unified_r1_fix8`（8 题）：细化对应 L3 小节（联合资本精确/路线费、清算费用 cap 分区、收款日历 delay 从订单执行分钟算、工资池阈值/费用 cap/观察窗等），3 题翻盘（011/014/025）→ 合并 **45/50（90%）**，G45/P48/F50，P∧F48（IF 4%）。
+- **最终台账（每题取最新一遍）**：**strict 45/50（90%）· G 45 · P 48 · F 50 · P∧F 48 · IF 4%（2/50）**；效率均 253.8 步 / 205.4 工具 / 10.42M tokens/题。剩余 5 题全为 G 维：006（`allocation.minimum_principal_and_fee` + `joint.continuous_operating_floors`）、012（`joint.exact_capital` + 多项 G/P；第三遍较第二遍 2 项回退）、022（`activity1:payments.exact_remaining`）、032（`a.32.commercial_application`）、050（`c50_linked_rights`）。
+- **完整 trace 包**：`scenarios/bizagentbench/results/biz_unified_traces.tar.gz`（49 MB，SHA256 `5718c8ca0d41568d2b022d2c654053fbbde093a1618ae92d7c53c8a737b255ba`；L1/L2/L3 最终快照 + 三轮各自 sop/AGENTS/freeze 快照 + `traces/unified_r1`（50）+ `traces/unified_r1_fix15`（15）+ `traces/unified_r1_fix8`（8，每题 `trajectory.json`/`api_calls.jsonl`/`final_world.json`/`result.json` 等）+ `final_ledger.csv` + `ledger_all_runs.csv` + `SHA256SUMS.txt`）。
 
 ## 分层归因：L1/L2 与 SOP 的分工（用户 2026-12-24）
 

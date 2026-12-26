@@ -82,7 +82,7 @@ L3 裁**这类问题**：打法、例外、陷阱与收口纪律。它引用 L1/
 |---|---|---|---|
 | `birdminidev` | 记录 | **题级结算条款**（500 节） | 500/500 评定正确 |
 | `cloudopsbench` | 状态快照 | **类级决策树**（5 节） | JRA 753/754 |
-| `bizagentbench` | 记录 + 动作 + 文档 | **题级 playbook + Wrong turn + 收口检查**（50 节） | strict 44/50 |
+| `bizagentbench` | 记录 + 动作 + 文档 | **题级 playbook + Wrong turn + 收口检查**（50 节） | strict 45/50（90%） |
 
 三种**节契约**，不是三种文风：单查询任务用结算条款；诊断任务用决策树；长程操作用 playbook。
 

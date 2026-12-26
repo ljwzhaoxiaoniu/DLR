@@ -123,13 +123,15 @@
 - 统一的部分：同一 schema / 同一构建入口（四类向量行，state 也进 `attribute` 行）/ 同一图模型（LA/PA/binding）/ 同一 `public === true` / 同一工具面 profile / `read` 模板从数据取。
 - 图：COB LA 61 · PA 1166 · PAS 233；Biz LA 517 · PA 4711 · PAS 139（id 去重后）；DAB LA 334（1 条未标属性变 private）；bird LA 277 · PA 785。
 
-## 迁移后实测（bird 2026-12-25 · COB 2026-12-26）
+## 迁移后实测（bird 2026-12-25 · COB 2026-12-26 · Biz 2026-12-26）
 
 - 统一构建（`dlr-v2`）单轮 500 题：裸跑 ✅ 412 + 🔁 73 = 485/500（❌ 6、⚠️ 9）；判分器 3 处小修（`na` 不当 NULL、候选 SQL 窗口 8、列名/列序值集兜底）→ ✅ 415 + 🔁 73 = 488/500；12 题补/改 L3 SOP 节 + 带节复跑（12/12 正确：✅ 11 + 🔁 1）→ **✅ 426 + 🔁 74 = 500/500（与归档同总数同判定分布）**；效率 6.1 步 / 9.3 工具 / 69.5k tokens/题。
 - 翻盘集合换一题：q1501 → ✅（空结果裁定命中 gold），q1404 → 🔁（新数据集问题：gold 把 event.type `Meeting` 当作“费用类型”→ 13 类类型学新增 type/dimension mismatch）。
 - 完整 trace 打包：`scenarios/birdminidev/results/bird_unified_traces.tar.gz`（单轮 500 + 带节复跑 12 raw + 三层知识快照，3.6 MB）；老版本参考包 `bird_v1_three_level_traces.tar.gz`（git 5915d1e9 的 v1 三层 + 131 轮完整旧 trace，6.0 MB）。
 - **COB 统一构建单轮（754 题 × 1 轮，171.6M tokens）**：原始 JRA 731/754（CA 747 · FA 732 · ECR 闭环 733；MC .9909/EOC .9647/ECR .9721）；SOP 调度判类线修订（两症状节 Pending 分支：补 `node_affinity_mismatch` / `pod_anti_affinity_conflict`、baseline master 不参与判类、收口三件套带 namespace）+ 20 题第二遍（13 失败 + 7 锚点零回归）+ 6 题第三遍（收口）→ **JRA 744/754（98.67%）· CA 747 · FA 745 · ECR 闭环 734/754（97.35%）**；流程 MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974；剩余 10 例非 JRA 不动。
 - COB 完整 trace 包：`scenarios/cloudopsbench/results/cob_unified_traces.tar.gz`（三层知识快照 + 152 单轮批 + 5 个 fix 批 raw/判分明细 + `final_ledger.csv`，32 MB）。
+- **Biz 统一构建三轮（2026-12-26，5 并发连续池）**：首轮 50×1 strict 35/50（G36/P45/F47，IF 10%）；只对非 strict 题修订 L3 SOP（13 节 + AGENTS 2 条工具纪律）→ 15 题第二遍（7 翻盘：015/018/023/028/031/043/048）→ 合并 42/50（G42/P48/F50）；再细化 L3 SOP → 剩余 8 题第三遍（3 翻盘：011/014/025）→ 最终台账 **strict 45/50（90%）· G45/P48/F50 · P∧F48 · IF 4%**；剩余 5 题 006/012/022/032/050（全 G 维）。L1/L2 未动，只改 L3 SOP 13+8 节 + AGENTS 2 条并重建 SOP 索引；均 253.8 步 / 205.4 工具 / 10.42M tokens/题。
+- Biz 完整 trace 包：`scenarios/bizagentbench/results/biz_unified_traces.tar.gz`（49 MB；L1/L2/L3 最终快照 + 三轮各自 sop/AGENTS/freeze 快照 + `traces/unified_r1`（50）+ `traces/unified_r1_fix15`（15）+ `traces/unified_r1_fix8`（8）+ `final_ledger.csv` + `ledger_all_runs.csv` + `SHA256SUMS.txt`）。
 
 ## 验收标准
 

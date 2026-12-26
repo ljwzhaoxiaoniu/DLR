@@ -1,6 +1,6 @@
 # BizAgentBench — TSM Modeling Plan (L1 · dlr · L2 · L3)
 
-> **Status**: as-built, 2026-11-04 — the three layers are in place and measured: L1 **106 LE / 147 PAS / 687 vector rows**, L2 **191 entries**, L3 **50 sections**; best-practice store `bizagentbench-v35` (entities 687 / consensus 191 / sop 50); per-case best = **strict 44/50** (see [DETAIL.md](DETAIL.md)). The freeze pins **L1/L2 only** (`l1l2-4eafa301`); L3 is stitched per question.
+> **Status**: as-built, updated 2026-12-26 — the three layers are in place and measured: L1 **106 LE / 434 PE / 147 PAS / 5402 vector rows** (679 non-attribute + 4715 attribute rows), L2 **191 entries**, L3 **50 sections**; current unified store `TSM Core Service/.store/lance/bizagentbench` (equivalently `bizagentbench-v35` on L1/L2), `BAAI/bge-base-en-v1.5`; **unified-build final ledger = strict 45/50 (90%)** (initial 50 × 1 round 35/50 → L3 SOP revisions + targeted passes on non-strict cases only → 42/50 → 45/50; L1/L2 unchanged, freeze reference `l1l2-4eafa301`; see [DETAIL.md](DETAIL.md)). Complete trace: `results/biz_unified_traces.tar.gz`.
 > **Provenance**: the dataset's own `DB-index` / `DB-*` / `DESK-*` / `PSP` documents, `tool_catalog`, and the case instructions — the visible side only. Gold answers, verifier internals and instance values never feed the model.
 > **中文版**: [modeling-plan.zh.md](modeling-plan.zh.md)
 

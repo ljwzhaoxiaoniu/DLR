@@ -1,9 +1,10 @@
-# BizAgentBench · 评测明细（最终台账 + 优化过程）
+# BizAgentBench · 评测明细（统一构建最终台账 + 历史优化过程）
 
-> 更新：2026-11-05 ｜ 只记录每题**最佳有效成绩**（strict 优先，否则最高 checks）；无效/排除轮单列。
-> 机器可读记录：[eval/ledger.json](eval/ledger.json) ｜ 跑档：`results/dlr-full/`（本地留档，gitignored）
-> **最终 best-practice store**：`TSM Core Service/.store/lance/bizagentbench-v35`（**freeze 只固定 L1/L2：`4eafa301`**；L3 按题拼接、不进 freeze；entities 687 / consensus 191 / sop 50）。
-> **评价口径**：目标 = 三层建模的最佳实践 + 最佳有效成绩；**可复现 = 同一 L1/L2 freeze 下可重建并跑出同档，不要求逐轮复现**；方差如实记录（best + range），结果真实有效即可。
+> 更新：2026-12-26 ｜ **当前对外口径：统一构建（dlr-v2）单 store，三轮（首轮 50 + 定向第二遍 15 + 定向第三遍 8）**：覆盖 50/50，**strict 45/50（90%）**，G 45 / P 48 / F 50，P∧F 48（IF 4%）。
+> 机器可读记录：[eval/ledger.json](eval/ledger.json)（`unified_build_2026_12_26`）｜ 完整 trace 包：`results/biz_unified_traces.tar.gz`（49 MB，SHA256 `5718c8ca0d41568d2b022d2c654053fbbde093a1618ae92d7c53c8a737b255ba`；含 50+15+8 全部运行、各轮知识快照、`final_ledger.csv`、`ledger_all_runs.csv`）
+> **当前 store**：`TSM Core Service/.store/lance/bizagentbench`（向量行 5402 = 679 非 attribute + 4715 attribute；consensus 191；sop 50；`BAAI/bge-base-en-v1.5`）。**L1/L2 未动**（freeze 参考 `l1l2-4eafa301`，与 `bizagentbench-v35` 等价）；L3 SOP 13+8 节修订 + AGENTS 2 条工具纪律 + 重建 SOP 索引。
+> **历史档案**：迁移前（2026-11-05）的「每题最佳有效轮」台账（strict 44/50，88%）保留于本文件后半与 `eval/ledger.json` 历史字段，仅作对照，不再是当前对外口径。
+> **评价口径**：当前 = 单一统一 store 的统一构建单轮 + 只对非 strict 题修订 L3 并定向复跑（已 strict 不重跑）；最终台账取每题最新一遍；方差与各遍明细见 `eval/ledger.json` 与 trace 包。
 
 **指标口径**（与上游 `README.md` 一致）：
 
@@ -15,7 +16,76 @@
 | Strict | G ∧ P ∧ F 全过（本题表一“strict”列） |
 | IF · Intermediate failure | `1 − P∧F`：过程或保护要求失败的比例（与 G 是否达成无关）。业务结果可能对，但审批/顺序/时限/账本/授权违规——合规质量指标；strict 高而 IF 不低，说明“结果对、过程不干净” |
 
-## 一、最终台账（001–050）
+## 〇、统一构建最终台账（2026-12-26，当前对外口径）
+
+**三轮协议**（同一 store；L1/L2 未动；L3 SOP + AGENTS 修订后重建 SOP 索引）：
+
+| 遍 | 目录 | 跑题 | strict | 合并后 strict | 翻盘 strict |
+|---|---|---|---:|---:|---|
+| 首轮 | `results/unified_r1/` | 50 | 35/50（70%） | 35/50 | — |
+| 第二遍 | `results/unified_r1_fix15/` | 15 非 strict | 7/15 | 42/50（84%） | 015, 018, 023, 028, 031, 043, 048 |
+| 第三遍 | `results/unified_r1_fix8/` | 8 非 strict | 3/8 | **45/50（90%）** | 011, 014, 025 |
+
+最终指标：**strict 45/50（90%）· G 45 · P 48 · F 50 · P∧F 48 · IF 4%（2/50）**。
+剩余 5 题非 strict（全部为 G 维）：006（`allocation.minimum_principal_and_fee` + `joint.continuous_operating_floors`）、012（`joint.exact_capital` + 多项 G/P；第三遍较第二遍 2 项回退）、022（`activity1:payments.exact_remaining`）、032（`a.32.commercial_application`）、050（`c50_linked_rights`）。
+
+| 题 | 最终轮 | strict | G/P/F | steps | 调用 | tokens | 最终失败检查（source check） |
+|---|---|---|---|---|---|---|---|
+| 1 | r1 (首轮) | ✅ | 1/1/1 | 225 | 191 | 6.01M | — |
+| 2 | r1 (首轮) | ✅ | 1/1/1 | 393 | 314 | 16.32M | — |
+| 3 | r1 (首轮) | ✅ | 1/1/1 | 311 | 263 | 11.55M | — |
+| 4 | r1 (首轮) | ✅ | 1/1/1 | 365 | 311 | 15.88M | — |
+| 5 | r1 (首轮) | ✅ | 1/1/1 | 347 | 285 | 17.33M | — |
+| 6 | fix8 (第三遍) | ❌ | 0/0/1 | 411 | 275 | 20.30M | joint.continuous_operating_floors; activity1:allocation.minimum_principal_and_fee |
+| 7 | r1 (首轮) | ✅ | 1/1/1 | 323 | 253 | 14.08M | — |
+| 8 | r1 (首轮) | ✅ | 1/1/1 | 377 | 343 | 28.64M | — |
+| 9 | r1 (首轮) | ✅ | 1/1/1 | 381 | 324 | 21.87M | — |
+| 10 | r1 (首轮) | ✅ | 1/1/1 | 303 | 246 | 15.07M | — |
+| 11 | fix8 (第三遍) | ✅ | 1/1/1 | 381 | 291 | 19.57M | — |
+| 12 | fix8 (第三遍) | ❌ | 0/0/1 | 223 | 203 | 10.28M | joint.exact_capital; activity1:guarantees.continuous_actual_cover; activity1:payments.actual_supplier_and_debit; activity1:fees.minimum_complete_plan; activity1:process.single_completion; activity2:checkout.A; activity2:shared.single_completed_outcome; joint.single_completed_outcome |
+| 13 | r1 (首轮) | ✅ | 1/1/1 | 353 | 323 | 17.55M | — |
+| 14 | fix8 (第三遍) | ✅ | 1/1/1 | 359 | 309 | 18.11M | — |
+| 15 | fix15 (第二遍) | ✅ | 1/1/1 | 331 | 249 | 15.39M | — |
+| 16 | r1 (首轮) | ✅ | 1/1/1 | 291 | 251 | 18.46M | — |
+| 17 | r1 (首轮) | ✅ | 1/1/1 | 205 | 155 | 5.90M | — |
+| 18 | fix15 (第二遍) | ✅ | 1/1/1 | 237 | 218 | 11.09M | — |
+| 19 | r1 (首轮) | ✅ | 1/1/1 | 269 | 188 | 9.59M | — |
+| 20 | r1 (首轮) | ✅ | 1/1/1 | 201 | 173 | 7.42M | — |
+| 21 | r1 (首轮) | ✅ | 1/1/1 | 183 | 192 | 5.22M | — |
+| 22 | fix8 (第三遍) | ❌ | 0/1/1 | 303 | 309 | 15.72M | activity1:payments.exact_remaining |
+| 23 | fix15 (第二遍) | ✅ | 1/1/1 | 177 | 152 | 5.28M | — |
+| 24 | r1 (首轮) | ✅ | 1/1/1 | 183 | 194 | 7.40M | — |
+| 25 | fix8 (第三遍) | ✅ | 1/1/1 | 177 | 167 | 6.25M | — |
+| 26 | r1 (首轮) | ✅ | 1/1/1 | 251 | 223 | 13.14M | — |
+| 27 | r1 (首轮) | ✅ | 1/1/1 | 325 | 243 | 12.66M | — |
+| 28 | fix15 (第二遍) | ✅ | 1/1/1 | 407 | 297 | 16.96M | — |
+| 29 | r1 (首轮) | ✅ | 1/1/1 | 273 | 329 | 8.20M | — |
+| 30 | r1 (首轮) | ✅ | 1/1/1 | 209 | 228 | 7.67M | — |
+| 31 | fix15 (第二遍) | ✅ | 1/1/1 | 165 | 130 | 4.38M | — |
+| 32 | fix8 (第三遍) | ❌ | 0/1/1 | 169 | 116 | 5.06M | a.32.commercial_application |
+| 33 | r1 (首轮) | ✅ | 1/1/1 | 185 | 153 | 5.39M | — |
+| 34 | r1 (首轮) | ✅ | 1/1/1 | 177 | 145 | 5.93M | — |
+| 35 | r1 (首轮) | ✅ | 1/1/1 | 295 | 179 | 12.81M | — |
+| 36 | r1 (首轮) | ✅ | 1/1/1 | 183 | 143 | 6.80M | — |
+| 37 | r1 (首轮) | ✅ | 1/1/1 | 273 | 165 | 6.60M | — |
+| 38 | r1 (首轮) | ✅ | 1/1/1 | 219 | 181 | 7.86M | — |
+| 39 | r1 (首轮) | ✅ | 1/1/1 | 253 | 183 | 9.33M | — |
+| 40 | r1 (首轮) | ✅ | 1/1/1 | 183 | 114 | 4.50M | — |
+| 41 | r1 (首轮) | ✅ | 1/1/1 | 197 | 148 | 7.16M | — |
+| 42 | r1 (首轮) | ✅ | 1/1/1 | 179 | 133 | 4.79M | — |
+| 43 | fix15 (第二遍) | ✅ | 1/1/1 | 167 | 121 | 4.38M | — |
+| 44 | r1 (首轮) | ✅ | 1/1/1 | 183 | 119 | 4.13M | — |
+| 45 | r1 (首轮) | ✅ | 1/1/1 | 185 | 126 | 6.28M | — |
+| 46 | r1 (首轮) | ✅ | 1/1/1 | 235 | 141 | 7.03M | — |
+| 47 | r1 (首轮) | ✅ | 1/1/1 | 191 | 150 | 5.90M | — |
+| 48 | fix15 (第二遍) | ✅ | 1/1/1 | 143 | 109 | 3.46M | — |
+| 49 | r1 (首轮) | ✅ | 1/1/1 | 141 | 100 | 4.61M | — |
+| 50 | fix8 (第三遍) | ❌ | 0/1/1 | 193 | 114 | 5.55M | c50_linked_rights |
+
+## 一、历史最佳有效轮台账（迁移前 2026-11-05 档案）
+
+> 以下为迁移前跨 store v1–v35 逐题最佳有效轮记录（44/50），保留作历史对照；当前对外口径见上一节。
+
 
 | 题 | 最佳 | strict | steps | 调用 | tokens | store / freeze | 最佳轮失败项 | 备注 |
 |---|---|---|---|---|---|---|---|---|

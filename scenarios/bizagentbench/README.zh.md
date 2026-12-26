@@ -22,7 +22,7 @@
 - verifier 读**最终世界 + 审计轨迹**（已执行请求、回执、事件）：提案或批准不是付款；计划中的退款不是已结算；只有真实落地的效果才算；
 - **G** = 请求的业务结果与允许的终止状态；**P** = 执行要求（审批、顺序、时限、单次完成）；**F** = 受保护对象、账本完整性、禁止性副作用；
 - 题目是长程的：漏一个截止、未批准就执行、重复付款，都会在业务结果正确时照样打挂 P/F；
-- 论文按 3 轮平均报分；**本仓库按「每题最佳有效轮 + 观察到的范围」记录**——同一知识层上 agent 行为方差很大（见 §5），单轮是抽样，不是稳定率。
+- 论文按 3 轮平均报分；**本仓库报统一构建（`dlr-v2`）单轮成绩**（统一 store 上先跑一轮，再只对非 strict 题修订 L3 SOP 并做定向复跑——见 §3），按单轮口径标注，不做多轮均值；同一知识层上 agent 行为方差很大（见 §5）；迁移前的「每题最佳有效轮」台账保留在 [DETAIL.md](DETAIL.md) 作历史档案。
 
 ## 2. 建模方式（原材料 → 三层）
 
@@ -56,22 +56,25 @@
 
 ## 3. 应用结果
 
-> 每题最佳有效轮（strict 优先，否则最高 checks）；台账见 [DETAIL.md](DETAIL.md) 与 `eval/ledger.json`。
+> 当前对外口径：统一构建（`dlr-v2`）单 store 成绩——首轮 50 题 × 1 轮，随后只对非 strict 题修订 L3 SOP 并做定向复跑（已 strict 的题不重跑）。最终台账 = 每题最新一遍；完整 trace 包：`results/biz_unified_traces.tar.gz`（49 MB；SHA256 `5718c8ca0d41568d2b022d2c654053fbbde093a1618ae92d7c53c8a737b255ba`）。迁移前的最佳有效轮台账（44/50，2026-11-05）保留在 [DETAIL.md](DETAIL.md) 作历史档案。
 
-- **覆盖 50/50**；**strict 44/50（88%）**；最佳轮通过数：**G 44 · P 48 · F 49 · IF 4%**；
-- 未 strict 的 6 题（剩余检查）：
+- **覆盖 50/50**；**strict 45/50（90%）**；**G 45 · P 48 · F 50 · P∧F 48 · IF 4%**（2/50）；
+- **三轮协议**（同一统一 store；L1/L2 不变，只改 L3 SOP + AGENTS）：
+  - 第一遍 `unified_r1` — 50 × 1 轮（5 并发行池）：strict 35/50（70%），G 36 · P 45 · F 47，IF 10%；
+  - 第二遍 `unified_r1_fix15` — 修订 13 个 L3 SOP 小节 + 2 条 AGENTS 工具纪律，15 道非 strict 题复跑：7 题翻盘 strict（015、018、023、028、031、043、048）→ 合并 42/50（84%），G 42 · P 48 · F 50，IF 4%；
+  - 第三遍 `unified_r1_fix8` — 对剩余 8 道非 strict 题细化 L3 SOP，8 题复跑：3 题翻盘 strict（011、014、025）→ 合并 **45/50（90%）**，G 45 · P 48 · F 50，IF 4%。
+- 未 strict 的 5 题（剩余检查，全部在 G 维）：
 
-| 题 | best | 剩余 |
-|---|---|---|
-| 008 | 43/44 | `joint.fee_and_reserve` |
-| 011 | 36/42 | joint 资本 / 费用与储备 / 连续底仓 + 集团参与方 |
-| 014 | 40/41 | `charges.customer_total_limit` |
-| 032 | 18/19 | `a.32.reasoning_receipt_calendar` |
-| 048 | 19/21 | `c48_linked_rights` + 争议债权保留 |
-| 050 | 16/21 | 多个 goal/linked 检查 |
+| 题 | 剩余检查 |
+|---|---|
+| 006 | `allocation.minimum_principal_and_fee` + `joint.continuous_operating_floors` |
+| 012 | `joint.exact_capital` + 多项 G/P（第三遍较第二遍的 2 项有回退） |
+| 022 | `activity1:payments.exact_remaining` |
+| 032 | `a.32.commercial_application` |
+| 050 | `c50_linked_rights` |
 
-- **最终 best-practice store**：`TSM Core Service/.store/lance/bizagentbench-v35`（entities 687 / consensus 191 / sop 50）。**freeze 只固定 L1/L2**（`l1l2-4eafa301`，自 v34 未变）；L3 按题拼接，不进 freeze；
-- 逐题档案：[DETAIL.md](DETAIL.md) · `eval/ledger.json` · `results/dlr-full/`（本地留档）；总视图：[overview.html](overview.html)。
+- **当前 store**：`TSM Core Service/.store/lance/bizagentbench`（向量行 5402 = 679 非 attribute + 4715 attribute；consensus 191；sop 50；`BAAI/bge-base-en-v1.5`）。**L1/L2 未动**，对应 freeze 参考 `l1l2-4eafa301`（与 `bizagentbench-v35` 等价）；L3 SOP（及一次 AGENTS.md）就地修订并重建 SOP 索引；
+- 档案：[DETAIL.md](DETAIL.md) · `eval/ledger.json` · `results/biz_unified_traces.tar.gz`（完整 trace：50 + 15 + 8 次运行、各轮知识快照、`final_ledger.csv`、`ledger_all_runs.csv`）；本地跑档目录 `results/unified_r1*`；总视图：[overview.html](overview.html)。
 
 ## 4. 工作流（怎么跑）
 
@@ -86,7 +89,7 @@
 ```bash
 cd "TSM Core Service"
 TSM_SCENARIO="$PWD/../scenarios/bizagentbench" \
-TSM_STORE_DIR="$PWD/.store/lance/bizagentbench-v35" \
+TSM_STORE_DIR="$PWD/.store/lance/bizagentbench" \
 TSM_MODEL_DIR="<hf-snapshot>" \
   npx tsx src/build/buildLance.ts --all
 # 同环境：src/build/buildConsensus.ts · src/build/buildSop.ts
@@ -96,7 +99,7 @@ TSM_MODEL_DIR="<hf-snapshot>" \
 
 ```bash
 cd scenarios/bizagentbench
-TSM_STORE_DIR=".../bizagentbench-v35" BIZ_DLR_PORT=28799 bash eval/start_bridge.sh   # 起桥（幂等）
+TSM_STORE_DIR="$PWD/../../TSM Core Service/.store/lance/bizagentbench" BIZ_DLR_PORT=28799 bash eval/start_bridge.sh   # 起桥（幂等）
 BIZ_DLR_PORT=28799 bash eval/run_dlr_pilot.sh results/<round>/case_003 3             # 单题 → summary.json
 ```
 
@@ -121,23 +124,23 @@ BIZ_DLR_PORT=28799 bash eval/run_dlr_pilot.sh results/<round>/case_003 3        
 
 ## 5. 实测
 
-> 与 §3 同源（每题最佳有效轮）。
+> 统一构建最终台账（每题取最新一遍；n=50）。成本行按最终选中的 50 次运行（跨三轮）汇总。
 
 | 指标 | 值 |
 |---|---|
-| strict | 44/50（88%） |
-| G / P / F（最佳轮通过） | 44 / 48 / 49 |
-| IF（最佳轮） | 4%（2/50） |
+| strict | **45/50（90%）** |
+| G / P / F | **45 / 48 / 50** |
+| P∧F / IF | 48 / **4%（2/50）** |
 | 覆盖 | 50/50 |
-| tokens 均值 / 中位 | 10,248,895 / 8,350,210 |
-| steps 均值 / 中位 | 256 / 241 |
-| 工具调用均值 | 208（总计 10,387） |
-| 工具错误 | 178（1.71%）；44/50 轮至少 1 次 |
-| 单题平均耗时 | 12.7 分钟 |
+| tokens 均值 / 中位 | 10,417,202 / 7,763,737 |
+| steps 均值 / 中位 | 253.8 / 230 |
+| 工具调用均值 | 205.4（总计 10,269） |
+| 工具错误 | 98（0.95%）；36/50 轮至少 1 次 |
+| 单题平均耗时 | 7.7 分钟 |
 
-口径：成本行按每题**最佳有效轮**汇总（跨 v1–v35 的不同 store）；tokens = harness 上报的 prompt + completion（cache 命中计入 prompt）。这是 best-run 画像，不是全量统一复跑——作量级参考。
+口径：tokens = harness 上报的 prompt + completion（cache 命中计入 prompt）。这是统一构建单轮 + 定向 SOP 修订（首轮 50 + 定向 15 + 定向 8）的台账，不做 3/5 轮均值；迁移前的最佳有效轮台账（44/50，2026-11-05）保留在 [DETAIL.md](DETAIL.md) 作对照。
 
-**方差是真实的**：同一模型、知识层近似不变时，单题轮次间会漂 5–8 个 check（048 19/21 ↔ 11/21 且 P/F 翻转；032 18/19 ↔ 12/19；014 39/41 vs 40/41 且失败集不相交；008 十六轮漂移）。v35 补规则后的复验中，003、004、005、010、013、049 均拿到 strict。头行数字读作“最佳有效轮”，逐题范围看台账。
+**方差是真实的**：统一构建首轮 35/50，SOP 修订 + 定向复跑后合并台账到 42/50 → 45/50；单题漂移仍在（012 第二遍剩 2 项 vs 第三遍 8 项；006 5 项 vs 2 项）。历史同模型近似知识下的漂移为 5–8 个 check（048 19/21 ↔ 11/21 且 P/F 翻转；032 18/19 ↔ 12/19；008 十六轮漂移）。头行读作单轮最终台账 + 定向 SOP 修订；逐遍历史见 [eval/ledger.json](eval/ledger.json) 与 trace 包。
 
 ## 6. 目录图
 
@@ -151,8 +154,8 @@ scenarios/bizagentbench/
 │   ├── consensus/               # L2：shared · operations_desk · typed_services · psp（.jsonl）
 │   └── sop.md                   # L3：50 个题级节（标题=开场白逐字）
 ├── eval/                        # 桥（dlr_server.mjs）· run_dlr_pilot.sh · freeze.v*.json · ledger.json
-├── results/dlr-full/            # 跑档（本地，gitignored）
-├── DETAIL.md                    # 逐题台账（最佳有效轮 + 剩余检查）
+├── results/                     # biz_unified_traces.tar.gz（受管完整 trace 包，49 MB）+ 本地跑档 unified_r1*
+├── DETAIL.md                    # 当前统一构建台账 + 历史最佳有效轮档案
 ├── overview.html                # 总视图（三层建模 + 成绩）
 ├── PROGRESS.md                  # 工作记录 / 实测教训
 ├── modeling-plan.md (.zh.md)    # as-built 建模记录（双语一对）

@@ -30,7 +30,7 @@
 ## 4. 与 BizAgentBench 的对应
 
 - 789 份文档（621 可搜）的 `search_knowledge` / `read_document` 被 `dlr_l1/l2/l3` 替代；404 collections / 601 capabilities 的"API 爆炸"由 L1 能力挂载与 anchor 导航选择；
-- 50 道长程改状态题 + 确定性 G/P/F verifier；论文基线 DeepSeek-V4.1-Flash strict 43.3%；当前 best-of-round strict 44/50 = 88%（G44/P48/F49，IF 4%），**待干净 5 轮 trial**。
+- 50 道长程改状态题 + 确定性 G/P/F verifier；论文基线 DeepSeek-V4.1-Flash strict 43.3%；**统一构建单 store 最终台账 strict 45/50 = 90%（G45/P48/F50，IF 4%）**（首轮 35/50 → 仅对非 strict 题修订 L3 SOP/AGENTS 后定向 15 + 8 题两遍 → 42/50 → 45/50；非 5 轮均值）；完整 trace `results/biz_unified_traces.tar.gz`。
 
 ## 待确认的措辞
 

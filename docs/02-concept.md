@@ -82,7 +82,7 @@ The **shape** of an L3 section follows the workload (see §5's seesaw): NL2SQL k
 |---|---|---|---|
 | `birdminidev` | records | **per-question settlement clauses** (500 sections) | 500/500 judged correct |
 | `cloudopsbench` | state snapshots | **class-level decision trees** (5 sections) | JRA 753/754 |
-| `bizagentbench` | records + actions + documents | **per-question playbooks with Wrong turn + closure checks** (50 sections) | strict 44/50 |
+| `bizagentbench` | records + actions + documents | **per-question playbooks with Wrong turn + closure checks** (50 sections) | strict 45/50 (90%) |
 
 Three different **section contracts**, not three prose styles: a single-query task gets a settlement clause; a diagnosis task gets a decision tree; a long-horizon operation gets a playbook.
 

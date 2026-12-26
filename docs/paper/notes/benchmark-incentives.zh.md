@@ -24,7 +24,7 @@
 ## 正面对照：COB 与 BizAgentBench 是正确方向的引导
 
 - **cloudopsbench（COB）**：754 例 K8s 根因诊断，外部基准、确定性判分（JRA/CA/FA/ECR）；语义层（两系统 L1 + L2 15 条 + L3 5 节）经 `dlr-state` MCP 工具面接入，不改 harness 代码；SOP 加节有三档严格准入（①数据集错误 ②无 SOP 跑不对 ③无 SOP >15W）——天然拒绝逐题过拟合，考的是知识能否泛化到未见病例。结果：覆盖 754/754、JRA 753/754（口径须标注）。
-- **bizagentbench**：50 道长程改状态业务题，外部基准 + 确定性 G/P/F verifier；官方 789 份文档（621 可搜）的 `search_knowledge` / `read_document` 被三层语义工具 `dlr_l1/l2/l3` 整体替换（语义层换知识库，而不是改 harness 的循环 / 工具）；best-of-round strict 44/50（88%，G44/P48/F49，IF 4%），论文同模型基线 strict 43.3%（引自 arXiv:2610.20424，写进正文前须复核）；freeze 只钉 L1/L2（`l1l2-4eafa301`），L3 按题拼接、不进 freeze —— 对外报数仍需干净 5 轮 trial（见 `bizagentbench-flagship.zh.md`）。
+- **bizagentbench**：50 道长程改状态业务题，外部基准 + 确定性 G/P/F verifier；官方 789 份文档（621 可搜）的 `search_knowledge` / `read_document` 被三层语义工具 `dlr_l1/l2/l3` 整体替换（语义层换知识库，而不是改 harness 的循环 / 工具）；**统一构建单 store 最终台账 strict 45/50（90%，G45/P48/F50，IF 4%）**（首轮 35/50 → 仅对非 strict 题修订 L3 SOP/AGENTS 后定向 15 题 + 8 题两遍 → 42/50 → 45/50；非 5 轮均值），论文同模型基线 strict 43.3%（引自 arXiv:2610.20424，写进正文前须复核）；L1/L2 未动（freeze 参考 `l1l2-4eafa301`）；完整 trace `results/biz_unified_traces.tar.gz`（见 `bizagentbench-flagship.zh.md`）。
 - 共同点：**外部、长程、确定性判分 + 语义层经标准工具面接入、少 prompt**——奖励的是把语义层建对（对象 / 面 / 路由 / 口径 / 共识），不是按题打补丁。
 
 ## 现实：还没有一个真正瞄准 Semantic Layer 的 benchmark

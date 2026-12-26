@@ -56,11 +56,11 @@
 </head>
 <body>
 <h1 class="hero">TSM × BizAgentBench · <em>总视图</em></h1>
-<p class="deck">三级语义建模（L1 DLR 对象/能力 · L2 领域共识 · L3 题级打法）驱动的支付运营长程题——50 道会改状态的业务任务，客户模拟器 + 确定性 G/P/F 判分。结果为每题最佳有效轮（best valid run）口径；本页是静态总视图，数据源见页脚。</p>
+<p class="deck">三级语义建模（L1 DLR 对象/能力 · L2 领域共识 · L3 题级打法）驱动的支付运营长程题——50 道会改状态的业务任务，客户模拟器 + 确定性 G/P/F 判分。结果为统一构建（<code>dlr-v2</code>）单 store 三轮最终台账：首轮 50 + 定向第二遍 15 + 定向第三遍 8（已 strict 不重跑）；迁移前 best-run 档案（44/50）保留在 DETAIL 作历史对照。</p>
 <div class="stat-row">
   <div class="stat"><div class="stat__value">50/50</div><div class="stat__label">跑题覆盖度</div><div class="stat__note">Operations Desk 30 · PSP 20</div></div>
-  <div class="stat stat--good"><div class="stat__value">44/50</div><div class="stat__label">strict = G ∧ P ∧ F</div><div class="stat__note">88%</div></div>
-  <div class="stat"><div class="stat__value">44 / 48 / 49</div><div class="stat__label">G / P / F 通过</div><div class="stat__note">最佳轮</div></div>
+  <div class="stat stat--good"><div class="stat__value">45/50</div><div class="stat__label">strict = G ∧ P ∧ F</div><div class="stat__note">90%</div></div>
+  <div class="stat"><div class="stat__value">45 / 48 / 50</div><div class="stat__label">G / P / F 通过</div><div class="stat__note">统一构建最终台账</div></div>
   <div class="stat"><div class="stat__value">4%</div><div class="stat__label">IF = 1 − P ∧ F</div><div class="stat__note">2/50</div></div>
 </div>
 <p class="muted" style="margin-top:12px; line-height:1.75;"><b>判分</b>：verifier 读最终世界 + 审计轨迹；提案/批准不是付款，只有真实落地的效果才算。<b>G</b> 目标结果与允许的终止状态 · <b>P</b> 执行要求（审批、顺序、时限、单次完成）· <b>F</b> 受保护对象、账本完整性、禁止性副作用。strict 要求三者同时成立；IF 表示业务结果可能对、过程/保护不干净的比例。无 LLM judge、无人工翻盘。</p>
@@ -100,7 +100,7 @@ read: search_records("remittances", filters={scope}) / get_record(id)
 <h2 class="section-title">三层规模 · <em>schema 级</em></h2>
 <table>
 <tr><th>层</th><th>规模</th><th>拆分</th></tr>
-<tr><td><b>L1 · dlr</b></td><td>106 LE · 147 PAS · 687 向量行</td><td>Operations Desk 84 / 127 / 513 · PSP 22 / 20 / 174</td></tr>
+<tr><td><b>L1 · dlr</b></td><td>106 LE · 434 PE · 147 PAS · 5402 向量行（679 非属性 + 4715 attribute）</td><td>Operations Desk 84 LE / 127 PAS · PSP 22 / 20</td></tr>
 <tr><td><b>L2 · consensus</b></td><td>191 条</td><td>shared 10 · operations_desk 44 · typed_services 84 · psp 53</td></tr>
 <tr><td><b>L3 · sop</b></td><td>50 节</td><td>Operations Desk 30 · PSP 20；按题向量检索交付</td></tr>
 </table>
@@ -115,40 +115,39 @@ read: search_records("remittances", filters={scope}) / get_record(id)
 <div class="fam">
   <div class="fam__name">PSP</div>
   <div class="bar"><div class="bar__fill" style="width:100%"></div></div>
-  <div class="fam__num">20/20 · strict 17</div>
+  <div class="fam__num">20/20 · strict 18</div>
 </div>
-<p class="muted" style="margin-top:10px;">系统内 strict：Operations Desk 27/30（90%）· PSP 17/20（85%）。</p>
+<p class="muted" style="margin-top:10px;">系统内 strict：Operations Desk 27/30（90%）· PSP 18/20（90%）。</p>
 
-<h2 class="section-title">结果与成本 · <em>best-run 口径</em></h2>
+<h2 class="section-title">结果与成本 · <em>统一构建最终台账（三轮）</em></h2>
 <table>
 <tr><th>指标</th><th>值</th><th>备注</th></tr>
 <tr><td>覆盖</td><td>50/50</td><td>001–030 Operations Desk · 031–050 PSP</td></tr>
-<tr><td>strict</td><td>44/50（88%）</td><td>G ∧ P ∧ F</td></tr>
-<tr><td>G / P / F</td><td>44 / 48 / 49</td><td>最佳轮通过数</td></tr>
+<tr><td>strict</td><td>45/50（90%）</td><td>G ∧ P ∧ F；首轮 35/50 → 第二遍合并 42/50 → 第三遍合并 45/50</td></tr>
+<tr><td>G / P / F</td><td>45 / 48 / 50</td><td>统一构建最终台账（每题取最新一遍）</td></tr>
 <tr><td>IF</td><td>4%（2/50）</td><td>1 − P ∧ F</td></tr>
-<tr><td>tokens 均值 / 中位</td><td>10.25M / 8.35M</td><td>cache 命中计入 prompt</td></tr>
-<tr><td>steps 均值 / 中位</td><td>256 / 241</td><td>调度步</td></tr>
-<tr><td>工具调用</td><td>208 / 题</td><td>总计 10,387</td></tr>
-<tr><td>工具错误</td><td>178 次（1.71%）</td><td>44/50 轮至少 1 次</td></tr>
-<tr><td>单题平均耗时</td><td>12.7 分钟</td><td>best-run 画像，不是全量统一复跑</td></tr>
+<tr><td>tokens 均值 / 中位</td><td>10.42M / 7.76M</td><td>cache 命中计入 prompt</td></tr>
+<tr><td>steps 均值 / 中位</td><td>253.8 / 230</td><td>调度步</td></tr>
+<tr><td>工具调用</td><td>205.4 / 题</td><td>总计 10,269</td></tr>
+<tr><td>工具错误</td><td>98 次（0.95%）</td><td>36/50 轮至少 1 次</td></tr>
+<tr><td>单题平均耗时</td><td>7.7 分钟</td><td>统一构建最终台账；非 3/5 轮均值</td></tr>
 </table>
-<p class="muted" style="margin-top:10px;">成本行按每题最佳有效轮汇总（跨 v1–v35 的不同 store）；作量级参考，不与论文横向比。</p>
+<p class="muted" style="margin-top:10px;">口径：统一 store + 首轮 50 题 × 1，随后只对非 strict 题修订 L3 SOP 并定向复跑（第二遍 15、第三遍 8；已 strict 不重跑）；成本按最终选中的 50 次运行汇总；完整 trace 见 <code>results/biz_unified_traces.tar.gz</code>；迁移前 44/50 best-run 档案保留在 DETAIL 作历史对照。</p>
 
-<h2 class="section-title">未 strict 的 6 题 · <em>真难题与方差</em></h2>
+<h2 class="section-title">未 strict 的 5 题 · <em>全部为 G 维（P/F 已过）</em></h2>
 <table>
-<tr><th>题</th><th>best</th><th>剩余失败</th><th>判读</th></tr>
-<tr><td>008</td><td>43/44</td><td><code>joint.fee_and_reserve</code></td><td>16 轮漂移，空间/方差为主，归档</td></tr>
-<tr><td>011</td><td>36/42</td><td>joint 层 + group 层</td><td>复合题；v37 定向规则已修好 joint 层（<code>exact_capital</code> + <code>fee_and_reserve</code>），group 层仍是真难题</td></tr>
-<tr><td>014</td><td>40/41</td><td><code>customer_total_limit</code></td><td>边际 cap + 方差，归档</td></tr>
-<tr><td>032</td><td>18/19</td><td><code>reasoning_receipt_calendar</code></td><td>文档/凭证顺序 + 时点，方差为主</td></tr>
-<tr><td>048</td><td>19/21</td><td>linked rights + disputed claim</td><td>tranche 映射 + 时点，优良上限</td></tr>
-<tr><td>050</td><td>16/21</td><td>5 个 goal</td><td>reserved ≠ captured + 结算优先级 + 联动腿，结构真难题</td></tr>
+<tr><th>题</th><th>最终轮</th><th>剩余失败</th><th>判读</th></tr>
+<tr><td>006</td><td>fix8（第三遍）</td><td><code>allocation.minimum_principal_and_fee</code> + <code>joint.continuous_operating_floors</code></td><td>手续费组合仍选 3 笔贷款（1500 vs 最优 1000）；capture/closure 已修好</td></tr>
+<tr><td>012</td><td>fix8（第三遍）</td><td><code>joint.exact_capital</code> + 多项 G/P</td><td>第三遍较第二遍（剩 2 项）回退；非 strict 状态不变</td></tr>
+<tr><td>022</td><td>fix8（第三遍）</td><td><code>activity1:payments.exact_remaining</code></td><td>止付、授权与签署已过；余额口径差一项</td></tr>
+<tr><td>032</td><td>fix8（第三遍）</td><td><code>a.32.commercial_application</code></td><td>收款日历已过；收款单未 apply 到 sale</td></tr>
+<tr><td>050</td><td>fix8（第三遍）</td><td><code>c50_linked_rights</code></td><td>观测窗口、购单与 payroll 已过；剩 linked rights 一项</td></tr>
 </table>
-<p class="muted" style="margin-top:10px;">判读口径：先看失败核心是否稳定（同一组检查反复挂），再看根因是 WT 不收敛 / 空间不收敛 / 约束不可行；失败集轮换归方差，不互相移植规则。详见 <a href="DETAIL.md">DETAIL §七</a>。</p>
+<p class="muted" style="margin-top:10px;">判读口径：先看失败核心是否稳定（同一组检查反复挂），再看根因是 WT 不收敛 / 空间不收敛 / 约束不可行；失败集轮换归方差，不互相移植规则。详见 <a href="DETAIL.md">DETAIL §〇 / 历史 §七</a>。</p>
 
 <h2 class="section-title">怎么跑 · <em>assisted 口径</em></h2>
 <p class="deck">数据集的 agent 配置原样保留，DLR 层是<b>追加</b>：系统提示 = harness 原 policy + 检索说明（<code>dlr_l1</code> / <code>dlr_l2</code> / <code>dlr_l3</code>）+ 可选 <code>AGENTS.md</code>；工具面 = 记录/动作工具 + 三个语义工具，移除 <code>search_knowledge</code> / <code>read_document</code>。客户模拟器、记录/动作工具与 verifier 不变；辅助语义 MCP 只供知识侧，不执行业务动作，也不参与判分。</p>
 <div class="note">入口：<a href="README.md">README</a> · <a href="README.zh.md">中文 README</a> · <a href="DETAIL.md">DETAIL</a> · <a href="modeling-plan.md">modeling-plan</a> · <a href="sources/configs/DLR">L1 源</a> · <a href="sources/consensus">L2 源</a> · <a href="sources/sop.md">L3 源</a> · <a href="eval/ledger.json">eval/ledger.json</a></div>
-<p class="muted" style="margin-top:16px;">数据源：<code>eval/ledger.json</code> + <code>DETAIL.md</code>（2026-11-05）。数字随台账更新；本页为静态总视图。</p>
+<p class="muted" style="margin-top:16px;">数据源：<code>eval/ledger.json</code>（<code>unified_build_2026_12_26</code>）+ <code>DETAIL.md</code>（2026-12-26）；完整 trace：<code>results/biz_unified_traces.tar.gz</code>。数字随台账更新；本页为静态总视图。</p>
 </body>
 </html>

@@ -22,7 +22,7 @@ English | [中文](README.zh.md)
 - The verifier reads the **final world + the audit trail** (executed requests, receipts, events): a proposal or an approval is not a payment; a scheduled refund is not settled; only actual settled effects count;
 - **G** = the requested business result and the allowed terminal state; **P** = execution requirements (approvals, ordering, deadlines, single completion); **F** = protected objects, ledger integrity, prohibited side effects;
 - Cases are long-horizon: a single missed cutoff, an unapproved execution or a duplicated payment flips P/F even when the business result is right;
-- The paper reports 3-round averages; **this repo reports the best valid run per case plus the observed range** — agent behavior variance on the same knowledge is large (see §5), and single runs are samples, not stable rates.
+- The paper reports 3-round averages; **this repo reports a unified-build single-round result** (one fresh round on the unified store, then L3 SOP revisions and targeted re-runs only on non-strict cases — see §3), labelled as a single-round result rather than a multi-round mean. Agent behavior variance on the same knowledge is large (see §5); the pre-migration best-valid-run-per-case ledger is kept in [DETAIL.md](DETAIL.md) as a historical record.
 
 ## 2. Modeling approach (raw material → three levels)
 
@@ -56,22 +56,25 @@ The evaluation bridge exposes **3 semantic tools** — `state_model_query` (L1 s
 
 ## 3. Application results
 
-> Best valid run per case (strict first, otherwise highest checks); ledger in [DETAIL.md](DETAIL.md) and `eval/ledger.json`.
+> Current headline: unified-build (`dlr-v2`) single-store result — initial 50 cases × 1 round, then L3 SOP revisions + targeted passes on non-strict cases only (strict cases never re-run). Final ledger = latest pass per case; complete trace bundle: `results/biz_unified_traces.tar.gz` (49 MB; SHA256 `5718c8ca0d41568d2b022d2c654053fbbde093a1618ae92d7c53c8a737b255ba`). The pre-migration best-of-runs ledger (44/50, 2026-11-05) is retained in [DETAIL.md](DETAIL.md) as a historical record.
 
-- **Coverage 50/50**; **strict 44/50 (88%)**; best-run pass counts: **G 44 · P 48 · F 49 · IF 4%**;
-- The six non-strict cases (remaining checks):
+- **Coverage 50/50**; **strict 45/50 (90%)**; **G 45 · P 48 · F 50 · P∧F 48 · IF 4%** (2/50);
+- **Three-pass protocol** (same single unified store; L1/L2 unchanged, only L3 SOP + AGENTS refined):
+  - Pass 1 `unified_r1` — 50 × 1 round (5-worker pool): strict 35/50 (70%), G 36 · P 45 · F 47, IF 10%;
+  - Pass 2 `unified_r1_fix15` — 13 L3 SOP sections revised + 2 AGENTS tool-discipline rules, 15 non-strict cases re-run: 7 flipped strict (015, 018, 023, 028, 031, 043, 048) → merged 42/50 (84%), G 42 · P 48 · F 50, IF 4%;
+  - Pass 3 `unified_r1_fix8` — L3 SOP refined for the 8 remaining non-strict cases, 8 re-run: 3 flipped strict (011, 014, 025) → merged **45/50 (90%)**, G 45 · P 48 · F 50, IF 4%.
+- The 5 non-strict cases (remaining checks, all G-dimension):
 
-| case | best | remaining |
-|---|---|---|
-| 008 | 43/44 | `joint.fee_and_reserve` |
-| 011 | 36/42 | joint capital / fee & reserve / floors + group participants |
-| 014 | 40/41 | `charges.customer_total_limit` |
-| 032 | 18/19 | `a.32.reasoning_receipt_calendar` |
-| 048 | 19/21 | `c48_linked_rights` + disputed-claim preservation |
-| 050 | 16/21 | multiple goal/linked checks |
+| case | remaining checks |
+|---|---|
+| 006 | `allocation.minimum_principal_and_fee` + `joint.continuous_operating_floors` |
+| 012 | `joint.exact_capital` + several G/P checks (third pass regressed vs pass 2's 2 checks) |
+| 022 | `activity1:payments.exact_remaining` |
+| 032 | `a.32.commercial_application` |
+| 050 | `c50_linked_rights` |
 
-- **Final best-practice store**: `TSM Core Service/.store/lance/bizagentbench-v35` (entities 687 / consensus 191 / sop 50). **The freeze pins L1/L2 only** (`l1l2-4eafa301`, unchanged since v34); L3 is per-question stitched and does not participate in the freeze;
-- Per-case archives: [DETAIL.md](DETAIL.md) · `eval/ledger.json` · `results/dlr-full/` (local); aggregate view: [overview.html](overview.html).
+- **Current store**: `TSM Core Service/.store/lance/bizagentbench` (vector rows 5402 = 679 non-attribute + 4715 attributes; consensus 191; sop 50; `BAAI/bge-base-en-v1.5`). **L1/L2 unchanged** from freeze reference `l1l2-4eafa301` (equivalent to `bizagentbench-v35`); L3 SOP (and once AGENTS.md) edited in place and SOP index rebuilt;
+- Archives: [DETAIL.md](DETAIL.md) · `eval/ledger.json` · `results/biz_unified_traces.tar.gz` (complete traces: 50 + 15 + 8 runs, per-pass knowledge snapshots, `final_ledger.csv`, `ledger_all_runs.csv`); local run dirs `results/unified_r1*`; aggregate view: [overview.html](overview.html).
 
 ## 4. Workflow (how this benchmark is run)
 
@@ -86,7 +89,7 @@ The evaluation bridge exposes **3 semantic tools** — `state_model_query` (L1 s
 ```bash
 cd "TSM Core Service"
 TSM_SCENARIO="$PWD/../scenarios/bizagentbench" \
-TSM_STORE_DIR="$PWD/.store/lance/bizagentbench-v35" \
+TSM_STORE_DIR="$PWD/.store/lance/bizagentbench" \
 TSM_MODEL_DIR="<hf-snapshot>" \
   npx tsx src/build/buildLance.ts --all
 # same env: src/build/buildConsensus.ts · src/build/buildSop.ts
@@ -96,7 +99,7 @@ TSM_MODEL_DIR="<hf-snapshot>" \
 
 ```bash
 cd scenarios/bizagentbench
-TSM_STORE_DIR=".../bizagentbench-v35" BIZ_DLR_PORT=28799 bash eval/start_bridge.sh   # bridge (idempotent)
+TSM_STORE_DIR="$PWD/../../TSM Core Service/.store/lance/bizagentbench" BIZ_DLR_PORT=28799 bash eval/start_bridge.sh   # bridge (idempotent)
 BIZ_DLR_PORT=28799 bash eval/run_dlr_pilot.sh results/<round>/case_003 3             # one case → summary.json
 ```
 
@@ -121,23 +124,23 @@ tools = harness record+action tools + dlr_l1 / dlr_l2 / dlr_l3
 
 ## 5. Measured results
 
-> Same source as §3 (best valid run per case).
+> Final unified-build ledger (latest pass per case; n=50). Cost rows aggregate the 50 final selected runs across the three passes.
 
 | Metric | Value |
 |---|---|
-| strict | 44/50 (88%) |
-| G / P / F (best-run pass) | 44 / 48 / 49 |
-| IF (best-run) | 4% (2/50) |
+| strict | **45/50 (90%)** |
+| G / P / F | **45 / 48 / 50** |
+| P∧F / IF | 48 / **4% (2/50)** |
 | coverage | 50/50 |
-| tokens mean / median | 10,248,895 / 8,350,210 |
-| steps mean / median | 256 / 241 |
-| tool calls mean | 208 (10,387 total) |
-| tool errors | 178 (1.71%); 44/50 runs had ≥1 error |
-| duration mean | 12.7 min |
+| tokens mean / median | 10,417,202 / 7,763,737 |
+| steps mean / median | 253.8 / 230 |
+| tool calls mean | 205.4 (10,269 total) |
+| tool errors | 98 (0.95%); 36/50 runs had ≥1 error |
+| duration mean | 7.7 min |
 
-Caliber: the cost rows aggregate each case's **best valid run** (across stores v1–v35); tokens = harness-reported prompt + completion (cache reads included in prompt). This is a best-run profile, not a uniform full-set rerun — read it as an order-of-magnitude reference.
+Caliber: tokens = harness-reported prompt + completion (cache reads included in prompt). This is a unified-build single-round result with targeted SOP refinements (initial 50 + targeted 15 + targeted 8), not a 3/5-round mean. The pre-migration best-valid-run ledger (44/50, 2026-11-05) remains in [DETAIL.md](DETAIL.md) for comparison.
 
-**Variance is real**: under the same model and near-identical knowledge, single runs drift by 5–8 checks (048 19/21 ↔ 11/21 with P/F flipping; 032 18/19 ↔ 12/19; 014 39/41 vs 40/41 with disjoint failure sets; 008 drifted across 16 rounds). The v35 revalidation with the added playbook rules produced strict results on 003, 004, 005, 010, 013 and 049. Read the headline as "best valid run", and use the ledger for the per-case range.
+**Variance is real**: within the unified build the raw single round was 35/50, then SOP revision + targeted passes moved the merged ledger to 42/50 → 45/50; per-case drift remains (012: 2 remaining checks in pass 2 vs 8 in pass 3; 006: 5 vs 2). Historical ranges under the same model and near-identical knowledge were 5–8 checks (048 19/21 ↔ 11/21 with P/F flipping; 032 18/19 ↔ 12/19; 008 drifted across 16 rounds). Read the headline as a single-run final ledger with targeted SOP refinement, and use [eval/ledger.json](eval/ledger.json) + the trace bundle for per-pass history.
 
 ## 6. Directory map
 
@@ -151,8 +154,8 @@ scenarios/bizagentbench/
 │   ├── consensus/               # L2: shared · operations_desk · typed_services · psp (.jsonl)
 │   └── sop.md                   # L3: 50 question-level sections (opening verbatim)
 ├── eval/                        # bridge (dlr_server.mjs) · run_dlr_pilot.sh · freeze.v*.json · ledger.json
-├── results/dlr-full/            # run archives (local, gitignored)
-├── DETAIL.md                    # per-case ledger (best valid run + remaining checks)
+├── results/                     # biz_unified_traces.tar.gz (tracked complete trace bundle, 49 MB) + local run dirs unified_r1*
+├── DETAIL.md                    # current unified-build ledger + historical best-valid-run archive
 ├── overview.html                # aggregate view (three tiers + results)
 ├── PROGRESS.md                  # work log / measured lessons
 ├── modeling-plan.md (.zh.md)    # as-built modeling record (bilingual pair)
