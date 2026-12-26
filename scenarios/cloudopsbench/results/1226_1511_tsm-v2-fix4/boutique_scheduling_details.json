@@ -1,0 +1,222 @@
+[
+  {
+    "case_name": "17",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\17\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1511_tsm-v2-fix4\\traces\\boutique\\dsh-tsm\\scheduling\\17\\17.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/cartservice",
+      "root_cause": "cpu_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/cartservice",
+        "root_cause": "cpu_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/cartservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/cartservice",
+        "root_cause": "pod_cpu_overload"
+      }
+    ],
+    "tool_call_count": 14,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.35714285714285715,
+      "steps": 15.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "70",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\70\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1511_tsm-v2-fix4\\traces\\boutique\\dsh-tsm\\scheduling\\70\\70.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/redis-cart",
+      "root_cause": "node_affinity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/redis-cart",
+        "root_cause": "node_affinity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/redis-cart",
+        "root_cause": "node_selector_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/redis-cart",
+        "root_cause": "node_cordon_mismatch"
+      }
+    ],
+    "tool_call_count": 15,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.26666666666666666,
+      "steps": 16.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "71",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\71\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1511_tsm-v2-fix4\\traces\\boutique\\dsh-tsm\\scheduling\\71\\71.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/shippingservice",
+      "root_cause": "node_affinity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/shippingservice",
+        "root_cause": "node_affinity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/shippingservice",
+        "root_cause": "node_selector_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/shippingservice",
+        "root_cause": "node_cordon_mismatch"
+      }
+    ],
+    "tool_call_count": 11,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.36363636363636365,
+      "steps": 12.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "112",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\112\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1511_tsm-v2-fix4\\traces\\boutique\\dsh-tsm\\scheduling\\112\\112.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/adservice",
+      "root_cause": "pod_anti_affinity_conflict"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/adservice",
+        "root_cause": "pod_anti_affinity_conflict"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/adservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/productcatalogservice",
+        "root_cause": "service_dns_resolution_failure"
+      }
+    ],
+    "tool_call_count": 18,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.2222222222222222,
+      "steps": 19.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "137",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\137\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1511_tsm-v2-fix4\\traces\\boutique\\dsh-tsm\\scheduling\\137\\137.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/redis-cart",
+      "root_cause": "pv_binding_occupied"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/redis-cart",
+        "root_cause": "pv_binding_occupied"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/redis-cart",
+        "root_cause": "pvc_storage_class_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/redis-cart",
+        "root_cause": "pvc_capacity_mismatch"
+      }
+    ],
+    "tool_call_count": 21,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.19047619047619047,
+      "steps": 22.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  }
+]

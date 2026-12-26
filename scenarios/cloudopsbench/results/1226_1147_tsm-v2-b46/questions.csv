@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/26,1.0,1.0,1.0,1.0,0.5,1.0,0.4117647058823529,18.0,0.0,0.0,namespace/boutique,namespace_memory_quota_exceeded,namespace/boutique,namespace_memory_quota_exceeded,
+boutique/infrastructure/26,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,node/master,kube_scheduler_unavailable,node/master,kube_scheduler_unavailable,
+boutique/runtime/26,1.0,1.0,1.0,1.0,1.0,1.0,0.2857142857142857,15.0,0.0,0.0,app/frontend,container_memory_limit_too_low,app/frontend,container_memory_limit_too_low,
+boutique/service/26,1.0,1.0,1.0,1.0,1.0,1.0,0.375,17.0,0.0,0.0,app/currencyservice,service_protocol_mismatch,app/currencyservice,service_protocol_mismatch,
+trainticket/performance/26,1.0,1.0,1.0,1.0,1.0,1.0,0.23529411764705882,18.0,0.0,0.0,app/ts-preserve-service,pod_network_delay,app/ts-preserve-service,pod_network_delay,

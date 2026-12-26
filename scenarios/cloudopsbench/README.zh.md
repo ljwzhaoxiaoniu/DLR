@@ -60,13 +60,14 @@ state profile（统一模板的 state PE）= **3 工具**（`state_model_query` 
 
 ## 三、应用结果（本场景的模型）
 
-> 数据截至留档**正式轮 190 轮**（`tsm-v1-*`；开发轮已于 2026-12-21 清理）；口径 = 上游 scorer 输出、去重取最新（详见 [DETAIL.md](DETAIL.md) / `results/STATS.md`）。
+> 数据口径：**统一构建（`dlr-v2` state PE）单轮 754 题 + SOP 判类修订后对 13 题带节复跑（+7 回归锚点、+6 题收口第三遍）**，每题取最新一轮；迁移前归档 190 轮（`tsm-v1-*`）保留为对照。口径 = 上游 scorer 输出、去重取最新（详见 [DETAIL.md](DETAIL.md) / `results/STATS.md`）。
 
-- **覆盖 754/754（100%）**；**JRA 753/754（99.87%）** · CA 753 · FA 754 · **ECR 740/754（98.1%）**；
-- 流程分（均值）：**MC 0.996 · EOC 0.980 · ECR 0.981** · steps 16.1 · invalid 0.8%；
-- **十二家族满覆盖**（12/12 全跑），其中 **11 族全 JRA**：boutique/{admission, codedefect, infrastructure, performance, runtime, scheduling, service, startup} · train-ticket/{runtime, service, startup}；train-ticket/performance 余 1 例按「摸到极限也算」**记档**；
-- 对标：基准 10 个公开裸模型的各项最强（按 550/204 加权）——CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382；工业界 Train-Ticket 全量 82.8% JRA——本场景 **753/754** 已在场之上；余 1 处（ttperf34）记档不追；
-- 逐题留档：[DETAIL.md](DETAIL.md)（总账）＋ `DETAIL/<家族>.md`（逐题校验表 + 证据正文）＋ `results/<轮次>/`（questions.csv + traces/）。
+- **覆盖 754/754（100%）**；**JRA 744/754（98.67%）** · CA 747 · FA 745 · **ECR 闭环 734/754（97.35%）**（迁移前归档 190 轮：JRA 753/754 · CA 753 · FA 754 · ECR 740）；
+- 流程分（均值）：**MC 0.9912 · EOC 0.9650 · ECR 0.9735** · EE 0.2974 · steps 16.1 · invalid 0.13%；
+- 统一构建单轮原始成绩：JRA 731/754（CA 747 · FA 732 · ECR 闭环 733；MC 0.9909 / EOC 0.9647 / ECR 0.9721）；SOP 修订（§Pending 调度判类线 + 收口条款）后带节复跑 13 个失败题（+7 个回归锚点零回归）→ **744/754**；
+- 非 JRA 共 10 例：3 例 `unparsed_final_answer`（service/1、scheduling/138 内容正确但 JSON 转义非法；scheduling/40 未提交 JSON）、performance 14/15/16 + ttperf34（归档已知失手）、startup/47、service/6、codedefect/48；
+- 对标：基准 10 个公开裸模型的各项最强（按 550/204 加权）——CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382；工业界 Train-Ticket 全量 82.8% JRA——本场景 **744/754** 仍在场之上；
+- 逐题留档：[DETAIL.md](DETAIL.md)（总账）＋ `DETAIL/<家族>.md`（逐题校验表 + 证据正文）＋ `results/<轮次>/`（questions.csv + traces/）；**完整 trace 包**：`results/cob_unified_traces.tar.gz`（三层知识快照 + 152 个单轮批 + 5 个 fix 批的 raw/判分明细 + `final_ledger.csv`）。
 
 ## 四、处理和使用流程（这份基准怎么跑）
 
@@ -100,14 +101,14 @@ node scenarios/cloudopsbench/eval/stats.mjs         # 重建 STATS.md / DETAIL.m
 
 ## 五、实测结果
 
-> 与 §三 同源（去重取最新 · 正式轮 190 轮留档）；明细见 `results/STATS.md`。
+> 与 §三 同源（统一构建 + SOP 复跑，去重取最新）；明细见 `results/STATS.md`。
 
 | 指标 | 值 |
 |---|---|
-| token 均值 / 中位 | 241,049 / 145,925（口径 = input+cache_read+cache_write+output；cache 读占比 74%） |
+| token 均值 / 中位 | 227,355 / 183,699（口径 = input+cache_read+cache_write+output；cache 读占比 73%） |
 | steps 均值 | 16.1 |
-| RAR（重复调用率）/ invalid | 0.13% / 0.8% |
-| EE（证据效率） | 0.283（走链即满足流程分的论证在首题即兑现；EE 只作观察） |
+| RAR（重复调用率）/ invalid | 0% / 0.13% |
+| EE（证据效率） | 0.2974（走链即满足流程分的论证在首题即兑现；EE 只作观察） |
 
 ## 六、目录速查
 

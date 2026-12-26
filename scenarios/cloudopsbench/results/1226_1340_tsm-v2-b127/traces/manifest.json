@@ -1,0 +1,37 @@
+[
+  {
+    "case": "boutique/codedefect/79",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1340_tsm-v2-b127\\raw\\1226_1340_boutique-codedefect-79",
+    "steps": 18,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/codedefect/8",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1340_tsm-v2-b127\\raw\\1226_1340_boutique-codedefect-8",
+    "steps": 11,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/scheduling/20",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1340_tsm-v2-b127\\raw\\1226_1340_boutique-scheduling-20",
+    "steps": 10,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "trainticket/runtime/79",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1340_tsm-v2-b127\\raw\\1226_1340_trainticket-runtime-79",
+    "steps": 11,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "trainticket/runtime/8",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1340_tsm-v2-b127\\raw\\1226_1340_trainticket-runtime-8",
+    "steps": 24,
+    "has_final_answer": true,
+    "predictions": 3
+  }
+]

@@ -1,0 +1,18 @@
+INFO:     Started server process [2848]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62723 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62731 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:62761 - "POST /mcp HTTP/1.1" 200 OK
+GetServiceDependencies:{"service_name":"ts-travel-service"}
+INFO:     127.0.0.1:62768 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62768 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-travel-service"}
+INFO:     127.0.0.1:62771 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62771 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62771 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"train-ticket","service_name":"ts-travel-service","port":12346}
+INFO:     127.0.0.1:62774 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62774 - "POST /mcp HTTP/1.1" 200 OK

@@ -1,0 +1,17 @@
+INFO:     Started server process [22568]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61218 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61219 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:61242 - "POST /mcp HTTP/1.1" 200 OK
+GetServiceDependencies:{"service_name":"ts-payment-service"}
+INFO:     127.0.0.1:51078 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51078 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-payment-service"}
+INFO:     127.0.0.1:51078 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51080 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51080 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"ts-payment-service"}
+INFO:     127.0.0.1:51080 - "POST /mcp HTTP/1.1" 200 OK

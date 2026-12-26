@@ -1,0 +1,222 @@
+[
+  {
+    "case_name": "41",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\41\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1357_tsm-v2-b140\\traces\\boutique\\dsh-tsm\\scheduling\\41\\41.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/recommendationservice",
+      "root_cause": "memory_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/recommendationservice",
+        "root_cause": "memory_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/recommendationservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/recommendationservice",
+        "root_cause": "taint_toleration_mismatch"
+      }
+    ],
+    "tool_call_count": 14,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.2857142857142857,
+      "steps": 15.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "42",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\42\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1357_tsm-v2-b140\\traces\\boutique\\dsh-tsm\\scheduling\\42\\42.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/redis-cart",
+      "root_cause": "memory_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/redis-cart",
+        "root_cause": "memory_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/redis-cart",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/redis-cart",
+        "root_cause": "taint_toleration_mismatch"
+      }
+    ],
+    "tool_call_count": 15,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.26666666666666666,
+      "steps": 16.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "43",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\43\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1357_tsm-v2-b140\\traces\\boutique\\dsh-tsm\\scheduling\\43\\43.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/shippingservice",
+      "root_cause": "memory_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/shippingservice",
+        "root_cause": "memory_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/shippingservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/shippingservice",
+        "root_cause": "taint_toleration_mismatch"
+      }
+    ],
+    "tool_call_count": 12,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.3333333333333333,
+      "steps": 13.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "44",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\44\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1357_tsm-v2-b140\\traces\\boutique\\dsh-tsm\\scheduling\\44\\44.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/cartservice",
+      "root_cause": "memory_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/cartservice",
+        "root_cause": "memory_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/cartservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/cartservice",
+        "root_cause": "taint_toleration_mismatch"
+      }
+    ],
+    "tool_call_count": 18,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.2222222222222222,
+      "steps": 19.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  },
+  {
+    "case_name": "45",
+    "label_path": "D:\\Code_Proj\\Dataset\\Cloud-OpsBench\\process-label\\boutique\\scheduling\\45\\milestone.json",
+    "agent_path": "scenarios\\cloudopsbench\\results\\1226_1357_tsm-v2-b140\\traces\\boutique\\dsh-tsm\\scheduling\\45\\45.json",
+    "agent_case_exists": true,
+    "ground_truth": {
+      "fault_taxonomy": "Scheduling_Fault",
+      "fault_object": "app/checkoutservice",
+      "root_cause": "memory_capacity_mismatch"
+    },
+    "final_answer_source": "top_level_final_answer",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "app/checkoutservice",
+        "root_cause": "memory_capacity_mismatch"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/checkoutservice",
+        "root_cause": "node_cordon_mismatch"
+      },
+      {
+        "rank": 3,
+        "fault_object": "namespace/boutique",
+        "root_cause": "namespace_memory_quota_exceeded"
+      }
+    ],
+    "tool_call_count": 16,
+    "final_answer_step_count": 1,
+    "invalid_action_details": [],
+    "metrics": {
+      "CA": 1.0,
+      "FA": 1.0,
+      "JRA": 1.0,
+      "MC": 1.0,
+      "EOC": 1.0,
+      "ECR": 1.0,
+      "EE": 0.25,
+      "steps": 17.0,
+      "RAR": 0.0,
+      "invalid_actions": 0.0
+    }
+  }
+]

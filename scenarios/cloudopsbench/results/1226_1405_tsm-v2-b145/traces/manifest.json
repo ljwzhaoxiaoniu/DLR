@@ -1,0 +1,37 @@
+[
+  {
+    "case": "boutique/scheduling/64",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1405_tsm-v2-b145\\raw\\1226_1405_boutique-scheduling-64",
+    "steps": 13,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/scheduling/65",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1405_tsm-v2-b145\\raw\\1226_1405_boutique-scheduling-65",
+    "steps": 11,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/scheduling/66",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1405_tsm-v2-b145\\raw\\1226_1405_boutique-scheduling-66",
+    "steps": 17,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/scheduling/67",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1405_tsm-v2-b145\\raw\\1226_1405_boutique-scheduling-67",
+    "steps": 15,
+    "has_final_answer": true,
+    "predictions": 3
+  },
+  {
+    "case": "boutique/scheduling/68",
+    "run_dir": "D:\\Code_Proj\\DLR Proj\\scenarios\\cloudopsbench\\results\\1226_1405_tsm-v2-b145\\raw\\1226_1405_boutique-scheduling-68",
+    "steps": 14,
+    "has_final_answer": true,
+    "predictions": 3
+  }
+]

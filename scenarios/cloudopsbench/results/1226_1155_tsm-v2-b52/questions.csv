@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/29,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,app/checkoutservice,code_excessive_file_writes,app/checkoutservice,code_excessive_file_writes,
+boutique/performance/28,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,node/worker-02,node_network_packet_loss,node/worker-02,node_network_packet_loss,
+boutique/scheduling/118,1.0,1.0,1.0,1.0,1.0,1.0,0.12,26.0,0.0,0.0,app/redis-cart,pod_anti_affinity_conflict,app/redis-cart,pod_anti_affinity_conflict,
+trainticket/runtime/29,1.0,1.0,1.0,1.0,1.0,1.0,0.1111111111111111,28.0,0.0,0.0,app/ts-station-service,deployment_zero_replicas,app/ts-station-service,deployment_zero_replicas,
+trainticket/startup/6,1.0,1.0,1.0,1.0,1.0,1.0,0.3333333333333333,16.0,0.0,0.0,app/ts-delivery-service,missing_secret_binding,app/ts-delivery-service,missing_secret_binding,

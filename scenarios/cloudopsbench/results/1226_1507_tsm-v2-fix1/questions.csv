@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/scheduling/10,1.0,1.0,1.0,1.0,1.0,1.0,0.23076923076923078,14.0,0.0,0.0,app/checkoutservice,node_cordon_mismatch,app/checkoutservice,node_cordon_mismatch,
+boutique/scheduling/65,1.0,1.0,1.0,0.75,0.75,0.0,0.25,13.0,0.0,0.0,app/currencyservice,node_affinity_mismatch,app/currencyservice,node_affinity_mismatch,
+boutique/scheduling/84,1.0,1.0,1.0,0.6666666666666666,0.6666666666666666,0.0,0.15384615384615385,14.0,0.0,0.0,app/paymentservice,node_selector_mismatch,app/paymentservice,node_selector_mismatch,
+boutique/scheduling/116,0.0,0.0,0.0,0.3333333333333333,0.3333333333333333,0.0,0.058823529411764705,18.0,0.0,0.0,app/shippingservice,service_dns_resolution_failure,app/paymentservice,pod_anti_affinity_conflict,
+boutique/scheduling/142,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,app/cartservice,taint_toleration_mismatch,app/cartservice,taint_toleration_mismatch,

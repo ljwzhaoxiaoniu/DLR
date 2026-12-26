@@ -1,0 +1,9 @@
+system: boutique
+category: runtime
+case: 39
+query: Service abnormal restart.
+rc: 0
+stamp: 1226_1230
+session_dir: D:/Code_Proj/DLR Proj/DSH-based Agent Service/dsh_cob
+tsm_mcp: http://127.0.0.1:28796/mcp/boutique
+bench_mcp: http://127.0.0.1:8000/mcp

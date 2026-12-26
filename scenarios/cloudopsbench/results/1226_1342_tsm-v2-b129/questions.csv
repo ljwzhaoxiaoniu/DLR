@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/82,1.0,1.0,1.0,1.0,1.0,1.0,0.3,11.0,0.0,0.0,app/productcatalogservice,code_excessive_file_writes,app/productcatalogservice,code_excessive_file_writes,
+boutique/scheduling/23,1.0,1.0,1.0,1.0,1.0,1.0,0.25,17.0,0.0,0.0,app/recommendationservice,cpu_capacity_mismatch,app/recommendationservice,cpu_capacity_mismatch,
+boutique/scheduling/24,1.0,1.0,1.0,1.0,1.0,1.0,0.26666666666666666,16.0,0.0,0.0,app/redis-cart,cpu_capacity_mismatch,app/redis-cart,cpu_capacity_mismatch,
+trainticket/runtime/81,1.0,1.0,1.0,1.0,0.6666666666666666,1.0,0.23076923076923078,14.0,0.0,0.0,app/ts-cancel-service,service_sidecar_port_conflict,app/ts-cancel-service,service_sidecar_port_conflict,
+trainticket/runtime/82,1.0,1.0,1.0,1.0,0.6666666666666666,1.0,0.21428571428571427,15.0,0.0,0.0,app/ts-contacts-service,service_sidecar_port_conflict,app/ts-contacts-service,service_sidecar_port_conflict,

@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/scheduling/17,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/cartservice,cpu_capacity_mismatch,app/cartservice,cpu_capacity_mismatch,
+boutique/scheduling/70,1.0,1.0,1.0,1.0,1.0,1.0,0.26666666666666666,16.0,0.0,0.0,app/redis-cart,node_affinity_mismatch,app/redis-cart,node_affinity_mismatch,
+boutique/scheduling/71,1.0,1.0,1.0,1.0,1.0,1.0,0.36363636363636365,12.0,0.0,0.0,app/shippingservice,node_affinity_mismatch,app/shippingservice,node_affinity_mismatch,
+boutique/scheduling/112,1.0,1.0,1.0,1.0,1.0,1.0,0.2222222222222222,19.0,0.0,0.0,app/adservice,pod_anti_affinity_conflict,app/adservice,pod_anti_affinity_conflict,
+boutique/scheduling/137,1.0,1.0,1.0,1.0,1.0,1.0,0.19047619047619047,22.0,0.0,0.0,app/redis-cart,pv_binding_occupied,app/redis-cart,pv_binding_occupied,

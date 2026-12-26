@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/infrastructure/11,1.0,1.0,1.0,1.0,1.0,1.0,0.35,21.0,0.0,0.0,node/worker-01,kube_proxy_unavailable,node/worker-01,kube_proxy_unavailable,
+boutique/performance/11,1.0,1.0,1.0,1.0,1.0,1.0,0.15,21.0,0.0,0.0,app/shippingservice,pod_cpu_overload,app/shippingservice,pod_cpu_overload,
+boutique/runtime/11,1.0,1.0,1.0,1.0,1.0,1.0,0.2727272727272727,12.0,0.0,0.0,app/currencyservice,liveness_probe_incorrect_port,app/currencyservice,liveness_probe_incorrect_port,
+trainticket/performance/11,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/ts-seat-service,pod_network_delay,app/ts-seat-service,pod_network_delay,
+trainticket/service/11,1.0,1.0,1.0,1.0,1.0,1.0,0.2631578947368421,20.0,0.0,0.0,app/ts-gateway-service,gateway_misrouted,app/ts-gateway-service,gateway_misrouted,

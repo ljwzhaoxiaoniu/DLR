@@ -1,0 +1,30 @@
+INFO:     Started server process [19304]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57094 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57097 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:55501 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55501 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-gateway-service"}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"train-ticket","service_name":"ts-station-food-service","port":18855}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-food-delivery-service"}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-food-service"}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"ts-station-food-service"}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-station-food-service"}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"train-ticket","service_name":"tsdb-mysql-leader","port":3306}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"train-ticket","service_name":"tsdb-mysql-leader","port":34017}
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55503 - "POST /mcp HTTP/1.1" 200 OK

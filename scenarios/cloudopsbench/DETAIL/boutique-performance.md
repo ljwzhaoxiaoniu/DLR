@@ -1,244 +1,244 @@
 # 评测明细 · boutique/performance — cloudopsbench
 
-> 本家族已跑 **29/29** 题：JRA ✅29 ❌0 ｜ 证据链全闭 29 ｜ token 中位 186,912 ｜ 生成 2026-12-21T05:30:42.230Z
+> 本家族已跑 **29/29** 题：JRA ✅26 ❌3 ｜ 证据链全闭 27 ｜ token 中位 172,399 ｜ 生成 2026-12-26T07:24:07.028Z
 > 总账（覆盖度 / 汇总 / 索引）见 [../DETAIL.md](../DETAIL.md)；口径与列义同总账。
 
 ## 逐题校验表
 
 | 案例 | CA | FA | JRA | MC | EOC | ECR | EE | steps | tokens | RAR | inv | 轮次 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [1](#case-1) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2308 | 14 | 178,362 | 0 | 0 | 1020_2002_tsm-v1-b3 | 全对·链闭 |
-| [2](#case-2) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3333 | 13 | 108,050 | 0 | 0 | 1020_2323_tsm-v1-b36 | 全对·链闭 |
-| [3](#case-3) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2857 | 15 | 168,703 | 0 | 0 | 1021_0123_tsm-v1-b69 | 全对·链闭 |
-| [4](#case-4) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1875 | 17 | 166,727 | 0 | 0 | 1021_0129_tsm-v1-b72 | 全对·链闭 |
-| [5](#case-5) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3529 | 18 | 203,479 | 0 | 0 | 1021_0136_tsm-v1-b75 | 全对·链闭 |
-| [6](#case-6) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1875 | 17 | 280,056 | 0 | 0 | 1021_0142_tsm-v1-b78 | 全对·链闭 |
-| [7](#case-7) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4 | 16 | 164,725 | 0 | 0 | 1021_0148_tsm-v1-b81 | 全对·链闭 |
-| [8](#case-8) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 13 | 139,960 | 0 | 0 | 1021_0152_tsm-v1-b83 | 全对·链闭 |
-| [9](#case-9) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 17 | 191,955 | 0 | 0 | 1021_0158_tsm-v1-b86 | 全对·链闭 |
-| [10](#case-10) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1667 | 13 | 109,753 | 0 | 0 | 1021_0900_tsm-v1-fix | 全对·链闭 |
-| [11](#case-11) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 17 | 171,113 | 0 | 0 | 1021_0900_tsm-v1-fix | 全对·链闭 |
-| [12](#case-12) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4706 | 18 | 216,452 | 0 | 0 | 1020_2018_tsm-v1-b12 | 全对·链闭 |
-| [13](#case-13) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3889 | 19 | 190,584 | 0 | 0 | 1020_2024_tsm-v1-b15 | 全对·链闭 |
-| [14](#case-14) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1923 | 27 | 446,512 | 0 | 0 | 1020_2243_tsm-v1-b18 | 全对·链闭 |
-| [15](#case-15) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2857 | 22 | 244,229 | 0 | 0 | 1020_2249_tsm-v1-b21 | 全对·链闭 |
-| [16](#case-16) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 25 | 312,896 | 0 | 0 | 1020_2258_tsm-v1-b24 | 全对·链闭 |
-| [17](#case-17) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4118 | 18 | 177,093 | 0 | 0 | 1020_2304_tsm-v1-b27 | 全对·链闭 |
-| [18](#case-18) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4118 | 18 | 231,723 | 0 | 0 | 1020_2311_tsm-v1-b30 | 全对·链闭 |
-| [19](#case-19) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3077 | 14 | 138,310 | 0 | 0 | 1020_2317_tsm-v1-b33 | 全对·链闭 |
-| [20](#case-20) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4444 | 19 | 227,894 | 0 | 0 | 1020_2329_tsm-v1-b39 | 全对·链闭 |
-| [21](#case-21) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4375 | 17 | 219,235 | 0 | 0 | 1020_2334_tsm-v1-b42 | 全对·链闭 |
-| [22](#case-22) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2105 | 20 | 228,629 | 0 | 0 | 1020_2340_tsm-v1-b45 | 全对·链闭 |
-| [23](#case-23) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1875 | 17 | 232,721 | 0 | 0 | 1020_2346_tsm-v1-b48 | 全对·链闭 |
-| [24](#case-24) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 13 | 109,572 | 0 | 0 | 1021_0900_tsm-v1-fix | 全对·链闭 |
-| [25](#case-25) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2667 | 16 | 186,912 | 0 | 0 | 1021_0900_tsm-v1-fix | 全对·链闭 |
-| [26](#case-26) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2105 | 20 | 207,389 | 0 | 0 | 1021_0056_tsm-v1-b57 | 全对·链闭 |
-| [27](#case-27) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2727 | 12 | 125,187 | 0 | 0 | 1021_0103_tsm-v1-b60 | 全对·链闭 |
-| [28](#case-28) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2 | 16 | 163,417 | 0 | 0 | 1021_0109_tsm-v1-b63 | 全对·链闭 |
-| [29](#case-29) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 13 | 130,852 | 0 | 0 | 1021_0900_tsm-v1-fix | 全对·链闭 |
+| [1](#case-1) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2222 | 10 | 106,363 | 0 | 0 | 1226_1045_tsm-v2-b3 | 全对·链闭 |
+| [2](#case-2) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2 | 16 | 186,922 | 0 | 0 | 1226_1126_tsm-v2-b30 | 全对·链闭 |
+| [3](#case-3) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4615 | 14 | 106,050 | 0 | 0 | 1226_1200_tsm-v2-b56 | 全对·链闭 |
+| [4](#case-4) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2667 | 16 | 159,193 | 0 | 0 | 1226_1204_tsm-v2-b59 | 全对·链闭 |
+| [5](#case-5) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1765 | 18 | 198,173 | 0 | 0 | 1226_1207_tsm-v2-b61 | 全对·链闭 |
+| [6](#case-6) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2308 | 14 | 146,478 | 0 | 0 | 1226_1210_tsm-v2-b63 | 全对·链闭 |
+| [7](#case-7) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1538 | 14 | 132,397 | 0 | 0 | 1226_1214_tsm-v2-b66 | 全对·链闭 |
+| [8](#case-8) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3846 | 14 | 125,908 | 0 | 0 | 1226_1217_tsm-v2-b68 | 全对·链闭 |
+| [9](#case-9) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2105 | 20 | 208,698 | 0 | 0 | 1226_1219_tsm-v2-b70 | 全对·链闭 |
+| [10](#case-10) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1739 | 24 | 262,366 | 0 | 0 | 1226_1050_tsm-v2-b6 | 全对·链闭 |
+| [11](#case-11) | 1 | 1 | 1 | 1 | 1 | 1 | 0.15 | 21 | 228,663 | 0 | 0 | 1226_1053_tsm-v2-b8 | 全对·链闭 |
+| [12](#case-12) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3571 | 15 | 134,939 | 0 | 0 | 1226_1057_tsm-v2-b11 | 全对·链闭 |
+| [13](#case-13) | 1 | 1 | 1 | 1 | 1 | 1 | 0.5333 | 16 | 176,770 | 0 | 0 | 1226_1100_tsm-v2-b13 | 全对·链闭 |
+| [14](#case-14) | 1 | 0 | 0 | 1 | 1 | 1 | 0.2083 | 25 | 398,058 | 0 | 0 | 1226_1105_tsm-v2-b16 | 未命中 |
+| [15](#case-15) | 0 | 0 | 0 | 0.5 | 0.5 | 0 | 0.1333 | 16 | 137,509 | 0 | 0 | 1226_1107_tsm-v2-b18 | 未命中 |
+| [16](#case-16) | 0 | 0 | 0 | 0.5 | 0.5 | 0 | 0.1364 | 23 | 286,203 | 0 | 0 | 1226_1110_tsm-v2-b20 | 未命中 |
+| [17](#case-17) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3077 | 14 | 182,284 | 0 | 0 | 1226_1115_tsm-v2-b23 | 全对·链闭 |
+| [18](#case-18) | 1 | 1 | 1 | 1 | 1 | 1 | 0.3125 | 17 | 172,399 | 0 | 0 | 1226_1118_tsm-v2-b25 | 全对·链闭 |
+| [19](#case-19) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2857 | 15 | 143,915 | 0 | 0 | 1226_1122_tsm-v2-b28 | 全对·链闭 |
+| [20](#case-20) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4615 | 14 | 112,176 | 0 | 0 | 1226_1128_tsm-v2-b32 | 全对·链闭 |
+| [21](#case-21) | 1 | 1 | 1 | 1 | 1 | 1 | 0.4 | 16 | 163,331 | 0 | 0 | 1226_1132_tsm-v2-b35 | 全对·链闭 |
+| [22](#case-22) | 1 | 1 | 1 | 1 | 1 | 1 | 0.125 | 25 | 271,178 | 0 | 0 | 1226_1135_tsm-v2-b37 | 全对·链闭 |
+| [23](#case-23) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2778 | 19 | 219,187 | 0 | 0 | 1226_1139_tsm-v2-b40 | 全对·链闭 |
+| [24](#case-24) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1667 | 19 | 195,715 | 0 | 0 | 1226_1142_tsm-v2-b42 | 全对·链闭 |
+| [25](#case-25) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1579 | 20 | 242,469 | 0 | 0 | 1226_1145_tsm-v2-b44 | 全对·链闭 |
+| [26](#case-26) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1667 | 19 | 212,155 | 0 | 0 | 1226_1149_tsm-v2-b47 | 全对·链闭 |
+| [27](#case-27) | 1 | 1 | 1 | 1 | 1 | 1 | 0.1667 | 19 | 154,450 | 0 | 0 | 1226_1151_tsm-v2-b49 | 全对·链闭 |
+| [28](#case-28) | 1 | 1 | 1 | 1 | 1 | 1 | 0.25 | 13 | 125,162 | 0 | 0 | 1226_1155_tsm-v2-b52 | 全对·链闭 |
+| [29](#case-29) | 1 | 1 | 1 | 1 | 1 | 1 | 0.2727 | 12 | 102,715 | 0 | 0 | 1226_1158_tsm-v2-b54 | 全对·链闭 |
 
 ## 证据正文
 
 ### case-1
 
 - **结论**：`app/adservice` + `pod_cpu_overload` ｜ 标签 `app/adservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2308 · steps 14 · tokens 178,362
-- **raw 日志**：[results/1020_2002_tsm-v1-b3/raw/1020_2003_boutique-performance-1](../results/1020_2002_tsm-v1-b3/raw/1020_2003_boutique-performance-1/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts name adservice as the primary anomaly: RESOURCE_SATURATION [cpu_cfs] Val: 0.824s (Throttled) plus [cpu core] Normal=0.03 -> Current=0.16 cores (+375.0%), together with its own LATENCY_DEGRADATION adservice-p95latency Normal=4.85ms -> Current=70.04ms (+1343.0%) — throttle and self-latency climb together, marking it the epicenter; the worker-02 node row (cpu utilization 3.15% -> 4.91%) is collateral noise with no latency rows on the other pods of that node. The object layer is clean exclusion evidence: adservice-d68dfc56-lbcrz runs 2/2 Running with RESTARTS 0, all pod conditions True, pod
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2222 · steps 10 · tokens 106,363
+- **raw 日志**：[results/1226_1045_tsm-v2-b3/raw/1226_1045_boutique-performance-1](../results/1226_1045_tsm-v2-b3/raw/1226_1045_boutique-performance-1/)（ndjson / mcp.jsonl / meta）
+- **摘要**：L3 exact playbook for 'Service quality degradation.' (alerts first, epicenter by row shape, exclude on object layer). GetAlerts: adservice carries RESOURCE_SATURATION [cpu_cfs] 'Val: 0.824s (Throttled)' + [cpu core] 'Normal=0.03 cores -> Current=0.16 cores (+375.0%)' TOGETHER WITH its own LATENCY_DEGRADATION 'adservice-p95latency: Normal=4.85ms -> Current=70.04ms (+1343.0%)' -> saturation and self-latency climbing together marks adservice as the epicenter and a genuine resource fault. The second alert (node worker-02 'cpu utilization Normal=3.15% -> Current=4.91% (+55.9%)') is collateral sub-n
 
 ### case-2
 
 - **结论**：`app/cartservice` + `pod_cpu_overload` ｜ 标签 `app/cartservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3333 · steps 13 · tokens 108,050
-- **raw 日志**：[results/1020_2323_tsm-v1-b36/raw/1020_2324_boutique-performance-2](../results/1020_2323_tsm-v1-b36/raw/1020_2324_boutique-performance-2/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts localize the source to cartservice: RESOURCE_SATURATION [cpu_cfs] Val: 0.811s (Throttled); [cpu core] Normal=0.02 -> Current=0.16 cores (+544.6%); LATENCY_DEGRADATION cartservice-p95latency Normal=10.77ms -> Current=83.83ms (+678.2%). frontend (34.73->134.55ms) and checkoutservice (31.43->129.15ms) degrade as callers (L1 relations frontend->cartservice, checkoutservice->cartservice), i.e. downstream victims. Placement map puts cartservice-7c5f46fc47-5jrjd on worker-01 together with currencyservice/frontend/productcatalogservice/redis-cart, which show no anomalies, so this is a single-se
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2 · steps 16 · tokens 186,922
+- **raw 日志**：[results/1226_1126_tsm-v2-b30/raw/1226_1126_boutique-performance-2](../results/1226_1126_tsm-v2-b30/raw/1226_1126_boutique-performance-2/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Placement+alerts first: GetAlerts flags cartservice as the only service with RESOURCE_SATURATION (cpu_cfs 0.811s throttled; cpu core Normal=0.02 -> Current=0.16 cores, +544.6%) together with p95 latency 10.77ms -> 83.83ms (+678.2%); frontend (+287.4%) and checkoutservice (+310.8%) show p90-only latency ripples and are both upstream CALLERS of cartservice (frontend->cartservice, checkoutservice->cartservice), so the epicenter is cartservice's own pod resource, not a node story. Node surface: GetResources(nodes, wide) shows all nodes Ready with no retransmission/packet-loss standout and no node 
 
 ### case-3
 
 - **结论**：`app/checkoutservice` + `pod_cpu_overload` ｜ 标签 `app/checkoutservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2857 · steps 15 · tokens 168,703
-- **raw 日志**：[results/1021_0123_tsm-v1-b69/raw/1021_0124_boutique-performance-3](../results/1021_0123_tsm-v1-b69/raw/1021_0124_boutique-performance-3/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact 'Service quality degradation.' walked alerts-first. GetAlerts: checkoutservice carries RESOURCE_SATURATION [cpu_cfs] Val: 0.703s (Throttled) and RESOURCE_SATURATION [cpu core] Normal=0.01 cores -> Current=0.15 cores (+1985.6%) together with its own LATENCY_DEGRADATION [Slow Response] checkoutservice-p95latency Normal=28.83ms -> Current=93.18ms (+223.2%). Saturation row rides on the epicenter with the service's own latency rise -> genuine resource fault; the second alert node worker-02 cpu utilization 3.15% -> 5.12% is sub-noise collateral (worker-02 hosts 6 boutique services, only che
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4615 · steps 14 · tokens 106,050
+- **raw 日志**：[results/1226_1200_tsm-v2-b56/raw/1226_1200_boutique-performance-3](../results/1226_1200_tsm-v2-b56/raw/1226_1200_boutique-performance-3/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts window 2025-12-25 15:57:53~15:59:48 shows the primary anomaly on checkoutservice: RESOURCE_SATURATION [cpu_cfs] Val: 0.703s (Throttled), RESOURCE_SATURATION [cpu core] Normal=0.01 cores -> Current=0.15 cores (+1985.6%), together with its own LATENCY_DEGRADATION checkoutservice-p95latency Normal=28.83ms -> Current=93.18ms (+223.2%). The only other alert, Node worker-02 cpu utilization 3.15% -> 5.12%, is a small collateral ripple (the pod runs on worker-02) with no latency movement of its own. Object layer is clean exclusion evidence: pod checkoutservice-dbcdcb5fb-crqwc is 2/2 Running wit
 
 ### case-4
 
 - **结论**：`app/currencyservice` + `pod_cpu_overload` ｜ 标签 `app/currencyservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1875 · steps 17 · tokens 166,727
-- **raw 日志**：[results/1021_0129_tsm-v1-b72/raw/1021_0130_boutique-performance-4](../results/1021_0129_tsm-v1-b72/raw/1021_0130_boutique-performance-4/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts name three degrading services (frontend p50+p95 both moving, checkoutservice p95-only, currencyservice p95-only) but only currencyservice carries RESOURCE_SATURATION: 'RESOURCE_SATURATION [cpu_cfs] | Val: 1.081s (Throttled)' with cpu core Normal=0.04 -> Current=0.17 (+318%). Pods -o wide placement shows the degraded services do NOT share one node (frontend+currencyservice on worker-01, checkoutservice on worker-02), and both caller services (frontend, checkoutservice) are upstream of currencyservice, so per the downstream-pod rule the saturated pod itself is the source. GetResources(nod
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2667 · steps 16 · tokens 159,193
+- **raw 日志**：[results/1226_1204_tsm-v2-b59/raw/1226_1204_boutique-performance-4](../results/1226_1204_tsm-v2-b59/raw/1226_1204_boutique-performance-4/)（ndjson / mcp.jsonl / meta）
+- **摘要**：All boutique pods are 2/2 Running with RESTARTS=0 and the namespace event surface is Normal (only an unrelated startup-probe Warning on shippingservice), ruling out scheduling/startup/probe/quota faults. Alerts name currencyservice as the only row carrying resource saturation: 'RESOURCE_SATURATION [cpu_cfs] | Val: 1.081s (Throttled)', 'RESOURCE_SATURATION [cpu core] | Normal=0.04 cores -> Current=0.17 cores (+318.0%)', 'LATENCY_DEGRADATION | currencyservice-p95latency: Normal=3.69ms -> Current=73.49ms (+1891.2%)'. The degraded callers frontend (worker-01) and checkoutservice (worker-02) sit on
 
 ### case-5
 
 - **结论**：`app/emailservice` + `pod_cpu_overload` ｜ 标签 `app/emailservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3529 · steps 18 · tokens 203,479
-- **raw 日志**：[results/1021_0136_tsm-v1-b75/raw/1021_0136_boutique-performance-5](../results/1021_0136_tsm-v1-b75/raw/1021_0136_boutique-performance-5/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Placement map from pods -o wide: checkoutservice and emailservice (its only downstream, edge checkoutservice->emailservice) both sit on worker-02, but the row-shape test localizes to the pod, not the node: emailservice carries the dual-moving row - LATENCY_DEGRADATION emailservice-p95latency Normal=4.80ms -> Current=78.30ms (+1532.7%) together with RESOURCE_SATURATION [cpu_cfs] Val: 0.618s (Throttled) and [cpu core] Normal=0.00 cores -> Current=0.15 cores (+4182.4%) - while checkoutservice (caller) only ripples at 24.30ms -> 85.41ms (+251.5%). Config confirmation: emailservice server container
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1765 · steps 18 · tokens 198,173
+- **raw 日志**：[results/1226_1207_tsm-v2-b61/raw/1226_1207_boutique-performance-5](../results/1226_1207_tsm-v2-b61/raw/1226_1207_boutique-performance-5/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts pinpoint emailservice as the only service whose own row carries both resource saturation and delay: RESOURCE_SATURATION cpu_cfs 'Val: 0.618s (Throttled)', cpu core 'Normal=0.00 cores -> Current=0.15 cores (+4182.4%)', LATENCY_DEGRADATION 'emailservice-p95latency: Normal=4.80ms -> Current=78.30ms (+1532.7%)'. checkoutservice shows only a ripple (p95 24.30ms -> 85.41ms) and is the caller of emailservice per the dependency graph, so the downstream-pod rule applies. Pod detail emailservice-7dc7d85bcb-sgrck is Running 2/2 with RESTARTS 0 on worker-02 and its server container declares request
 
 ### case-6
 
 - **结论**：`app/frontend` + `pod_cpu_overload` ｜ 标签 `app/frontend` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1875 · steps 17 · tokens 280,056
-- **raw 日志**：[results/1021_0142_tsm-v1-b78/raw/1021_0142_boutique-performance-6](../results/1021_0142_tsm-v1-b78/raw/1021_0142_boutique-performance-6/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Only one alert exists and it names frontend: Service ABNORMAL 16:19:42~16:21:37 with RESOURCE_SATURATION cpu_cfs Val 1.333s (Throttled), cpu core Normal=0.07 -> Current=0.16 cores (+138.1%), and LATENCY_DEGRADATION p50 15.87ms->45.00ms (+183.6%) plus p95 27.67ms->271.36ms (+880.8%). All 11 pods are 2/2 Running with RESTARTS 0, so there is no crash or startup mechanism. Placement test: frontend-6778bd7b8b-dtd4f runs on worker-01, yet its same-node co-tenants (cartservice, currencyservice, productcatalogservice, redis-cart) are unalerted and healthy, so this is a single-service pod story, not a 
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2308 · steps 14 · tokens 146,478
+- **raw 日志**：[results/1226_1210_tsm-v2-b63/raw/1226_1210_boutique-performance-6](../results/1226_1210_tsm-v2-b63/raw/1226_1210_boutique-performance-6/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Only one alert fires (frontend): RESOURCE_SATURATION [cpu_cfs] 1.333s (Throttled), cpu core Normal=0.07 -> Current=0.16 cores (+138.1%), and LATENCY_DEGRADATION frontend-p50 15.87ms -> 45.00ms (+183.6%) with p95 27.67ms -> 271.36ms (+880.8%); both percentiles move, so the epicenter is the frontend pod itself. Pods -o wide: all 11 boutique pods 2/2 Running RESTARTS 0; frontend-6778bd7b8b-dtd4f runs on worker-01 alongside cartservice/currencyservice/productcatalogservice/redis-cart, none of which are degrading, so no node-scope network story. Nodes wide: worker-01/02/03 Ready with no retransmiss
 
 ### case-7
 
 - **结论**：`app/paymentservice` + `pod_cpu_overload` ｜ 标签 `app/paymentservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4 · steps 16 · tokens 164,725
-- **raw 日志**：[results/1021_0148_tsm-v1-b81/raw/1021_0148_boutique-performance-7](../results/1021_0148_tsm-v1-b81/raw/1021_0148_boutique-performance-7/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts (alerts-first per L3) show the epicenter is paymentservice: RESOURCE_SATURATION [cpu_cfs] 'Val: 0.614s (Throttled)' + RESOURCE_SATURATION [cpu core] 'Normal=0.00 cores -> Current=0.16 cores' together with its own LATENCY_DEGRADATION 'paymentservice-p95latency: Normal=4.81ms -> Current=60.66ms (+1161.3%)' — the throttle climbing together with the service's own latency marks a genuine per-service resource fault, not a ripple. Pod usage-vs-limits closes it: container 'server' of pod paymentservice-869f9f96cd-k259k has limits cpu: 200m while observed usage reached 0.16 cores (~80% of limit)
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1538 · steps 14 · tokens 132,397
+- **raw 日志**：[results/1226_1214_tsm-v2-b66/raw/1226_1214_boutique-performance-7](../results/1226_1214_tsm-v2-b66/raw/1226_1214_boutique-performance-7/)（ndjson / mcp.jsonl / meta）
+- **摘要**：GetAlerts: Service/paymentservice ABNORMAL with RESOURCE_SATURATION [cpu_cfs] Val: 0.614s (Throttled), RESOURCE_SATURATION [cpu core] Normal=0.00 cores -> Current=0.16 cores (+4141.0%), and LATENCY_DEGRADATION [Slow Response] paymentservice-p95latency Normal=4.81ms -> Current=60.66ms (+1161.3%) - throttling and the service's own latency rise appear together on the same service, making it the epicenter. GetAppYAML(paymentservice): container server resources requests.cpu 100m / limits.cpu 200m, memory 128Mi, so the observed 0.16 cores (~80% of the 200m limit) is what drives the CFS throttling an
 
 ### case-8
 
 - **结论**：`app/productcatalogservice` + `pod_cpu_overload` ｜ 标签 `app/productcatalogservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 13 · tokens 139,960
-- **raw 日志**：[results/1021_0152_tsm-v1-b83/raw/1021_0153_boutique-performance-8](../results/1021_0152_tsm-v1-b83/raw/1021_0153_boutique-performance-8/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts (16:34:08-16:36:03) name productcatalogservice as the only dual-moving epicenter: RESOURCE_SATURATION [cpu_cfs] Val: 1.095s (Throttled) and [cpu core] 0.03 -> 0.16 cores (+482.0%) riding on its own p95 latency 0.57ms -> 47.93ms (+8348.7%). Dependency graph: productcatalogservice is a leaf; frontend, checkoutservice and recommendationservice all call it, so the three other latency alerts (frontend p95 36.77->167.27ms, recommendationservice 4.83->69.79ms, checkoutservice 29.69->73.99ms) are accumulated upstream wait, not sources. Pod row productcatalogservice-6fb89f98f8-r78bx is 2/2 Runni
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3846 · steps 14 · tokens 125,908
+- **raw 日志**：[results/1226_1217_tsm-v2-b68/raw/1226_1217_boutique-performance-8](../results/1226_1217_tsm-v2-b68/raw/1226_1217_boutique-performance-8/)（ndjson / mcp.jsonl / meta）
+- **摘要**：GetAlerts shows 4 concurrent alerts; productcatalogservice is the only service carrying BOTH a saturation row (RESOURCE_SATURATION [cpu_cfs] Val: 1.095s (Throttled) and [cpu core] Normal=0.03 cores -> Current=0.16 cores (+482.0%)) AND its own latency degradation (p95 0.57ms -> 47.93ms, +8348.7%), while recommendationservice (4.83ms->69.79ms), checkoutservice (29.69ms->73.99ms) and frontend (36.77ms->167.27ms) show latency only. L1 call edges confirm productcatalogservice is the downstream callee of all three other alerting services (frontend->productcatalogservice, checkoutservice->productcata
 
 ### case-9
 
 - **结论**：`app/recommendationservice` + `pod_cpu_overload` ｜ 标签 `app/recommendationservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 17 · tokens 191,955
-- **raw 日志**：[results/1021_0158_tsm-v1-b86/raw/1021_0159_boutique-performance-9](../results/1021_0158_tsm-v1-b86/raw/1021_0159_boutique-performance-9/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts localize the epicenter to recommendationservice: LATENCY_DEGRADATION p95 4.81ms -> 84.41ms (+1656.4%) together with RESOURCE_SATURATION on the same service - cpu_cfs Val: 0.923s (Throttled) and cpu core Normal=0.03 -> Current=0.15 (+487.5%), a dual-moving row (CPU + latency). frontend is only a p95-only ripple (30.37ms -> 86.02ms) and sits on worker-01 while recommendationservice sits on worker-02, so the two victims do not share a node and the pair is the frontend -> recommendationservice call edge, making the downstream pod the source. Node surfaces show no standout retransmission/pac
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2105 · steps 20 · tokens 208,698
+- **raw 日志**：[results/1226_1219_tsm-v2-b70/raw/1226_1219_boutique-performance-9](../results/1226_1219_tsm-v2-b70/raw/1226_1219_boutique-performance-9/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts localize the epicenter at recommendationservice: RESOURCE_SATURATION [cpu_cfs] 0.923s Throttled and CPU usage Normal=0.03 -> Current=0.15 cores (+487.5%) together with recommendationservice-p95latency Normal=4.81ms -> Current=84.41ms (+1656.4%); its caller frontend only ripples (+183.2%, p95 30.37ms -> 86.02ms) and logs a single 'could not retrieve product: rpc error: code = Canceled desc = context canceled'. GetResources(pods, output_wide=true) shows all 11 boutique pods 2/2 Running with RESTARTS=0, frontend on worker-01 and recommendationservice on worker-02; other pods sharing worker
 
 ### case-10
 
 - **结论**：`app/redis-cart` + `pod_cpu_overload` ｜ 标签 `app/redis-cart` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1667 · steps 13 · tokens 109,753
-- **raw 日志**：[results/1021_0900_tsm-v1-fix/raw/1020_2040_boutique-performance-10](../results/1021_0900_tsm-v1-fix/raw/1020_2040_boutique-performance-10/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Latency wave: alerts report frontend p95 31.63->65.66ms (+107.6%), cartservice 4.74->37.82ms (+697.2%), checkoutservice 28.86->76.12ms (+163.8%), plus RESOURCE_SATURATION on redis-cart: cpu_cfs Val: 0.679s (Throttled) and cpu core Normal=0.00 -> Current=0.15 cores (+3196.4%). Wide pods listing places redis-cart on worker-01 with cartservice/frontend (checkoutservice on worker-02), and topology shows redis-cart upstream=cartservice, downstream=none (leaf DB), i.e. the degraded services are callers of this one downstream pod. redis-cart Deployment sets container redis limits cpu: 200m / memory: 
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1739 · steps 24 · tokens 262,366
+- **raw 日志**：[results/1226_1050_tsm-v2-b6/raw/1226_1050_boutique-performance-10](../results/1226_1050_tsm-v2-b6/raw/1226_1050_boutique-performance-10/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts show a latency chain frontend/checkoutservice -> cartservice -> redis-cart: cartservice p95 4.74ms->37.82ms (+697.2%), checkoutservice 28.86ms->76.12ms (+163.8%), frontend 31.63ms->65.66ms (+107.6%), plus redis-cart RESOURCE_SATURATION 'cpu_cfs | Val: 0.679s (Throttled)' and 'cpu core Normal=0.00 cores -> Current=0.15 cores (+3196.4%)'. Wide pod listing places cartservice/frontend/redis-cart on worker-01 and checkoutservice on worker-02, so the degraded services do not share a node; they converge instead on one downstream leaf pod, redis-cart. redis-cart pod redis-cart-58649b5469-574tb 
 
 ### case-11
 
 - **结论**：`app/shippingservice` + `pod_cpu_overload` ｜ 标签 `app/shippingservice` + `pod_cpu_overload`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 17 · tokens 171,113
-- **raw 日志**：[results/1021_0900_tsm-v1-fix/raw/1020_2040_boutique-performance-11](../results/1021_0900_tsm-v1-fix/raw/1020_2040_boutique-performance-11/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts: shippingservice RESOURCE_SATURATION cpu_cfs Val: 0.594s (Throttled) and cpu core Normal=0.00 -> Current=0.15 cores (+3744.6%), with LATENCY_DEGRADATION shippingservice-p95latency Normal=4.27ms -> Current=18.99ms (+345.1%); caller checkoutservice-p95latency 24.23ms -> 62.82ms (+159.3%) on the checkoutservice->shippingservice edge. Object layer reads normal: all 11 pods 2/2 Running with RESTARTS=0, deployment shippingservice 1/1 AVAILABLE, CheckServiceConnectivity(shippingservice:50051) = Connection Succeeded, namespace events all Normal (Pulled/Created/Started, no FailedCreate/Unhealthy
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.15 · steps 21 · tokens 228,663
+- **raw 日志**：[results/1226_1053_tsm-v2-b8/raw/1226_1053_boutique-performance-11](../results/1226_1053_tsm-v2-b8/raw/1226_1053_boutique-performance-11/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alert surface: shippingservice RESOURCE_SATURATION [cpu_cfs] Val: 0.594s (Throttled) and [cpu core] Normal=0.00 cores -> Current=0.15 cores (+3744.6%) with LATENCY_DEGRADATION shippingservice-p95latency Normal=4.27ms -> Current=18.99ms (+345.1%); checkoutservice (its direct caller) p95 24.23ms -> 62.82ms (+159.3%). Pod detail shippingservice-674c8c548d-lnjk6 (node worker-02) shows container 'server' Limits: cpu 200m/memory 128Mi, Requests cpu 100m, Running with Restart Count 0, no last termination, and Events strictly Normal (no FailedScheduling/FailedCreate/FailedMount/Unhealthy). GetAppYAML 
 
 ### case-12
 
 - **结论**：`app/adservice` + `pod_network_delay` ｜ 标签 `app/adservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4706 · steps 18 · tokens 216,452
-- **raw 日志**：[results/1020_2018_tsm-v1-b12/raw/1020_2019_boutique-performance-12](../results/1020_2018_tsm-v1-b12/raw/1020_2019_boutique-performance-12/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts-first (L3 exact 'Service quality degradation.'): adservice carries LATENCY_DEGRADATION with BOTH p50 2.96ms->59.89ms (+1920.7%) and p90 6.43ms->213.44ms (+3217.7%) plus THROUGHPUT_DROP 10.92->3.95 req/s (-63.8%), while frontend moves ONLY its p90 (49.81ms->222.77ms, +347.2%) - a partial-traffic ripple on the frontend->adservice call edge, so the downstream adservice is the epicenter. Caller-side signal confirms the added wait: frontend error logs 1452/20489 (7.09%) are all ad-call failures, 'failed to get ads: rpc error: code = Unavailable desc = upstream request timeout' (545+306) and 
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3571 · steps 15 · tokens 134,939
+- **raw 日志**：[results/1226_1057_tsm-v2-b11/raw/1226_1057_boutique-performance-12](../results/1226_1057_tsm-v2-b11/raw/1226_1057_boutique-performance-12/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts name adservice as the epicenter: LATENCY_DEGRADATION adservice-p50 2.96ms->59.89ms (+1920.7%) and adservice-p90 6.43ms->213.44ms (+3217.7%) with THROUGHPUT_DROP 10.92->3.95req/s (-63.8%); frontend shows only a p90-only row (49.81ms->222.77ms) and is the caller on the frontend->adservice edge, so it is the accumulated wait on the callee, not the source. adservice is a leaf service (no downstream), so the added delay is entirely on its own side; no saturation row (no cpu_cfs/cpu core/memory) is present, ruling out resource saturation. Object layer excludes everything else: all 12 pods 2/2
 
 ### case-13
 
 - **结论**：`app/cartservice` + `pod_network_delay` ｜ 标签 `app/cartservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3889 · steps 19 · tokens 190,584
-- **raw 日志**：[results/1020_2024_tsm-v1-b15/raw/1020_2025_boutique-performance-13](../results/1020_2024_tsm-v1-b15/raw/1020_2025_boutique-performance-13/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact section 'Service quality degradation.' followed (alerts first). GetAlerts: 11 services show TRAFFIC_ANOMALY[Network Drop], but only cartservice/checkoutservice/frontend carry latency rows on one call path (frontend->checkoutservice->cartservice); downstream-most and steepest p90 escalation is cartservice (p90 29.41ms -> 4758.50ms, +16079.9%) together with its own success-rate collapse (100% -> 25.0%), while no cpu/memory saturation row exists anywhere. Caller-side logs confirm the epicenter: frontend (16323 lines / 1478 errors) is dominated by 'could not retrieve cart: rpc error: code
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.5333 · steps 16 · tokens 176,770
+- **raw 日志**：[results/1226_1100_tsm-v2-b13/raw/1226_1100_boutique-performance-13](../results/1226_1100_tsm-v2-b13/raw/1226_1100_boutique-performance-13/)（ndjson / mcp.jsonl / meta）
+- **摘要**：GetAlerts over 23:43:49~23:45:44 shows an 11/11 service sweepless traffic collapse (TRAFFIC_ANOMALY [Network Drop], frontend inbound 355.96 -> 150.10 pps, -57.8%) with only three latency rows: cartservice p90 29.41ms -> 4758.50ms (+16079.9%, steepest, plus ERROR_SPIKE success rate 100.0% -> 25.0% and RPS -87.9%), checkoutservice 47.68ms -> 6553.37ms (+13643.1%) and frontend 140.15ms -> 5456.41ms (+3793.3%). The L1 call graph gives frontend -> cartservice, checkoutservice -> cartservice, cartservice -> redis-cart: both other latency rows are upstream callers whose added wait (~5.3s / ~6.5s) mat
 
 ### case-14
 
-- **结论**：`app/checkoutservice` + `pod_network_delay` ｜ 标签 `app/checkoutservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1923 · steps 27 · tokens 446,512
-- **raw 日志**：[results/1020_2243_tsm-v1-b18/raw/1020_2244_boutique-performance-14](../results/1020_2243_tsm-v1-b18/raw/1020_2244_boutique-performance-14/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts: checkoutservice p50 17.36ms->7528.76ms / p90 30.51ms->23763.88ms, RPS 3.07->0.21 (-93.3%), success 100%->12.5%; upstream frontend p90 37.16ms->8979.88ms (victim of the callee). Object layer is entirely normal: all 11 boutique pods 2/2 Running with RESTARTS 0, GetErrorLogs returns 'No error logs found' for checkoutservice/frontend/currencyservice, checkoutservice log steps (PlaceOrder -> payment went through -> order confirmation email sent) stay 5-14ms, callees (paymentservice 'Transaction processed', shippingservice '[GetQuote] completed', cartservice GetCartAsync) and frontend 'http.
+- **结论**：`app/checkoutservice` + `pod_cpu_overload` ｜ 标签 `app/checkoutservice` + `pod_network_delay`（✗ 与标签不符）
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2083 · steps 25 · tokens 398,058
+- **raw 日志**：[results/1226_1105_tsm-v2-b16/raw/1226_1105_boutique-performance-14](../results/1226_1105_tsm-v2-b16/raw/1226_1105_boutique-performance-14/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts: checkoutservice is the dual-moving epicenter (p50 17.36ms -> 7528.76ms +43265%, p90 30.51ms -> 23763.88ms +77800%, THROUGHPUT_DROP 3.07 -> 0.21 req/s -93.3%, Success Rate 100% -> 12.5%); frontend shows only a p90-only ripple (37.16ms -> 8979.88ms) whose magnitude matches its callee checkoutservice (frontend -> checkoutservice call edge). Placement: epicenter pod checkoutservice-dbcdcb5fb-8rclq on worker-02, ripple caller frontend on worker-01; the other five boutique pods on worker-02 (adservice, emailservice, paymentservice, recommendationservice, shippingservice) and all worker-01 po
 
 ### case-15
 
-- **结论**：`app/currencyservice` + `pod_network_delay` ｜ 标签 `app/currencyservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2857 · steps 22 · tokens 244,229
-- **raw 日志**：[results/1020_2249_tsm-v1-b21/raw/1020_2250_boutique-performance-15](../results/1020_2249_tsm-v1-b21/raw/1020_2250_boutique-performance-15/)（ndjson / mcp.jsonl / meta）
-- **摘要**：All 11 boutique pods are 2/2 Running with RESTARTS 0 and every namespace event is Normal (no Warning: no FailedScheduling / FailedMount / FailedCreate / image-pull / probe events), so no scheduling, config, image or probe mechanism applies. Alerts name three services only: currencyservice (LATENCY_DEGRADATION currencyservice-p90latency Normal=3.82ms -> Current=921.97ms (+24005.0%) plus TRAFFIC_ANOMALY [Network Drop] Inbound 149.96pps -> 61.46pps (-59.0%), Outbound 145.23pps -> 48.97pps (-66.3%)), with its two callers echoing: frontend p90 32.41ms -> 7937.56ms and checkoutservice p90 33.40ms ->
+- **结论**：`node/worker-01` + `node_network_delay` ｜ 标签 `app/currencyservice` + `pod_network_delay`（✗ 与标签不符）
+- **流程**：MC 0.5 · EOC 0.5 · ECR 0 · EE 0.1333 · steps 16 · tokens 137,509
+- **raw 日志**：[results/1226_1107_tsm-v2-b18/raw/1226_1107_boutique-performance-15](../results/1226_1107_tsm-v2-b18/raw/1226_1107_boutique-performance-15/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts show a latency wave: frontend p50 15.73ms->1406.30ms (+8843%) and p90 32.41ms->7937.56ms (+24394%); checkoutservice p50 17.61ms->786.84ms (+4368%) and p90 33.40ms->2937.82ms (+8695%); currencyservice p90-only 3.82ms->921.97ms with TRAFFIC_ANOMALY Inbound -59.0% / Outbound -66.3% (a ripple, not the source). Wide pod listing shows all 11 boutique pods 2/2 Running, 0 RESTARTS, and places frontend, currencyservice, cartservice, productcatalogservice and redis-cart on worker-01, while checkoutservice (a caller of currencyservice) sits on worker-02. All four nodes are Ready with NetworkUnavai
 
 ### case-16
 
-- **结论**：`app/emailservice` + `pod_network_delay` ｜ 标签 `app/emailservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 25 · tokens 312,896
-- **raw 日志**：[results/1020_2258_tsm-v1-b24/raw/1020_2259_boutique-performance-16](../results/1020_2258_tsm-v1-b24/raw/1020_2259_boutique-performance-16/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Signal side: 3 LATENCY_DEGRADATION alerts in one window 00:05:23~00:07:18 forming a single call path frontend -> checkoutservice -> emailservice. emailservice p90latency 4.80ms -> 895.90ms (+18581.6%); checkoutservice p50 17.36ms -> 516.72ms and p90 28.40ms -> 948.48ms; frontend p90 40.77ms -> 574.70ms. GetServiceDependencies shows emailservice is a Leaf Service whose only upstream is checkoutservice, so it is the deepest end of the degraded chain. Object layer is fully healthy: all 11 pods read 2/2 Running with RESTARTS 0; pod emailservice-7dc7d85bcb-qtklm is Status Running / Ready True / Res
+- **结论**：`node/worker-02` + `node_network_delay` ｜ 标签 `app/emailservice` + `pod_network_delay`（✗ 与标签不符）
+- **流程**：MC 0.5 · EOC 0.5 · ECR 0 · EE 0.1364 · steps 23 · tokens 286,203
+- **raw 日志**：[results/1226_1110_tsm-v2-b20/raw/1226_1110_boutique-performance-16](../results/1226_1110_tsm-v2-b20/raw/1226_1110_boutique-performance-16/)（ndjson / mcp.jsonl / meta）
+- **摘要**：GetAlerts shows 3 LATENCY_DEGRADATION alerts in window 00:05:23-00:07:18: checkoutservice is the dual-moving epicenter (p50 17.36ms->516.72ms +2876.3%, p90 28.40ms->948.48ms +3239.7%), while emailservice (p90 4.80ms->895.90ms, +18581.6%) and frontend (p90 40.77ms->574.70ms) move on p90 only (ripples). Placement map from GetResources(pods, output_wide) puts the epicenter checkoutservice (172.20.2.207) and emailservice on worker-02; frontend on worker-01 is a caller of checkoutservice, so the p90-only frontend row is caller-side ripple, not the source. All 11 boutique pods are 2/2 Running with R
 
 ### case-17
 
 - **结论**：`app/frontend` + `pod_network_delay` ｜ 标签 `app/frontend` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4118 · steps 18 · tokens 177,093
-- **raw 日志**：[results/1020_2304_tsm-v1-b27/raw/1020_2305_boutique-performance-17](../results/1020_2304_tsm-v1-b27/raw/1020_2305_boutique-performance-17/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts name a whole-system pattern: all 11 services show TRAFFIC_ANOMALY [Network Drop] -50%~-76% and THROUGHPUT_DROP -66% in the same window (00:12:34~00:14:29). Row shape picks the epicenter: only frontend moves BOTH percentiles (p50 15.98ms -> 11338.53ms +70835.9%; p90 32.91ms -> 25144.41ms +76309.6%), carrying the delay across all of its traffic; every other row moves p90 only (cart 4.74->1870ms, currency 3.84->1953ms, productcatalog 0.49->1981ms, recommendation 4.82->2015ms, shipping 4.07->1456ms, checkout 26.44->1942ms, ad 4.85->185ms). The set of services WITH a latency row is exactly f
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3077 · steps 14 · tokens 182,284
+- **raw 日志**：[results/1226_1115_tsm-v2-b23/raw/1226_1115_boutique-performance-17](../results/1226_1115_tsm-v2-b23/raw/1226_1115_boutique-performance-17/)（ndjson / mcp.jsonl / meta）
+- **摘要**：GetAlerts shows a whole-system sweep: all 11 boutique services report TRAFFIC_ANOMALY [Network Drop] (-65% to -76% in/out) and THROUGHPUT_DROP (-65% to -68%), with no RESOURCE_SATURATION row anywhere (no cpu_cfs/memory saturation). By row shape, frontend is the only service whose latency moves BOTH p50 (15.98ms -> 11338.53ms) and p90 (32.91ms -> 25144.41ms); all other rows are p90-only ripples ~1.5-2s (productcatalogservice 0.49->1981.95ms, recommendationservice 4.82->2015.17ms, currencyservice 3.84->1953.92ms, cartservice 4.74->1870.28ms, adservice 4.85->185.61ms). frontend is the entry point
 
 ### case-18
 
 - **结论**：`app/paymentservice` + `pod_network_delay` ｜ 标签 `app/paymentservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4118 · steps 18 · tokens 231,723
-- **raw 日志**：[results/1020_2311_tsm-v1-b30/raw/1020_2311_boutique-performance-18](../results/1020_2311_tsm-v1-b30/raw/1020_2311_boutique-performance-18/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts first (L3 order for this wording): 3 latency rows in one window 00:19:43~00:21:38 - checkoutservice p50 17.05ms -> 1367.53ms and p90 24.44ms -> 2380.35ms (dual-moving), paymentservice p90 4.81ms -> 2259.93ms (+46921.7%), frontend p90 45.76ms -> 1567.24ms (p90-only ripple). Call graph confirms one path frontend -> checkoutservice -> paymentservice (GetServiceDependencies: checkoutservice Upstream=frontend, Downstream includes paymentservice), so by the L3 call-path rule the downstream row is the source: checkoutservice p90 (2380ms) equals paymentservice added delay (2260ms) plus only ~12
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3125 · steps 17 · tokens 172,399
+- **raw 日志**：[results/1226_1118_tsm-v2-b25/raw/1226_1118_boutique-performance-18](../results/1226_1118_tsm-v2-b25/raw/1226_1118_boutique-performance-18/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts (metrics surface) show 3 latency rows in one window 00:19:43~00:21:38: paymentservice p90 4.81ms -> 2259.93ms (+46921.7%, +2255ms additive), its caller checkoutservice p50 17.05 -> 1367.53ms and p90 24.44 -> 2380.35ms (+2356ms), and frontend p90 45.76 -> 1567.24ms. Call graph (GetServiceDependencies) is frontend -> checkoutservice -> paymentservice, so the +2255ms on the most-downstream moving row (paymentservice) equates the +2356ms accumulated wait observed at its caller checkoutservice; frontend is a ripple one hop up. paymentservice is a leaf service (no downstream), the delay is a 
 
 ### case-19
 
 - **结论**：`app/productcatalogservice` + `pod_network_delay` ｜ 标签 `app/productcatalogservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.3077 · steps 14 · tokens 138,310
-- **raw 日志**：[results/1020_2317_tsm-v1-b33/raw/1020_2317_boutique-performance-19](../results/1020_2317_tsm-v1-b33/raw/1020_2317_boutique-performance-19/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 SOP 'Service quality degradation.' matched exactly: alerts first. GetAlerts shows latency rows only on productcatalogservice (p50 0.26ms->197.17ms +75940%, p90 0.49ms->1701.13ms +345237%, both percentiles moving = epicenter, steepest p90 slope), while recommendationservice (p50 3.01->828.55ms) and frontend (p50 15.78->3709.72ms) are its upstream callers on the same call path (L1 relations: frontend/checkoutservice/recommendationservice -> productcatalogservice) accumulating the same added delay; checkoutservice moved p90 only (+1845ms) = partial ripple. All other services (adservice, cartse
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2857 · steps 15 · tokens 143,915
+- **raw 日志**：[results/1226_1122_tsm-v2-b28/raw/1226_1122_boutique-performance-19](../results/1226_1122_tsm-v2-b28/raw/1226_1122_boutique-performance-19/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts-first per SOP: GetAlerts shows a system-wide TRAFFIC_ANOMALY[Network Drop] + THROUGHPUT_DROP(~-50%) sweep with latency rows whose p50 AND p90 both move on one call path: frontend (p50 15.78->3709.72ms, p90 33.68->9342.48ms), recommendationservice (p50 3.01->828.55ms, p90 4.82->2734.51ms) and productcatalogservice (p50 0.26->197.17ms, p90 0.49->1701.13ms); checkoutservice is p90-only (31.15->1876.66ms) = ripple. Because they share one call path frontend->recommendationservice->productcatalogservice, the downstream row is the source: epicenter = productcatalogservice (leaf Go gRPC service
 
 ### case-20
 
 - **结论**：`app/recommendationservice` + `pod_network_delay` ｜ 标签 `app/recommendationservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4444 · steps 19 · tokens 227,894
-- **raw 日志**：[results/1020_2329_tsm-v1-b39/raw/1020_2330_boutique-performance-20](../results/1020_2329_tsm-v1-b39/raw/1020_2330_boutique-performance-20/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts-first walk (L3 exact section). 4 Service alerts in window 00:34:07~00:36:02: recommendationservice shows dual-moving latency p50 3.01ms->4370.55ms (+145299.7%) and p90 4.81ms->8603.86ms (+178745.4%); frontend also dual-moving (p50 15.88->3586.68ms, p90 36.11->8453.46ms) but sits UPSTREAM on the call path frontend->recommendationservice (L1 relations), so the downstream row is the source and frontend's rise is accumulated wait on it. productcatalogservice moves p90 only (0.49->576.22ms, no p50 row) = partial-traffic ripple, server-side p50 unmoved and GetErrorLogs empty = downstream clea
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4615 · steps 14 · tokens 112,176
+- **raw 日志**：[results/1226_1128_tsm-v2-b32/raw/1226_1128_boutique-performance-20](../results/1226_1128_tsm-v2-b32/raw/1226_1128_boutique-performance-20/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts-first on the metric surface: LATENCY_DEGRADATION with BOTH p50 and p90 moving on recommendationservice (p50 3.01ms->4370.55ms +145299%, p90 4.81ms->8603.86ms +178745%, plus THROUGHPUT_DROP -50.8%) marks the epicenter. frontend (p50 15.88ms->3586.68ms, p90 36.11ms->8453.46ms) is the upstream caller row = accumulated wait on recommendationservice, and productcatalogservice shows a p90-only movement (0.49ms->576.22ms, p50 unmoved) = partial-traffic ripple; adservice has only a Network Drop row with no latency row of its own. The L1 topology confirms one call path frontend -> recommendation
 
 ### case-21
 
 - **结论**：`app/shippingservice` + `pod_network_delay` ｜ 标签 `app/shippingservice` + `pod_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4375 · steps 17 · tokens 219,235
-- **raw 日志**：[results/1020_2334_tsm-v1-b42/raw/1020_2335_boutique-performance-21](../results/1020_2334_tsm-v1-b42/raw/1020_2335_boutique-performance-21/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Epicenter = shippingservice (downstream of frontend and checkoutservice; its own alert rows carry the anomaly: p90 4.18ms->1716.67ms (+40939%), RPS 12.06->1.01 req/s (-91.6%), success rate 100%->16.7%), while the two upstream p90 rows (frontend +4439.7%, checkoutservice +8901.3%) are their accumulated wait on the callee. Pod shippingservice-674c8c548d-dbrs7 is 2/2 Running with RESTARTS 0 on worker-02; Service 50051/TCP -> targetPort 50051 -> containerPort 50051 with endpoints bound to 172.20.2.247:50051 and CheckServiceConnectivity returning 'Connection Succeeded', so selectors/ports/DNS are e
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.4 · steps 16 · tokens 163,331
+- **raw 日志**：[results/1226_1132_tsm-v2-b35/raw/1226_1132_boutique-performance-21](../results/1226_1132_tsm-v2-b35/raw/1226_1132_boutique-performance-21/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts (L3 alerts-first) show one call path moving: shippingservice p90 4.18ms -> 1716.67ms (+40939.2%) with THROUGHPUT_DROP 12.06 -> 1.01 req/s (-91.6%) and Success Rate 100% -> 16.7%, while its callers checkoutservice (39.87ms -> 3589.07ms) and frontend (45.02ms -> 2043.89ms) show only accumulated wait on the callee; GetServiceDependencies confirms shippingservice is a leaf called by frontend and checkoutservice, so the epicenter is shippingservice. Object layer is healthy and excludes other classes: pod shippingservice-674c8c548d-dbrs7 is 2/2 Running, 0 restarts, Ready True, no OOMKilled; G
 
 ### case-22
 
 - **结论**：`node/worker-02` + `node_network_delay` ｜ 标签 `node/worker-02` + `node_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2105 · steps 20 · tokens 228,629
-- **raw 日志**：[results/1020_2340_tsm-v1-b45/raw/1020_2341_boutique-performance-22](../results/1020_2340_tsm-v1-b45/raw/1020_2341_boutique-performance-22/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Wave symptom, not a single-service fault: all 10 boutique services abnormal at once with LATENCY_DEGRADATION (frontend p50 15.96ms->3480ms, checkoutservice p50 17.55ms->3632ms, recommendationservice p50 3.01ms->4328ms, shippingservice p90 4.32ms->1846ms, productcatalogservice p90 1.48ms->606ms, adservice p90 5.63ms->205ms) plus THROUGHPUT_DROP 45-75%. Placement map from pods -o wide: worker-01 hosts cartservice/currencyservice/frontend/productcatalogservice/redis-cart, worker-02 hosts adservice/checkoutservice/emailservice/paymentservice/recommendationservice/shippingservice. All four pods who
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.125 · steps 25 · tokens 271,178
+- **raw 日志**：[results/1226_1135_tsm-v2-b37/raw/1226_1135_boutique-performance-22](../results/1226_1135_tsm-v2-b37/raw/1226_1135_boutique-performance-22/)（ndjson / mcp.jsonl / meta）
+- **摘要**：L3 playbook exact-match ('Service latency increased significantly') points to a node-scope network story localized by placement. Alerts show dual-moving p50+p90 latency (epicenter shape) on checkoutservice (p50 17.55ms->3632.62ms, p90 24.37ms->9185.01ms) and recommendationservice (p50 3.01ms->4328.87ms, p90 4.82ms->8500.55ms), plus frontend (p50 15.96ms->3480.10ms, p90 37.42ms->10221.84ms) as the caller inheriting the delay; adservice/productcatalogservice/shippingservice are p90-only ripples. Placement from GetResources(pods, output_wide=true) puts checkoutservice, recommendationservice, adse
 
 ### case-23
 
 - **结论**：`node/worker-02` + `node_network_delay` ｜ 标签 `node/worker-02` + `node_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1875 · steps 17 · tokens 232,721
-- **raw 日志**：[results/1020_2346_tsm-v1-b48/raw/1020_2347_boutique-performance-23](../results/1020_2346_tsm-v1-b48/raw/1020_2347_boutique-performance-23/)（ndjson / mcp.jsonl / meta）
-- **摘要**：All 12 alerts share one window (2026-01-17 20:09:14~20:11:09): every boutique service shows a uniform traffic/throughput drop (-65% to -72%), with latency explosion on frontend (p50 16.05ms -> 11557.08ms, +71921%), checkoutservice (17.60ms -> 7004.69ms) and cartservice (2.45ms -> 1236.06ms). Placement map from pods -o wide localizes it: worker-02 hosts cartservice, currencyservice, emailservice, productcatalogservice, recommendationservice, shippingservice, while the loudest latency rows (frontend, checkoutservice) sit on worker-01 and only aggregate calls into those worker-02 pods (checkoutse
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2778 · steps 19 · tokens 219,187
+- **raw 日志**：[results/1226_1139_tsm-v2-b40/raw/1226_1139_boutique-performance-23](../results/1226_1139_tsm-v2-b40/raw/1226_1139_boutique-performance-23/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Latency degradation is confined to the frontend -> checkoutservice -> cartservice call chain (frontend p50 16.05ms -> 11557.08ms, checkoutservice 17.60ms -> 7004.69ms, cartservice 2.45ms -> 1236.06ms) plus a system-wide throughput drop of ~67%, while all 11 boutique pods are 2/2 Running with RESTARTS=0, no error logs (cartservice/frontend return 'No error logs found'), cartservice logs show normal GetCartAsync/AddItemAsync traffic, the cartservice Service (ClusterIP 10.68.178.205, 7070/TCP) is reachable ('Connection Succeeded') and namespace events contain no Warning-level mechanism (only star
 
 ### case-24
 
 - **结论**：`node/worker-02` + `node_network_delay` ｜ 标签 `node/worker-02` + `node_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 13 · tokens 109,572
-- **raw 日志**：[results/1021_0900_tsm-v1-fix/raw/1021_0030_boutique-performance-24](../results/1021_0900_tsm-v1-fix/raw/1021_0030_boutique-performance-24/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact section 'Service latency increased significantly' followed: wide pod sheet + alerts first, then node retransmission comparison, then node-surface closure. Placement map from GetResources(pods, output_wide=true) (all pods 2/2 Running, RESTARTS 0) puts checkoutservice and recommendationservice - the two services with the moving p50 latency rows (17.35ms->3559.79ms +20420.0%; 3.01ms->1186.20ms +39362.8%) - both on worker-02, and all 6/6 boutique pods on worker-02 are in the alert wave (adservice success rate 100.0%->76.0%, cartservice RPS 26.07->14.20, redis-cart/shippingservice traffic 
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1667 · steps 19 · tokens 195,715
+- **raw 日志**：[results/1226_1142_tsm-v2-b42/raw/1226_1142_boutique-performance-24](../results/1226_1142_tsm-v2-b42/raw/1226_1142_boutique-performance-24/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Wave of latency/traffic alerts across 9 boutique services. Epicenter rows: recommendationservice-p50latency 3.01ms -> 1186.20ms (+39362.8%) and checkoutservice-p50latency 17.35ms -> 3559.79ms (+20420.0%); both pods (recommendationservice-786899779d-g26hj, checkoutservice-8445f8b6cb-44nx5) plus adservice-6f89c99b76-7xt56 run on worker-02, so multiple degrading services share one node = node-scope network story. Frontend (worker-01) error logs: 696 of 699 errors are 'failed to get ads: rpc error: code = Unavailable desc = upstream request timeout' and 'code = DeadlineExceeded desc = context dead
 
 ### case-25
 
 - **结论**：`node/worker-02` + `node_network_delay` ｜ 标签 `node/worker-02` + `node_network_delay`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2667 · steps 16 · tokens 186,912
-- **raw 日志**：[results/1021_0900_tsm-v1-fix/raw/1021_0026_boutique-performance-25](../results/1021_0900_tsm-v1-fix/raw/1021_0026_boutique-performance-25/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact match 'Service latency increased significantly' -> node-scope network branch. Object layer is healthy, so the break is at metric level: GetResources(pods, output_wide) shows all 11 pods 2/2 Running with RESTARTS=0; GetErrorLogs for recommendationservice and frontend return 'No error logs found'; GetRecentLogs(recommendationservice) keeps logging INFO [Recv ListRecommendations] at normal cadence; CheckServiceConnectivity(recommendationservice:8080) -> 'Connection Succeeded'; GetResources(events) shows only Normal rows (Pulled/Created/Started), no FailedCreate/FailedMount/image-pull/pro
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1579 · steps 20 · tokens 242,469
+- **raw 日志**：[results/1226_1145_tsm-v2-b44/raw/1226_1145_boutique-performance-25](../results/1226_1145_tsm-v2-b44/raw/1226_1145_boutique-performance-25/)（ndjson / mcp.jsonl / meta）
+- **摘要**：A synchronized wave hit the whole boutique namespace: alerts show TRAFFIC_ANOMALY [Network Drop] (-53% to -75%) and THROUGHPUT_DROP on nearly every service at once (11 abnormal services), which per the L3 playbook is a node-scope network story localized by placement. Pod placement (GetResources pods -o wide) puts the dual-moving p50+p90 epicenter recommendationservice (p50 3.00ms->946.61ms, p90 4.81ms->2151.41ms) and the symptom-entry frontend (Success Rate 99.9%->25.0%, LATENCY_MISSING) on worker-02; productcatalogservice's p90-only rise (2.50ms->1158.68ms) is a ripple, not the source. Node o
 
 ### case-26
 
 - **结论**：`node/worker-01` + `node_network_packet_loss` ｜ 标签 `node/worker-01` + `node_network_packet_loss`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2105 · steps 20 · tokens 207,389
-- **raw 日志**：[results/1021_0056_tsm-v1-b57/raw/1021_0057_boutique-performance-26](../results/1021_0056_tsm-v1-b57/raw/1021_0057_boutique-performance-26/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Cross-service p50 latency degradation (checkoutservice 18.18ms->177.28ms +875.1%, frontend 16.44ms->135.83ms +726.3%, recommendationservice 3.06ms->54.12ms +1670.7%) together with node-level alert on worker-01: 'NETWORK_QUALITY_DEGRADED [TCP Retransmission] | Normal=0.01retrans -> Current=8.49retrans (+59027.1%)' - only worker-01 shows a retransmission anomaly and it is orders of magnitude above baseline (not a sub-1 noise spike), so the class resolves to packet loss, not delay. Placement from pods wide: frontend, checkoutservice, currencyservice, cartservice, productcatalogservice run on work
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1667 · steps 19 · tokens 212,155
+- **raw 日志**：[results/1226_1149_tsm-v2-b47/raw/1226_1149_boutique-performance-26](../results/1226_1149_tsm-v2-b47/raw/1226_1149_boutique-performance-26/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts at 19:48-19:50 name three services with p50 latency degradation (checkoutservice 18.18->177.28ms +875.1%, frontend 16.44->135.83ms +726.3%, recommendationservice 3.06->54.12ms +1670.7%) plus a Node-level alert on worker-01: NETWORK_QUALITY_DEGRADED [TCP Retransmission] Normal=0.01retrans -> Current=8.49retrans (+59027.1%). Pod listing (output_wide) shows all 11 boutique pods 2/2 Running with RESTARTS 0 (no workload outlier); the degrading frontend and checkoutservice pods sit on worker-01 (worker-01 also hosts productcatalogservice, which recommendationservice calls cross-node). All fou
 
 ### case-27
 
 - **结论**：`node/worker-02` + `node_network_packet_loss` ｜ 标签 `node/worker-02` + `node_network_packet_loss`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2727 · steps 12 · tokens 125,187
-- **raw 日志**：[results/1021_0103_tsm-v1-b60/raw/1021_0103_boutique-performance-27](../results/1021_0103_tsm-v1-b60/raw/1021_0103_boutique-performance-27/)（ndjson / mcp.jsonl / meta）
-- **摘要**：Alerts show p90 latency degradation on exactly three services (adservice 16.00ms->66.24ms +314.1%, checkoutservice 93.94ms->800.96ms +752.7%, recommendationservice 5.76ms->203.68ms +3433.6%) plus node TCP retransmission alerts. pods -o wide shows all three degraded pods placed on worker-02 (adservice-d68dfc56-gwgmr, checkoutservice-dbcdcb5fb-ssmhf, recommendationservice-54dfdd6986-m59w9), while every worker-01-hosted pod (cartservice, currencyservice, frontend, productcatalogservice, redis-cart) has no alert - the degraded set equals worker-02's pod set, and these services share no single down
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.1667 · steps 19 · tokens 154,450
+- **raw 日志**：[results/1226_1151_tsm-v2-b49/raw/1226_1151_boutique-performance-27](../results/1226_1151_tsm-v2-b49/raw/1226_1151_boutique-performance-27/)（ndjson / mcp.jsonl / meta）
+- **摘要**：All 3 degraded services (adservice p90 16.00->66.24ms, checkoutservice 93.94->800.96ms, recommendationservice 5.76->203.68ms) have their pods placed on worker-02 (adservice-d68dfc56-gwgmr, checkoutservice-dbcdcb5fb-ssmhf, recommendationservice-54dfdd6986-m59w9), while all pods are 2/2 Running with 0 RESTARTS. Node telemetry shows TCP retransmission on worker-02 = 6.67 (New Spike from 0.00), which is the highest of all nodes, above 2 and ~10.9x the next highest (worker-01 = 0.61, a sub-1 noise-sized move) -> clear standout -> node_network_packet_loss. Node surface is healthy (worker-02 Ready, n
 
 ### case-28
 
 - **结论**：`node/worker-02` + `node_network_packet_loss` ｜ 标签 `node/worker-02` + `node_network_packet_loss`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2 · steps 16 · tokens 163,417
-- **raw 日志**：[results/1021_0109_tsm-v1-b63/raw/1021_0109_boutique-performance-28](../results/1021_0109_tsm-v1-b63/raw/1021_0109_boutique-performance-28/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact match. 11/11 boutique pods are 2/2 Running with RESTARTS=0, so no restart/scheduling class. Alerts show a multi-service wave: frontend p50 16.78ms -> 421.43ms (+2411%) on worker-02, checkoutservice p50 18.07ms -> 392.23ms (+2070%) on worker-01, and inbound/outbound pps halved for currencyservice (-58.2%/-53.7%), productcatalogservice (-50.8%/-49.7%) and redis-cart (-50.4%) on worker-01. Per the L3 retransmission rule, worker-02 is far above every other node: 0.00 -> 9.07 retrans (New Spike), 17x worker-01's 0.03 -> 0.53, which is sub-1 and therefore noise-sized, so that small spike do
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 13 · tokens 125,162
+- **raw 日志**：[results/1226_1155_tsm-v2-b52/raw/1226_1155_boutique-performance-28](../results/1226_1155_tsm-v2-b52/raw/1226_1155_boutique-performance-28/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts in window 19:57:17-19:59:12 show multi-service latency/traffic anomalies (frontend p50 16.78ms->421.43ms +2411.0%; checkoutservice p50 18.07ms->392.23ms +2070.7%; traffic drops on currencyservice -58.2%, productcatalogservice -50.8%, redis-cart -50.4%) together with node-level TCP retransmission: worker-02 Normal=0.00retrans -> Current=9.07retrans (New Spike) vs worker-01 Normal=0.03 -> Current=0.53. Worker-02 is the clear standout (>2 and ~17x the next highest), which per the metric-surface rule names node_network_packet_loss on worker-02. Placement map (pods output_wide) shows fronten
 
 ### case-29
 
 - **结论**：`node/worker-02` + `node_network_packet_loss` ｜ 标签 `node/worker-02` + `node_network_packet_loss`（✓ 逐字命中）
-- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.25 · steps 13 · tokens 130,852
-- **raw 日志**：[results/1021_0900_tsm-v1-fix/raw/1021_0708_boutique-performance-29](../results/1021_0900_tsm-v1-fix/raw/1021_0708_boutique-performance-29/)（ndjson / mcp.jsonl / meta）
-- **摘要**：L3 exact SOP (Service latency increased significantly) followed: pods -o wide showed all 11 boutique pods 2/2 Running with RESTARTS 0 (no restart/probe/startup fault), and the placement map puts frontend and checkoutservice on worker-02. Alerts show a wave of latency across several services; the dual-moving p50+p90 rows (frontend p50 16.29->342.82ms +2004.0%, p90 72.73->2685.82ms +3592.8%; checkoutservice p50 17.77->148.74ms +737.1%, p90 38.93->943.59ms +2324.0%) both sit on worker-02, while worker-01 services (currencyservice, productcatalogservice, paymentservice, cartservice) show p90-only 
+- **流程**：MC 1 · EOC 1 · ECR 1 · EE 0.2727 · steps 12 · tokens 102,715
+- **raw 日志**：[results/1226_1158_tsm-v2-b54/raw/1226_1158_boutique-performance-29](../results/1226_1158_tsm-v2-b54/raw/1226_1158_boutique-performance-29/)（ndjson / mcp.jsonl / meta）
+- **摘要**：Alerts show simultaneous latency degradation across many boutique services: dual-moving p50+p90 rows on frontend (p50 16.29->342.82ms, p90 72.73->2685.82ms) and checkoutservice (p50 17.77->148.74ms, p90 38.93->943.59ms), p90-only ripples on cartservice/currencyservice/paymentservice/productcatalogservice/recommendationservice, plus TCP traffic drops (currencyservice -56%/-50.7%, productcatalogservice -48.9%, redis-cart -47.4%). GetResources(pods, output_wide=true) placement: the dual-moving epicenter pods frontend-5ccff9fb49-prnzh and checkoutservice-dbcdcb5fb-whntx (plus adservice, emailservi
 

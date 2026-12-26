@@ -1,0 +1,19 @@
+INFO:     Started server process [17140]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61131 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61141 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61162 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"boutique","service_name":"frontend"}
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+GetClusterConfiguration:{}
+INFO:     127.0.0.1:61165 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"checkoutservice"}
+INFO:     127.0.0.1:61171 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61171 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61171 - "POST /mcp HTTP/1.1" 200 OK

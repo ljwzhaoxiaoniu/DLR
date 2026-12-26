@@ -1,0 +1,180 @@
+[2026-12-26 13:14:43] tsm-v2-b106 · 5 题 · 5 路 → scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106
+[13:14:43] boutique/admission/54 第 1 遍 (:8000)
+[13:14:44] boutique/service/54 第 1 遍 (:8001)
+[13:14:44] boutique/scheduling/144 第 1 遍 (:8002)
+[13:14:44] boutique/codedefect/55 第 1 遍 (:8003)
+[13:14:44] train-ticket/runtime/55 第 1 遍 (:8004)
+[start] 基准诊断 MCP（boutique-scheduling-144）…
+[start] 基准诊断 MCP（boutique-codedefect-55）…
+[start] 基准诊断 MCP（boutique-admission-54）…
+[start] 基准诊断 MCP（trainticket-runtime-55）…
+[start] 基准诊断 MCP（boutique-service-54）…
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/raw/1226_1314_boutique-admission-54
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/raw/1226_1314_trainticket-runtime-55
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/raw/1226_1314_boutique-service-54
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/raw/1226_1314_boutique-codedefect-55
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/raw/1226_1314_boutique-scheduling-144
+[13:15:53] grade → questions.csv / summary.md
+[grade] runs=5 → out=scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106
+[convert] boutique/admission/54 → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\admission\54\54.json  steps=13 final=有 preds=3
+[convert] boutique/codedefect/55 → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\codedefect\55\55.json  steps=21 final=有 preds=3
+[convert] boutique/scheduling/144 → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\scheduling\144\144.json  steps=16 final=有 preds=3
+[convert] boutique/service/54 → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\service\54\54.json  steps=17 final=有 preds=3
+[convert] trainticket/runtime/55 → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\trainticket\dsh-tsm\runtime\55\55.json  steps=11 final=有 preds=3
+[convert] manifest → scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\manifest.json（共 5 条）
+[grade] 评分组: boutique/admission
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: boutique
+fault_category: admission
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\boutique\admission
+agent_root: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\admission
+--------------------------------------------------------------------------------
+total_cases: 58
+selected_cases: 1
+run_cases: 1
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 1.0
+EOC (Evidence-Order Consistency): 1.0
+ECR (Evidence Closure Rate): 1.0
+EE (Evidence Efficiency): 0.4615
+steps (Average Diagnostic Steps per Case): 14.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] boutique_admission: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\boutique_admission_questions.csv
+[grade] 评分组: boutique/codedefect
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: boutique
+fault_category: codedefect
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\boutique\codedefect
+agent_root: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\codedefect
+--------------------------------------------------------------------------------
+total_cases: 98
+selected_cases: 1
+run_cases: 1
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 1.0
+EOC (Evidence-Order Consistency): 1.0
+ECR (Evidence Closure Rate): 1.0
+EE (Evidence Efficiency): 0.1905
+steps (Average Diagnostic Steps per Case): 22.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] boutique_codedefect: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\boutique_codedefect_questions.csv
+[grade] 评分组: boutique/scheduling
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: boutique
+fault_category: scheduling
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\boutique\scheduling
+agent_root: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\scheduling
+--------------------------------------------------------------------------------
+total_cases: 164
+selected_cases: 1
+run_cases: 1
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 1.0
+EOC (Evidence-Order Consistency): 1.0
+ECR (Evidence Closure Rate): 1.0
+EE (Evidence Efficiency): 0.1875
+steps (Average Diagnostic Steps per Case): 17.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] boutique_scheduling: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\boutique_scheduling_questions.csv
+[grade] 评分组: boutique/service
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: boutique
+fault_category: service
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\boutique\service
+agent_root: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\boutique\dsh-tsm\service
+--------------------------------------------------------------------------------
+total_cases: 54
+selected_cases: 1
+run_cases: 1
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 1.0
+EOC (Evidence-Order Consistency): 1.0
+ECR (Evidence Closure Rate): 1.0
+EE (Evidence Efficiency): 0.4118
+steps (Average Diagnostic Steps per Case): 18.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] boutique_service: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\boutique_service_questions.csv
+[grade] 评分组: train-ticket/runtime
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: train-ticket
+fault_category: runtime
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\trainticket\runtime
+agent_root: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\traces\trainticket\dsh-tsm\runtime
+--------------------------------------------------------------------------------
+total_cases: 96
+selected_cases: 1
+run_cases: 1
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 1.0
+EOC (Evidence-Order Consistency): 1.0
+ECR (Evidence Closure Rate): 1.0
+EE (Evidence Efficiency): 0.4545
+steps (Average Diagnostic Steps per Case): 12.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] trainticket_runtime: scenarios\cloudopsbench\results\1226_1314_tsm-v2-b106\trainticket_runtime_questions.csv
+
+[grade] 完成
+  summary.md   : scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/summary.md
+  questions.csv: scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/questions.csv
+  traces/      : scenarios/cloudopsbench/results/1226_1314_tsm-v2-b106/traces
+[13:15:58] grade rc=0

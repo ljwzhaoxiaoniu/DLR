@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/42,1.0,1.0,1.0,1.0,1.0,1.0,0.21739130434782608,24.0,0.0,0.0,app/frontend,code_missing_parameter,app/frontend,code_missing_parameter,
+boutique/infrastructure/5,1.0,1.0,1.0,1.0,0.6666666666666666,1.0,0.35714285714285715,15.0,0.0,0.0,node/worker-01,containerd_unavailable,node/worker-01,containerd_unavailable,
+boutique/runtime/41,1.0,1.0,1.0,1.0,1.0,1.0,0.38461538461538464,14.0,0.0,0.0,app/currencyservice,readiness_probe_incorrect_port,app/currencyservice,readiness_probe_incorrect_port,
+boutique/scheduling/131,1.0,1.0,1.0,1.0,1.0,1.0,0.4375,17.0,0.0,0.0,app/redis-cart,pvc_selector_mismatch,app/redis-cart,pvc_selector_mismatch,
+trainticket/service/8,1.0,1.0,1.0,1.0,1.0,1.0,0.3125,17.0,0.0,0.0,app/ts-gateway-service,gateway_misrouted,app/ts-gateway-service,gateway_misrouted,

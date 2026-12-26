@@ -1,0 +1,64 @@
+[2026-12-26 15:10:14] tsm-v2-fix3 · 5 题 · 5 路 → scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3
+[15:10:14] boutique/scheduling/67 第 1 遍 (:8000)
+[15:10:14] boutique/scheduling/94 第 1 遍 (:8001)
+[15:10:14] boutique/scheduling/69 第 1 遍 (:8002)
+[15:10:14] boutique/scheduling/56 第 1 遍 (:8003)
+[15:10:14] boutique/scheduling/141 第 1 遍 (:8004)
+[start] 基准诊断 MCP（boutique-scheduling-94）…
+[start] 基准诊断 MCP（boutique-scheduling-67）…
+[start] 基准诊断 MCP（boutique-scheduling-69）…
+[start] 基准诊断 MCP（boutique-scheduling-56）…
+[start] 基准诊断 MCP（boutique-scheduling-141）…
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/raw/1226_1510_boutique-scheduling-56
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/raw/1226_1510_boutique-scheduling-69
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/raw/1226_1510_boutique-scheduling-67
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/raw/1226_1510_boutique-scheduling-141
+rc=0
+run_dir=D:/Code_Proj/DLR Proj/scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/raw/1226_1510_boutique-scheduling-94
+[15:11:17] grade → questions.csv / summary.md
+[grade] runs=5 → out=scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3
+[convert] boutique/scheduling/141 → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling\141\141.json  steps=12 final=有 preds=3
+[convert] boutique/scheduling/56 → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling\56\56.json  steps=12 final=有 preds=3
+[convert] boutique/scheduling/67 → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling\67\67.json  steps=9 final=有 preds=3
+[convert] boutique/scheduling/69 → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling\69\69.json  steps=13 final=有 preds=3
+[convert] boutique/scheduling/94 → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling\94\94.json  steps=14 final=有 preds=3
+[convert] manifest → scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\manifest.json（共 5 条）
+[grade] 评分组: boutique/scheduling
+Outcome Evaluation v2
+================================================================================
+config_path: D:\Code_Proj\Dataset\Cloud-OpsBench\agents\cloudops_agent\configs\model_configs.yaml
+system: boutique
+fault_category: scheduling
+case_split: 
+case_split_file: 
+label_root: D:\Code_Proj\Dataset\Cloud-OpsBench\process-label\boutique\scheduling
+agent_root: scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\traces\boutique\dsh-tsm\scheduling
+--------------------------------------------------------------------------------
+total_cases: 164
+selected_cases: 5
+run_cases: 5
+missing_run_cases: 0
+invalid_action_total: 0
+--------------------------------------------------------------------------------
+CA (Component Accuracy): 1.0
+FA (Fault-Type Accuracy): 1.0
+JRA (Joint RCA Accuracy): 1.0
+MC (Milestone Coverage): 0.8833
+EOC (Evidence-Order Consistency): 0.8833
+ECR (Evidence Closure Rate): 0.6
+EE (Evidence Efficiency): 0.2803
+steps (Average Diagnostic Steps per Case): 13.0
+RAR (Redundant Action Rate): 0.0
+invalid_actions (Average Invalid Actions per Case): 0.0
+--------------------------------------------------------------------------------
+[group] boutique_scheduling: scenarios\cloudopsbench\results\1226_1510_tsm-v2-fix3\boutique_scheduling_questions.csv
+
+[grade] 完成
+  summary.md   : scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/summary.md
+  questions.csv: scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/questions.csv
+  traces/      : scenarios/cloudopsbench/results/1226_1510_tsm-v2-fix3/traces
+[15:11:20] grade rc=0

@@ -1,0 +1,21 @@
+INFO:     Started server process [7244]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8004 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59798 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59802 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"boutique","service_name":"frontend"}
+INFO:     127.0.0.1:59835 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59835 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59852 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59852 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59852 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"boutique","service_name":"cartservice","port":7070}
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"boutique","service_name":"productcatalogservice","port":3550}
+INFO:     127.0.0.1:59856 - "POST /mcp HTTP/1.1" 200 OK

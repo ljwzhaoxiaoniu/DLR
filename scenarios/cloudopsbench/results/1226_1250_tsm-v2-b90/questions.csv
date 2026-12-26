@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/45,1.0,1.0,1.0,1.0,1.0,1.0,0.23529411764705882,18.0,0.0,0.0,app/frontend,code_missing_parameter,app/frontend,code_missing_parameter,
+boutique/infrastructure/8,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,node/worker-02,containerd_unavailable,node/worker-02,containerd_unavailable,
+boutique/scheduling/134,1.0,1.0,1.0,0.75,0.75,0.0,0.2222222222222222,19.0,0.0,0.0,app/redis-cart,pvc_storage_class_mismatch,app/redis-cart,pvc_storage_class_mismatch,
+boutique/startup/45,1.0,1.0,1.0,1.0,1.0,1.0,0.2857142857142857,15.0,0.0,0.0,app/emailservice,missing_image_pull_secret,app/emailservice,missing_image_pull_secret,
+trainticket/runtime/45,1.0,1.0,1.0,1.0,1.0,1.0,0.3333333333333333,16.0,0.0,0.0,app/ts-price-service,mysql_invalid_credentials,app/ts-price-service,mysql_invalid_credentials,

@@ -1,0 +1,19 @@
+INFO:     Started server process [4420]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51535 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51536 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:51558 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51558 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "POST /mcp HTTP/1.1" 200 OK
+GetClusterConfiguration:{}
+INFO:     127.0.0.1:51563 - "POST /mcp HTTP/1.1" 200 OK
+CheckNodeServiceStatus:{"node_name":"worker-02","service_name":"containerd"}
+INFO:     127.0.0.1:51563 - "POST /mcp HTTP/1.1" 200 OK
+CheckNodeServiceStatus:{"node_name":"worker-02","service_name":"kubelet"}
+INFO:     127.0.0.1:51563 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "POST /mcp HTTP/1.1" 200 OK
+CheckServiceConnectivity:{"namespace":"boutique","service_name":"checkoutservice","port":5050}
+INFO:     127.0.0.1:51565 - "POST /mcp HTTP/1.1" 200 OK

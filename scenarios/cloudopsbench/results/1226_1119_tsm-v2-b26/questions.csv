@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/19,1.0,1.0,1.0,1.0,1.0,1.0,0.4375,17.0,0.0,0.0,namespace/boutique,namespace_cpu_quota_exceeded,namespace/boutique,namespace_cpu_quota_exceeded,
+boutique/codedefect/19,1.0,1.0,1.0,0.8,0.4,0.0,0.23529411764705882,18.0,0.0,0.0,app/checkoutservice,code_missing_parameter,app/checkoutservice,code_missing_parameter,
+boutique/scheduling/108,1.0,1.0,1.0,1.0,1.0,1.0,0.21428571428571427,15.0,0.0,0.0,app/productcatalogservice,node_selector_mismatch,app/productcatalogservice,node_selector_mismatch,
+boutique/startup/19,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,app/recommendationservice,incorrect_image_reference,app/recommendationservice,incorrect_image_reference,
+trainticket/runtime/19,1.0,1.0,1.0,1.0,1.0,1.0,0.14285714285714285,22.0,0.0,0.0,app/ts-food-service,deployment_zero_replicas,app/ts-food-service,deployment_zero_replicas,

@@ -1,0 +1,10 @@
+dsh: warning: 3 entries did not activate
+agent-team (@deepseek-ai/dsh-agent-team): pending (waiting for service: subagents)
+tool-agent-team (@deepseek-ai/dsh-tool-agent-team): pending (waiting for services: agentTeams, subagents)
+mcp-semantic-core (@deepseek-ai/dsh-mcp-client): Error: mcp-client(semantic-core): initial connection or tool synchronization failed
+    at Object.apply [as callback] (file:///C:/Users/user/AppData/Roaming/npm/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js:2884:67)
+    at async Fiber._reload (file:///C:/Users/user/AppData/Roaming/npm/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:701:41)
+TypeError: fetch failed
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+[llm-deepseek-api-key] model listing from https://api.deepseek.com/models loaded 2 model(s), skipped 0 row(s)

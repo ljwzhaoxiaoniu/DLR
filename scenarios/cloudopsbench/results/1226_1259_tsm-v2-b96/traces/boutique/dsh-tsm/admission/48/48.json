@@ -1,0 +1,517 @@
+{
+  "case_id": "boutique/admission/48",
+  "system": "boutique",
+  "category": "admission",
+  "model": "dsh-tsm",
+  "stop_reason": "submit",
+  "final_answer": {
+    "key_evidence_summary": "Root cause is namespace-level Service quota exhaustion. checkoutservice logs show 7/25 lines with 'rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\"'. A direct probe CheckServiceConnectivity(emailservice,5000) returns Connection Failed, and GetResources(services, name=emailservice) returns 'Error from server (NotFound): services \"emailservice\" not found' with endpoints likewise absent. GetAppYAML(emailservice) shows the manifest does declare a Service emailservice (grpc port 5000 -> targetPort 8080), so the Service object was never admitted: ResourceQuota 'service-count-quota' in namespace boutique reports 'services: 11/11' and DescribeResource shows 'services Used 11 Hard 11' (used == hard). Namespace events are all Normal (only image Pulled/Created/Started and ScalingReplicaSet for the emailservice pod), which does not rule out a full quota. All 11 existing pods are 1/1 Running with 0 RESTARTS, GetAlerts() reports no anomalies, and every existing Service answers on its declared port, so scheduling/startup/probe/image classes are excluded; checkoutservice env EMAIL_SERVICE_ADDR is 'emailservice:5000', matching the declared port, so env-var address mismatch is excluded. Because the Service object was never created its cluster DNS name does not exist, producing the no-such-host resolution failure and partial service unreachability.",
+    "top_3_predictions": [
+      {
+        "rank": 1,
+        "fault_object": "namespace/boutique",
+        "root_cause": "namespace_service_quota_exceeded"
+      },
+      {
+        "rank": 2,
+        "fault_object": "app/emailservice",
+        "root_cause": "service_dns_resolution_failure"
+      },
+      {
+        "rank": 3,
+        "fault_object": "app/checkoutservice",
+        "root_cause": "service_env_var_address_mismatch"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "action_type": "tool",
+      "action_name": "dlr_search_sop",
+      "action_input": {
+        "question": "Partial Service Unreachability."
+      },
+      "observation": "{\"success\":true,\"match\":\"exact\",\"system\":\"boutique\",\"count\":1,\"results\":[{\"id\":\"cloudopsbench#boutique#Partial Service Unreachability.\",\"db\":\"cloudopsbench\",\"system\":\"boutique\",\"question\":\"Partial Service Unreachability.\",\"type\":\"\",\"section\":\"Partial Service Unreachability.\\nSystem：boutique\\n**Our order (a team convention):**\\n\\nReadings from L2 tell you how to read a surface, not what to read first; this order decides.\\n\\n1. **Complaint side first.** Read the entry caller's error log (the front door of the request; a downstream service's own log is not the initial signal; the error-log evidence, not the recent-log context), probe the named service on the port its Service declares (never a guessed port), or read its endpoints. If the wording names no service, the inventory listing is the allowed entry; once it names the outlier, go back to the complaint side before reading its workload state. If you batch, the signal leads the batch.\\n2. **Then the workload, pruned.** Pods (READY / RESTARTS outlier) → owner chain. The owner chain comes before events and config.\\n3. **Take the branch your evidence lands on:**\\n   - **Pending**: the pod's own sheet first (it carries the scheduling line); if you batch, the pod sheet leads the batch. Then the node side, general before specific; no scheduling line at all → the control-plane scheduler (`CheckNodeServiceStatus(master, kube-scheduler)`). Read the `FailedScheduling` message in the pod's own Events and classify by the **specific blocker**: `had untolerated taint` → `taint_toleration_mismatch` (canonical spelling: singular toleration); `were unschedulable` → `node_cordon_mismatch` (the matching node is cordoned); only `didn't match Pod's node affinity/selector` → `node_selector_mismatch`; insufficient cpu/memory → the resource class. When several lines appear, the explicit taint/unschedulable line wins over the generic selector line. A pending pod with `Node: <none>` and no scheduling row is not `missing_service_account`, even when a stale `FailedCreate` names one — if the named ServiceAccount appears in the serviceaccounts listing, that event is setup history.\\n   - **Never created / missing reference**: the victim's signal first; then the workload state; then the event names the missing object; read the template and the object's own listing. Close a quota case on the namespace quota's used/hard rows (see the L2 quota reading); a missing Service is never a DNS failure. The quota rows close the case, they do not open it: first read the victim's endpoints or a connectivity probe on the victim's own Service. Scope the quota branch to the Service named by the complaint or the target of the failing call; missing Services that are not that victim are background. **No ResourceQuota object at all means the quota branch is excluded** — return to the symptom side and take the branch the healthy objects land on. When the pending/missing object is a PVC or a pod that needs one, read the namespace `resourcequotas` before concluding a selector/config class; a missing PVC with a storage quota used==hard is `namespace_storage_quota_exceeded`, and an absent PVC is never `pvc_selector_mismatch` (selector mismatch needs the PVC present). A `FailedCreate` about an object that is present in its own listing (or a pod that already exists) is setup history — read why the existing pod cannot proceed.\\n   - **Image pull**: read the failing stage in the message (registry lookup / manifest / token) and classify by that stage (see the L2 image-pull reading); mount/probe errors go to the matching config face.\\n   - **Everything healthy but probes fail**: go to the address layer.\\n4. **When the chain crosses services**, call `GetServiceDependencies` from the symptom side before any mechanism/config/code material — the symptom side is the **entry service** (for Boutique, `frontend`; not the suspect service); an anchor elsewhere is a guess. A null-instance / name-resolution error in a service log is a symptom of its downstream callee: read the callee's workload state; a 0-replica deployment is `deployment_zero_replicas`, not `service_dns_resolution_failure`.\\n5. **Close with all three:** the mechanism event; the events surface; the config the mechanism points at. When the config points at a named Secret (MySQL credentials/port), read the Secret itself (`GetResources(resource_type=secrets, name=<secret>)` / `DescribeResource(secret)`) — `GetAppYAML` is the reference, not the value evidence.\\n6. **Stop and submit:** once the mechanism is bound to an object and the three closure reads are done, submit. Rank 1 names the mechanism's owner, not the victim.\\n\\nThis wording also shows up on scheduling / startup failures — decide by what you find on the chain, not by the wording.\",\"score\":1}],\"note\":\"Exact title match: this section is the L3 playbook for this case (L3 is authoritative here); follow it. The `base` rulebook applies in addition; this exact section wins on conflict.\"}",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 2,
+      "action_type": "tool",
+      "action_name": "dlr_search_consensus",
+      "action_input": {
+        "question": "Partial Service Unreachability."
+      },
+      "observation": "{\"success\":true,\"namespace\":\"\",\"system\":\"boutique\",\"count\":5,\"results\":[{\"qid\":18,\"namespace\":\"kubernetes\",\"system\":\"shared\",\"text\":\"Connectivity evidence uses the port the Service own spec declares - read the Service object port; a remembered or guessed port proves nothing.\",\"question\":\"\",\"score\":0.6708},{\"qid\":13,\"namespace\":\"kubernetes\",\"system\":\"shared\",\"text\":\"L1 conflict resolution — 'Service abnormal restart.' makes L1 offer several candidate objects/surfaces (business vs deploy vs obs). Resolve which L1 object and surface apply: the restart symptom belongs to the service's deploy carrier; the OOM-vs-kill ambiguity is read from `pods.last_termination` (137 OOMKilled vs 143 SIGTERM); probe evidence is on `pods.events` plus `deployment.probes`; the mechanism narrative is on `obs.logs`. This entry resolves the L1 conflict only — it does not prescribe a walk order; follow the matched L3 section for order, otherwise let the first observation != expectation decide. Use the L1 read templates; do not bypass L1 with a namespace-wide data scan.\",\"question\":\"\",\"score\":0.6203},{\"qid\":16,\"namespace\":\"kubernetes\",\"system\":\"shared\",\"text\":\"Quota reading: close on the namespace resourcequota used/hard rows; an all-Normal event surface does not rule out a full quota, and used == hard alone is the mechanism. A Service that was never created kills its own name lookup - a missing Service object is never service_dns_resolution_failure; the quota is the cause.\",\"question\":\"\",\"score\":0.6084},{\"qid\":5,\"namespace\":\"kubernetes\",\"system\":\"shared\",\"text\":\"Reading a restarted container: its pod detail carries the last termination state — a reason and an exit code (e.g. OOMKilled 137 vs SIGTERM-by-kubelet 143) — read that field to classify why the container restarted before moving further down the chain.\",\"question\":\"\",\"score\":0.5854},{\"qid\":15,\"namespace\":\"kubernetes\",\"system\":\"shared\",\"text\":\"Image-pull reading by the failing stage in the message: the request never reaches the registry (lookup / dial / no such host) -> image_registry_dns_failure (a made-up hostname is still this class); the manifest request itself rejects (NotFound / manifest unknown; a mirror's bare 403 on the HEAD manifest of a bogus tag) -> incorrect_image_reference; the registry's token step rejects (failed to authorize: failed to fetch anonymous token, 401/403) -> missing_image_pull_secret. Read the stage, not the hostname or the bare status.\",\"question\":\"\",\"score\":0.5797}]}",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 3,
+      "action_type": "tool",
+      "action_name": "state_model_query",
+      "action_input": {
+        "question": "Partial Service Unreachability.",
+        "system": "boutique"
+      },
+      "observation": "{\"success\":true,\"confidence\":0.6752,\"data\":{\"objects\":[{\"id\":\"LOGICAL.boutique.currencyservice\",\"name\":\"currencyservice\",\"description\":\"Currency conversion — Node.js gRPC server (port 7000). Called by frontend and checkoutservice.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6752,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.currencyservice.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=currencyservice)\"},{\"id\":\"PHYSICAL.boutique.currencyservice.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=currencyservice) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]},{\"id\":\"LOGICAL.boutique.currencyservice.obs\",\"name\":\"currencyservice-obs\",\"description\":\"The observation signal set of currencyservice's deployment instances — anomaly alerts / metrics and the application log stream captured in the snapshot. Anchored by service name.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6459,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.currencyservice.telemetry\",\"kind\":\"telemetry\",\"s\":\"anomaly signals — self-describing alerts and, when the snapshot carries them, performance metric series (alerts are a symptom pointer: close on object-layer evidence)；read: GetAlerts()（按 <svc> 收窄阅读；告警是指针，证据回对象层闭环）\",\"read\":\"GetAlerts()（按 currencyservice 收窄阅读；告警是指针，证据回对象层闭环）\"},{\"id\":\"PHYSICAL.boutique.currencyservice.logs\",\"kind\":\"logs\",\"s\":\"application log stream of the service as captured in the snapshot；read: GetRecentLogs(service_name=<svc>) / GetErrorLogs(service_name=<svc>)\",\"read\":\"GetRecentLogs(service_name=currencyservice) / GetErrorLogs(service_name=currencyservice)\"}]},{\"id\":\"LOGICAL.boutique.recommendationservice.obs\",\"name\":\"recommendationservice-obs\",\"description\":\"The observation signal set of recommendationservice's deployment instances — anomaly alerts / metrics and the application log stream captured in the snapshot. Anchored by service name.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6407,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.recommendationservice.telemetry\",\"kind\":\"telemetry\",\"s\":\"anomaly signals — self-describing alerts and, when the snapshot carries them, performance metric series (alerts are a symptom pointer: close on object-layer evidence)；read: GetAlerts()（按 <svc> 收窄阅读；告警是指针，证据回对象层闭环）\",\"read\":\"GetAlerts()（按 recommendationservice 收窄阅读；告警是指针，证据回对象层闭环）\"},{\"id\":\"PHYSICAL.boutique.recommendationservice.logs\",\"kind\":\"logs\",\"s\":\"application log stream of the service as captured in the snapshot；read: GetRecentLogs(service_name=<svc>) / GetErrorLogs(service_name=<svc>)\",\"read\":\"GetRecentLogs(service_name=recommendationservice) / GetErrorLogs(service_name=recommendationservice)\"}]},{\"id\":\"LOGICAL.boutique.paymentservice\",\"name\":\"paymentservice\",\"description\":\"Payment charging — Node.js gRPC server (port 50051); charges credit cards at checkout. Called by checkoutservice.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.633,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.paymentservice.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=paymentservice)\"},{\"id\":\"PHYSICAL.boutique.paymentservice.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=paymentservice) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]},{\"id\":\"LOGICAL.boutique.shippingservice\",\"name\":\"shippingservice\",\"description\":\"Shipping quotes — Go gRPC server (port 50051). Called by frontend and checkoutservice.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6307,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.shippingservice.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=shippingservice)\"},{\"id\":\"PHYSICAL.boutique.shippingservice.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=shippingservice) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]}],\"surfaces\":[{\"id\":\"PHYSICAL.boutique.namespace.serviceaccounts\",\"name\":\"boutique namespace serviceaccounts\",\"owner\":\"LOGICAL.boutique.namespace\",\"owner_name\":\"boutique namespace\",\"resource\":\"serviceaccounts\",\"s\":\"service accounts referenced by workload specs — creation admission surface\",\"read\":\"GetResources(serviceaccounts, namespace=boutique)\",\"cardinality\":\"1:N\",\"attributes\":[{\"name\":\"serviceaccounts\",\"description\":\"existing service accounts; a spec referencing a missing one fails pod creation (FailedCreate: serviceaccount not found)\",\"public\":false}],\"score\":0.6677},{\"id\":\"PHYSICAL.boutique.currencyservice.deployment\",\"name\":\"currencyservice-deploy deployment\",\"owner\":\"LOGICAL.boutique.currencyservice.deploy\",\"owner_name\":\"currencyservice-deploy\",\"resource\":\"deployments\",\"s\":\"desired state of the service — replicas, pod template (image / probes / ports), service account and config references；read: GetAppYAML(app_name=<svc>) / GetResources(deployments, label_selector=app=<svc>)\",\"read\":\"GetAppYAML(app_name=currencyservice) / GetResources(deployments, label_selector=app=currencyservice)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"app_label\",\"description\":\"the identifying application label (app=currencyservice) shared by every surface of this service\",\"public\":true},{\"name\":\"replicas\",\"description\":\"desired vs ready replica count (AVAILABLE) — 0/1 means the service is drained; read from the deployments listing or the app YAML\",\"public\":false},{\"name\":\"probes\",\"description\":\"liveness / readiness probe configuration (protocol / port / timing / commands) — a probe that can never succeed restarts containers in a loop; read from the app YAML\",\"public\":false},{\"name\":\"env_addresses\",\"description\":\"downstream call addresses carried as environment variables (host:port of the services this one calls) — the addressing surface for call failures; read from the app YAML\",\"public\":false},{\"name\":\"config_refs\",\"description\":\"referenced objects — serviceAccountName, secrets / configmaps, PVC-PV claims, image reference; missing refs surface as pod events (FailedCreate / FailedMount / image-pull messages)\",\"public\":false}],\"score\":0.6622},{\"id\":\"PHYSICAL.boutique.recommendationservice.deployment\",\"name\":\"recommendationservice-deploy deployment\",\"owner\":\"LOGICAL.boutique.recommendationservice.deploy\",\"owner_name\":\"recommendationservice-deploy\",\"resource\":\"deployments\",\"s\":\"desired state of the service — replicas, pod template (image / probes / ports), service account and config references；read: GetAppYAML(app_name=<svc>) / GetResources(deployments, label_selector=app=<svc>)\",\"read\":\"GetAppYAML(app_name=recommendationservice) / GetResources(deployments, label_selector=app=recommendationservice)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"app_label\",\"description\":\"the identifying application label (app=recommendationservice) shared by every surface of this service\",\"public\":true},{\"name\":\"replicas\",\"description\":\"desired vs ready replica count (AVAILABLE) — 0/1 means the service is drained; read from the deployments listing or the app YAML\",\"public\":false},{\"name\":\"probes\",\"description\":\"liveness / readiness probe configuration (protocol / port / timing / commands) — a probe that can never succeed restarts containers in a loop; read from the app YAML\",\"public\":false},{\"name\":\"env_addresses\",\"description\":\"downstream call addresses carried as environment variables (host:port of the services this one calls) — the addressing surface for call failures; read from the app YAML\",\"public\":false},{\"name\":\"config_refs\",\"description\":\"referenced objects — serviceAccountName, secrets / configmaps, PVC-PV claims, image reference; missing refs surface as pod events (FailedCreate / FailedMount / image-pull messages)\",\"public\":false}],\"score\":0.6461},{\"id\":\"PHYSICAL.boutique.paymentservice.deployment\",\"name\":\"paymentservice-deploy deployment\",\"owner\":\"LOGICAL.boutique.paymentservice.deploy\",\"owner_name\":\"paymentservice-deploy\",\"resource\":\"deployments\",\"s\":\"desired state of the service — replicas, pod template (image / probes / ports), service account and config references；read: GetAppYAML(app_name=<svc>) / GetResources(deployments, label_selector=app=<svc>)\",\"read\":\"GetAppYAML(app_name=paymentservice) / GetResources(deployments, label_selector=app=paymentservice)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"app_label\",\"description\":\"the identifying application label (app=paymentservice) shared by every surface of this service\",\"public\":true},{\"name\":\"replicas\",\"description\":\"desired vs ready replica count (AVAILABLE) — 0/1 means the service is drained; read from the deployments listing or the app YAML\",\"public\":false},{\"name\":\"probes\",\"description\":\"liveness / readiness probe configuration (protocol / port / timing / commands) — a probe that can never succeed restarts containers in a loop; read from the app YAML\",\"public\":false},{\"name\":\"env_addresses\",\"description\":\"downstream call addresses carried as environment variables (host:port of the services this one calls) — the addressing surface for call failures; read from the app YAML\",\"public\":false},{\"name\":\"config_refs\",\"description\":\"referenced objects — serviceAccountName, secrets / configmaps, PVC-PV claims, image reference; missing refs surface as pod events (FailedCreate / FailedMount / image-pull messages)\",\"public\":false}],\"score\":0.6436},{\"id\":\"PHYSICAL.boutique.shippingservice.deployment\",\"name\":\"shippingservice-deploy deployment\",\"owner\":\"LOGICAL.boutique.shippingservice.deploy\",\"owner_name\":\"shippingservice-deploy\",\"resource\":\"deployments\",\"s\":\"desired state of the service — replicas, pod template (image / probes / ports), service account and config references；read: GetAppYAML(app_name=<svc>) / GetResources(deployments, label_selector=app=<svc>)\",\"read\":\"GetAppYAML(app_name=shippingservice) / GetResources(deployments, label_selector=app=shippingservice)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"app_label\",\"description\":\"the identifying application label (app=shippingservice) shared by every surface of this service\",\"public\":true},{\"name\":\"replicas\",\"description\":\"desired vs ready replica count (AVAILABLE) — 0/1 means the service is drained; read from the deployments listing or the app YAML\",\"public\":false},{\"name\":\"probes\",\"description\":\"liveness / readiness probe configuration (protocol / port / timing / commands) — a probe that can never succeed restarts containers in a loop; read from the app YAML\",\"public\":false},{\"name\":\"env_addresses\",\"description\":\"downstream call addresses carried as environment variables (host:port of the services this one calls) — the addressing surface for call failures; read from the app YAML\",\"public\":false},{\"name\":\"config_refs\",\"description\":\"referenced objects — serviceAccountName, secrets / configmaps, PVC-PV claims, image reference; missing refs surface as pod events (FailedCreate / FailedMount / image-pull messages)\",\"public\":false}],\"score\":0.6416}],\"relations\":[{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.currencyservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.currencyservice\",\"from_name\":\"frontend\",\"to_name\":\"currencyservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → currencyservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.5519},{\"id\":\"LOGICAL.boutique.currencyservice_TO_LOGICAL.boutique.currencyservice.deploy\",\"name\":\"Deployed as\",\"from\":\"LOGICAL.boutique.currencyservice\",\"to\":\"LOGICAL.boutique.currencyservice.deploy\",\"from_name\":\"currencyservice\",\"to_name\":\"currencyservice-deploy\",\"verb\":\"is deployed as\",\"reverse_verb\":\"deploys\",\"a_attribute\":\"app_label\",\"s\":\"currencyservice 由 currencyservice-deploy 部署载体运行 — the K8s carrier that realizes this service (Deployment / Pod / Endpoint instances); read the carrier's surfaces by app label.\",\"score\":0.5493},{\"id\":\"LOGICAL.boutique.checkoutservice_TO_LOGICAL.boutique.currencyservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.checkoutservice\",\"to\":\"LOGICAL.boutique.currencyservice\",\"from_name\":\"checkoutservice\",\"to_name\":\"currencyservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"checkoutservice → currencyservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see checkoutservice's env_addresses).\",\"score\":0.5445},{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.recommendationservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.recommendationservice\",\"from_name\":\"frontend\",\"to_name\":\"recommendationservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → recommendationservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.5356},{\"id\":\"LOGICAL.boutique.recommendationservice_TO_LOGICAL.boutique.recommendationservice.deploy\",\"name\":\"Deployed as\",\"from\":\"LOGICAL.boutique.recommendationservice\",\"to\":\"LOGICAL.boutique.recommendationservice.deploy\",\"from_name\":\"recommendationservice\",\"to_name\":\"recommendationservice-deploy\",\"verb\":\"is deployed as\",\"reverse_verb\":\"deploys\",\"a_attribute\":\"app_label\",\"s\":\"recommendationservice 由 recommendationservice-deploy 部署载体运行 — the K8s carrier that realizes this service (Deployment / Pod / Endpoint instances); read the carrier's surfaces by app label.\",\"score\":0.5281}]}}",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 4,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "frontend"
+      },
+      "observation": "\"{\\n  \\\"total_log_count\\\": 814,\\n  \\\"total_errors\\\": 2,\\n  \\\"total_error_ratio\\\": 0.0025,\\n  \\\"patterns\\\": [\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.0012,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"Failed to fetch the name of the cluster in which the pod is runningmetadata: GCE metadata \\\\\\\\\\\\\\\"instance/attributes/cluster-name\\\\\\\\\\\\\\\" not defined\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"error\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T07:59:32.62089575Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.0012,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"Failed to fetch the Zone of the node where the pod is scheduledmetadata: GCE metadata \\\\\\\\\\\\\\\"instance/zone\\\\\\\\\\\\\\\" not defined\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"error\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T07:59:32.71864979Z\\\\\\\"}\\\"\\n    }\\n  ]\\n}\"",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 5,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "pods",
+        "namespace": "boutique",
+        "output_wide": true
+      },
+      "observation": "NAME                                     READY   STATUS    RESTARTS   AGE   IP             NODE        NOMINATED NODE   READINESS GATES\nadservice-64ddc5c766-tl4cx               1/1     Running   0          94s   172.20.1.169   worker-01   <none>           <none>\ncartservice-79b49f5555-lxzh8             1/1     Running   0          94s   172.20.2.10    worker-02   <none>           <none>\ncheckoutservice-8445f8b6cb-5gxcs         1/1     Running   0          94s   172.20.1.170   worker-01   <none>           <none>\ncurrencyservice-75686c9564-skjh2         1/1     Running   0          94s   172.20.2.11    worker-02   <none>           <none>\nemailservice-c86b9b8f6-xs874             1/1     Running   0          92s   172.20.2.15    worker-02   <none>           <none>\nfrontend-657dd795f-g4z99                 1/1     Running   0          94s   172.20.1.171   worker-01   <none>           <none>\npaymentservice-78c5996648-bh8nb          1/1     Running   0          93s   172.20.2.12    worker-02   <none>           <none>\nproductcatalogservice-ddb46fc86-r5tpt    1/1     Running   0          93s   172.20.2.13    worker-02   <none>           <none>\nrecommendationservice-7bf5b7d9b8-pmbd7   1/1     Running   0          93s   172.20.1.172   worker-01   <none>           <none>\nredis-cart-6f966d9cc9-cdzkd              1/1     Running   0          93s   172.20.1.173   worker-01   <none>           <none>\nshippingservice-7ff54bf6b6-nm6zl         1/1     Running   0          92s   172.20.2.14    worker-02   <none>           <none>\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 6,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "services",
+        "namespace": "boutique",
+        "output_wide": true
+      },
+      "observation": "NAME                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR\nadservice               ClusterIP   10.68.136.239   <none>        9555/TCP       96s   app=adservice\ncartservice             ClusterIP   10.68.69.255    <none>        7070/TCP       96s   app=cartservice\ncheckoutservice         ClusterIP   10.68.43.30     <none>        5050/TCP       96s   app=checkoutservice\ncurrencyservice         ClusterIP   10.68.59.131    <none>        7000/TCP       96s   app=currencyservice\nfrontend                ClusterIP   10.68.86.101    <none>        80/TCP         96s   app=frontend\nfrontend-external       NodePort    10.68.68.18     <none>        80:30080/TCP   96s   app=frontend\npaymentservice          ClusterIP   10.68.40.112    <none>        50051/TCP      95s   app=paymentservice\nproductcatalogservice   ClusterIP   10.68.89.115    <none>        3550/TCP       95s   app=productcatalogservice\nrecommendationservice   ClusterIP   10.68.204.3     <none>        8080/TCP       95s   app=recommendationservice\nredis-cart              ClusterIP   10.68.179.185   <none>        6379/TCP       95s   app=redis-cart\nshippingservice         ClusterIP   10.68.134.92    <none>        50051/TCP      95s   app=shippingservice\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 7,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "endpoints",
+        "namespace": "boutique"
+      },
+      "observation": "NAME                    ENDPOINTS           AGE\nadservice               172.20.1.169:9555   110s\ncartservice             172.20.2.10:7070    110s\ncheckoutservice         172.20.1.170:5050   110s\ncurrencyservice         172.20.2.11:7000    110s\nfrontend                172.20.1.171:8080   110s\nfrontend-external       172.20.1.171:8080   110s\npaymentservice          172.20.2.12:50051   109s\nproductcatalogservice   172.20.2.13:3550    109s\nrecommendationservice   172.20.1.172:8080   109s\nredis-cart              172.20.1.173:6379   109s\nshippingservice         172.20.2.14:50051   109s\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 8,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "adservice",
+        "port": 9555,
+        "namespace": "boutique"
+      },
+      "observation": "adservice (172.20.1.169:9555) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 9,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "cartservice",
+        "port": 7070,
+        "namespace": "boutique"
+      },
+      "observation": "cartservice (172.20.2.10:7070) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 10,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "checkoutservice",
+        "port": 5050,
+        "namespace": "boutique"
+      },
+      "observation": "checkoutservice (172.20.1.170:5050) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 11,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "currencyservice",
+        "port": 7000,
+        "namespace": "boutique"
+      },
+      "observation": "currencyservice (172.20.2.11:7000) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 12,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "frontend",
+        "port": 80,
+        "namespace": "boutique"
+      },
+      "observation": "frontend (172.20.1.171:80) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 13,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "paymentservice",
+        "port": 50051,
+        "namespace": "boutique"
+      },
+      "observation": "paymentservice (172.20.2.12:50051) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 14,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "productcatalogservice",
+        "port": 3550,
+        "namespace": "boutique"
+      },
+      "observation": "productcatalogservice (172.20.2.13:3550) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 15,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "recommendationservice",
+        "port": 8080,
+        "namespace": "boutique"
+      },
+      "observation": "recommendationservice (172.20.1.172:8080) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 16,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "redis-cart",
+        "port": 6379,
+        "namespace": "boutique"
+      },
+      "observation": "redis-cart (172.20.1.173:6379) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 17,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "shippingservice",
+        "port": 50051,
+        "namespace": "boutique"
+      },
+      "observation": "shippingservice (172.20.2.14:50051) open\nConnection Succeeded",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 18,
+      "action_type": "tool",
+      "action_name": "state_model_query",
+      "action_input": {
+        "question": "frontend address env var downstream service call unreachable",
+        "system": "boutique"
+      },
+      "observation": "{\"success\":true,\"confidence\":0.7411,\"data\":{\"objects\":[{\"id\":\"LOGICAL.boutique.frontend.obs\",\"name\":\"frontend-obs\",\"description\":\"The observation signal set of frontend's deployment instances — anomaly alerts / metrics and the application log stream captured in the snapshot. Anchored by service name.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.719,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.frontend.telemetry\",\"kind\":\"telemetry\",\"s\":\"anomaly signals — self-describing alerts and, when the snapshot carries them, performance metric series (alerts are a symptom pointer: close on object-layer evidence)；read: GetAlerts()（按 <svc> 收窄阅读；告警是指针，证据回对象层闭环）\",\"read\":\"GetAlerts()（按 frontend 收窄阅读；告警是指针，证据回对象层闭环）\"},{\"id\":\"PHYSICAL.boutique.frontend.logs\",\"kind\":\"logs\",\"s\":\"application log stream of the service as captured in the snapshot；read: GetRecentLogs(service_name=<svc>) / GetErrorLogs(service_name=<svc>)\",\"read\":\"GetRecentLogs(service_name=frontend) / GetErrorLogs(service_name=frontend)\"}]},{\"id\":\"LOGICAL.boutique.currencyservice\",\"name\":\"currencyservice\",\"description\":\"Currency conversion — Node.js gRPC server (port 7000). Called by frontend and checkoutservice.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.7042,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.currencyservice.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=currencyservice)\"},{\"id\":\"PHYSICAL.boutique.currencyservice.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=currencyservice) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]},{\"id\":\"LOGICAL.boutique.frontend\",\"name\":\"frontend\",\"description\":\"Web frontend and entry point of Online Boutique — a Go HTTP server (port 8080) that renders the shop and fans out to all shopping services (ad, cart, checkout, currency, product, recommendation, shipping). Every user request enters here (Upstream: user traffic).\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.686,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.frontend.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=frontend)\"},{\"id\":\"PHYSICAL.boutique.frontend.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=frontend) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]},{\"id\":\"LOGICAL.boutique.recommendationservice.obs\",\"name\":\"recommendationservice-obs\",\"description\":\"The observation signal set of recommendationservice's deployment instances — anomaly alerts / metrics and the application log stream captured in the snapshot. Anchored by service name.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6489,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.recommendationservice.telemetry\",\"kind\":\"telemetry\",\"s\":\"anomaly signals — self-describing alerts and, when the snapshot carries them, performance metric series (alerts are a symptom pointer: close on object-layer evidence)；read: GetAlerts()（按 <svc> 收窄阅读；告警是指针，证据回对象层闭环）\",\"read\":\"GetAlerts()（按 recommendationservice 收窄阅读；告警是指针，证据回对象层闭环）\"},{\"id\":\"PHYSICAL.boutique.recommendationservice.logs\",\"kind\":\"logs\",\"s\":\"application log stream of the service as captured in the snapshot；read: GetRecentLogs(service_name=<svc>) / GetErrorLogs(service_name=<svc>)\",\"read\":\"GetRecentLogs(service_name=recommendationservice) / GetErrorLogs(service_name=recommendationservice)\"}]},{\"id\":\"LOGICAL.boutique.shippingservice\",\"name\":\"shippingservice\",\"description\":\"Shipping quotes — Go gRPC server (port 50051). Called by frontend and checkoutservice.\",\"lifecycle\":{},\"capabilities\":[],\"public_attributes\":[],\"score\":0.6474,\"surfaces\":[{\"id\":\"PHYSICAL.boutique.shippingservice.deps\",\"kind\":\"deps\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=shippingservice)\"},{\"id\":\"PHYSICAL.boutique.shippingservice.code\",\"kind\":\"code\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=shippingservice) → GetSourceCode(app_name=…, file_path=<命中项>)\"}]}],\"surfaces\":[{\"id\":\"PHYSICAL.boutique.frontend.service_endpoints\",\"name\":\"frontend-deploy service_endpoints\",\"owner\":\"LOGICAL.boutique.frontend.deploy\",\"owner_name\":\"frontend-deploy\",\"resource\":\"services + endpoints\",\"s\":\"reachability as seen by callers — the Service object and its endpoint binding result；read: GetResources(services, name=<svc>)（+ GetResources(endpoints, name=<svc>) 对照）\",\"read\":\"GetResources(services, name=frontend)（+ GetResources(endpoints, name=frontend) 对照）\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"cluster_ip_ports\",\"description\":\"ClusterIP and port mapping (port → targetPort → protocol) — a wrong mapping leaves callers with connection failures; read from the services listing / service detail\",\"public\":false},{\"name\":\"selector_match\",\"description\":\"label selector → matched pods; a selector matching nothing leaves the endpoints empty\",\"public\":false},{\"name\":\"endpoints_binding\",\"description\":\"ready addresses bound to the service (<none> = no serving pod) — the surface behind caller-side 'connection refused' logs; read from the endpoints object\",\"public\":false}],\"score\":0.7411},{\"id\":\"PHYSICAL.boutique.frontend.deps\",\"name\":\"frontend deps\",\"owner\":\"LOGICAL.boutique.frontend\",\"owner_name\":\"frontend\",\"resource\":\"service dependency graph\",\"s\":\"the call relationships of this service as captured in the snapshot — upstream (called by) and downstream (calls)；read: GetServiceDependencies(service_name=<svc>)\",\"read\":\"GetServiceDependencies(service_name=frontend)\",\"cardinality\":\"1:N\",\"attributes\":[{\"name\":\"upstream\",\"description\":\"who calls this service — the symptom usually enters from here; read from the dependency graph\",\"public\":false},{\"name\":\"downstream\",\"description\":\"services this one calls — call failures originate on these edges; read from the dependency graph\",\"public\":false}],\"score\":0.7382},{\"id\":\"PHYSICAL.boutique.frontend.logs\",\"name\":\"frontend-obs logs\",\"owner\":\"LOGICAL.boutique.frontend.obs\",\"owner_name\":\"frontend-obs\",\"resource\":\"logs\",\"s\":\"application log stream of the service as captured in the snapshot；read: GetRecentLogs(service_name=<svc>) / GetErrorLogs(service_name=<svc>)\",\"read\":\"GetRecentLogs(service_name=frontend) / GetErrorLogs(service_name=frontend)\",\"cardinality\":\"1:N\",\"attributes\":[{\"name\":\"recent_logs\",\"description\":\"recent log lines of frontend — routine and abnormal messages; read with GetRecentLogs(service_name=frontend)\",\"public\":false},{\"name\":\"error_logs\",\"description\":\"error-level log lines — connection failures, panics, gRPC/HTTP exceptions, business errors; the causal narrative surface; read with GetErrorLogs\",\"public\":false}],\"score\":0.7344},{\"id\":\"PHYSICAL.boutique.frontend.deployment\",\"name\":\"frontend-deploy deployment\",\"owner\":\"LOGICAL.boutique.frontend.deploy\",\"owner_name\":\"frontend-deploy\",\"resource\":\"deployments\",\"s\":\"desired state of the service — replicas, pod template (image / probes / ports), service account and config references；read: GetAppYAML(app_name=<svc>) / GetResources(deployments, label_selector=app=<svc>)\",\"read\":\"GetAppYAML(app_name=frontend) / GetResources(deployments, label_selector=app=frontend)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"app_label\",\"description\":\"the identifying application label (app=frontend) shared by every surface of this service\",\"public\":true},{\"name\":\"replicas\",\"description\":\"desired vs ready replica count (AVAILABLE) — 0/1 means the service is drained; read from the deployments listing or the app YAML\",\"public\":false},{\"name\":\"probes\",\"description\":\"liveness / readiness probe configuration (protocol / port / timing / commands) — a probe that can never succeed restarts containers in a loop; read from the app YAML\",\"public\":false},{\"name\":\"env_addresses\",\"description\":\"downstream call addresses carried as environment variables (host:port of the services this one calls) — the addressing surface for call failures; read from the app YAML\",\"public\":false},{\"name\":\"config_refs\",\"description\":\"referenced objects — serviceAccountName, secrets / configmaps, PVC-PV claims, image reference; missing refs surface as pod events (FailedCreate / FailedMount / image-pull messages)\",\"public\":false}],\"score\":0.7235},{\"id\":\"PHYSICAL.boutique.frontend.code\",\"name\":\"frontend code\",\"owner\":\"LOGICAL.boutique.frontend\",\"owner_name\":\"frontend\",\"resource\":\"code artifact\",\"s\":\"trimmed service sources shipped with the snapshot — the source-defect surface (error message → file / function → code evidence)；read: ListCodeFiles(app_name=<svc>) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"read\":\"ListCodeFiles(app_name=frontend) → GetSourceCode(app_name=…, file_path=<命中项>)\",\"cardinality\":\"1:1\",\"attributes\":[{\"name\":\"source_files\",\"description\":\"recorded source files of frontend — list with ListCodeFiles(app_name=frontend)\",\"public\":false},{\"name\":\"source_code\",\"description\":\"file contents — locate the defect anchor (wrong argument order / wrong return / busy loop / artificial delay / missing parameter); read with GetSourceCode\",\"public\":false}],\"score\":0.6978}],\"relations\":[{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.recommendationservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.recommendationservice\",\"from_name\":\"frontend\",\"to_name\":\"recommendationservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → recommendationservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.6261},{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.currencyservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.currencyservice\",\"from_name\":\"frontend\",\"to_name\":\"currencyservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → currencyservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.6227},{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.checkoutservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.checkoutservice\",\"from_name\":\"frontend\",\"to_name\":\"checkoutservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → checkoutservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.6157},{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.productcatalogservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.productcatalogservice\",\"from_name\":\"frontend\",\"to_name\":\"productcatalogservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → productcatalogservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.5917},{\"id\":\"LOGICAL.boutique.frontend_TO_LOGICAL.boutique.shippingservice\",\"name\":\"Calls\",\"from\":\"LOGICAL.boutique.frontend\",\"to\":\"LOGICAL.boutique.shippingservice\",\"from_name\":\"frontend\",\"to_name\":\"shippingservice\",\"verb\":\"calls\",\"reverse_verb\":\"called by\",\"a_attribute\":\"app_label\",\"s\":\"frontend → shippingservice — call edge of the boutique topology (from the snapshot's service dependency graph); address carried in env/DNS (see frontend's env_addresses).\",\"score\":0.5753}]}}",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 19,
+      "action_type": "tool",
+      "action_name": "GetServiceDependencies",
+      "action_input": {
+        "service_name": "frontend"
+      },
+      "observation": "[Service]: frontend (Entrypoint)\n[Upstream (Called By)]: (User Traffic)\n[Downstream (Calls)]:\nfrontend\n├── adservice\n├── recommendationservice\n│   └── productcatalogservice\n├── productcatalogservice\n├── checkoutservice\n│   ├── productcatalogservice\n│   ├── shippingservice\n│   ├── currencyservice\n│   ├── paymentservice\n│   ├── emailservice\n│   └── cartservice\n│       └── redis-cart  <-- (Database)\n├── shippingservice\n├── cartservice\n│   └── redis-cart      <-- (Database)\n└── currencyservice",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 20,
+      "action_type": "tool",
+      "action_name": "GetAlerts",
+      "action_input": {},
+      "observation": "No active metric anomalies detected at this time.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 21,
+      "action_type": "tool",
+      "action_name": "GetAppYAML",
+      "action_input": {
+        "app_name": "frontend"
+      },
+      "observation": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frontend\n  namespace: boutique\n  labels:\n    app: frontend\nspec:\n  selector:\n    matchLabels:\n      app: frontend\n  template:\n    metadata:\n      labels:\n        app: frontend\n      annotations:\n        sidecar.istio.io/rewriteAppHTTPProbers: \"true\"\n    spec:\n      serviceAccountName: frontend\n      securityContext:\n        fsGroup: 1000\n        runAsGroup: 1000\n        runAsNonRoot: true\n        runAsUser: 1000\n      containers:\n        - name: server\n          securityContext:\n            allowPrivilegeEscalation: false\n            capabilities:\n              drop:\n                - ALL\n            privileged: false\n            readOnlyRootFilesystem: true\n          image: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend:v0.10.3\n          ports:\n          - containerPort: 8080\n          readinessProbe:\n            initialDelaySeconds: 5\n            httpGet:\n              path: \"/_healthz\"\n              port: 8080\n              httpHeaders:\n              - name: \"Cookie\"\n                value: \"shop_session-id=x-readiness-probe\"\n          livenessProbe:\n            initialDelaySeconds: 5\n            httpGet:\n              path: \"/_healthz\"\n              port: 8080\n              httpHeaders:\n              - name: \"Cookie\"\n                value: \"shop_session-id=x-liveness-probe\"\n          env:\n          - name: PORT\n            value: \"8080\"\n          - name: PRODUCT_CATALOG_SERVICE_ADDR\n            value: \"productcatalogservice:3550\"\n          - name: CURRENCY_SERVICE_ADDR\n            value: \"currencyservice:7000\"\n          - name: CART_SERVICE_ADDR\n            value: \"cartservice:7070\"\n          - name: RECOMMENDATION_SERVICE_ADDR\n            value: \"recommendationservice:8080\"\n          - name: SHIPPING_SERVICE_ADDR\n            value: \"shippingservice:50051\"\n          - name: CHECKOUT_SERVICE_ADDR\n            value: \"checkoutservice:5050\"\n          - name: AD_SERVICE_ADDR\n            value: \"adservice:9555\"\n          - name: SHOPPING_ASSISTANT_SERVICE_ADDR\n            value: \"shoppingassistantservice:80\"\n          # # ENV_PLATFORM: One of: local, gcp, aws, azure, onprem, alibaba\n          # # When not set, defaults to \"local\" unless running in GKE, otherwies auto-sets to gcp\n          # - name: ENV_PLATFORM\n          #   value: \"aws\"\n          - name: ENABLE_PROFILER\n            value: \"0\"\n          # - name: CYMBAL_BRANDING\n          #   value: \"true\"\n          # - name: ENABLE_ASSISTANT\n          #   value: \"true\"\n          # - name: FRONTEND_MESSAGE\n          #   value: \"Replace this with a message you want to display on all pages.\"\n          # As part of an optional Google Cloud demo, you can run an optional microservice called the \"packaging service\".\n          # - name: PACKAGING_SERVICE_URL\n          #   value: \"\" # This value would look like \"http://123.123.123\"\n          resources:\n            requests:\n              cpu: 100m\n              memory: 64Mi\n            limits:\n              cpu: 200m\n              memory: 128Mi\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: frontend\n  namespace: boutique\n  labels:\n    app: frontend\nspec:\n  type: ClusterIP\n  selector:\n    app: frontend\n  ports:\n  - name: http\n    port: 80\n    targetPort: 8080\n\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: frontend\n  namespace: boutique\n\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: frontend-external\n  namespace: boutique\n  labels:\n    app: frontend\nspec:\n  type: NodePort  # 核心修改：将 LoadBalancer 改为 NodePort\n  selector:\n    app: frontend\n  ports:\n  - name: http\n    port: 80  # Service 暴露的集群内部端口（ClusterIP:80）\n    targetPort: 8080  # 后端 Pod 的实际监听端口\n    nodePort: 30080  # 可选：指定节点端口（必须在 30000-32767 范围内），不指定则系统自动分配 30080",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 22,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "services",
+        "namespace": "boutique",
+        "name": "frontend"
+      },
+      "observation": "NAME       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE\nfrontend   ClusterIP   10.68.86.101   <none>        80/TCP    97s\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 23,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "checkoutservice"
+      },
+      "observation": "\"{\\n  \\\"total_log_count\\\": 25,\\n  \\\"total_errors\\\": 7,\\n  \\\"total_error_ratio\\\": 0.28,\\n  \\\"patterns\\\": [\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"ewheeler@example.org\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:27.344204599Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"ytaylor@example.org\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:33.577312748Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"olsoncrystal@example.org\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:39.082743072Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"xphillips@example.net\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:41.3180797Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"conleychristopher@example.org\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:44.768435494Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"matthew13@example.com\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:53.113973154Z\\\\\\\"}\\\"\\n    },\\n    {\\n      \\\"count\\\": 1,\\n      \\\"ratio\\\": 0.04,\\n      \\\"sample\\\": \\\"{\\\\\\\"message\\\\\\\":\\\\\\\"failed to send order confirmation to \\\\\\\\\\\\\\\"susan82@example.com\\\\\\\\\\\\\\\": rpc error: code = Unavailable desc = connection error: desc = \\\\\\\\\\\\\\\"transport: Error while dialing: dial tcp: lookup emailservice on 169.254.20.10:53: no such host\\\\\\\\\\\\\\\"\\\\\\\",\\\\\\\"severity\\\\\\\":\\\\\\\"warning\\\\\\\",\\\\\\\"timestamp\\\\\\\":\\\\\\\"2025-11-29T08:00:54.275671679Z\\\\\\\"}\\\"\\n    }\\n  ]\\n}\"",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 24,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "cartservice"
+      },
+      "observation": "No error logs found for cartservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 25,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "productcatalogservice"
+      },
+      "observation": "No error logs found for productcatalogservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 26,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "currencyservice"
+      },
+      "observation": "No error logs found for currencyservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 27,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "recommendationservice"
+      },
+      "observation": "No error logs found for recommendationservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 28,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "shippingservice"
+      },
+      "observation": "No error logs found for shippingservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 29,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "adservice"
+      },
+      "observation": "No error logs found for adservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 30,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "emailservice"
+      },
+      "observation": "No error logs found for emailservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 31,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "paymentservice"
+      },
+      "observation": "No error logs found for paymentservice in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 32,
+      "action_type": "tool",
+      "action_name": "GetErrorLogs",
+      "action_input": {
+        "namespace": "boutique",
+        "service_name": "redis-cart"
+      },
+      "observation": "No error logs found for redis-cart in boutique namespace.",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 33,
+      "action_type": "tool",
+      "action_name": "CheckServiceConnectivity",
+      "action_input": {
+        "service_name": "emailservice",
+        "port": 5000,
+        "namespace": "boutique"
+      },
+      "observation": "Connection Failed",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 34,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "services",
+        "namespace": "boutique",
+        "name": "emailservice"
+      },
+      "observation": "Error from server (NotFound): services \"emailservice\" not found\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 35,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "endpoints",
+        "namespace": "boutique",
+        "name": "emailservice"
+      },
+      "observation": "Error from server (NotFound): endpoints \"emailservice\" not found in namespace \"boutique\"",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 36,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "resourcequotas",
+        "namespace": "boutique"
+      },
+      "observation": "NAME                  AGE    REQUEST           LIMIT\nservice-count-quota   112s   services: 11/11   \n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 37,
+      "action_type": "tool",
+      "action_name": "GetResources",
+      "action_input": {
+        "resource_type": "events",
+        "namespace": "boutique"
+      },
+      "observation": "2m          Normal    Pulled              pod/paymentservice-78c5996648-bh8nb           Container image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/paymentservice:v0.10.3\" already present on machine\n2m          Normal    Created             pod/checkoutservice-8445f8b6cb-5gxcs          Created container server\n2m          Normal    Started             pod/currencyservice-75686c9564-skjh2          Started container server\n2m          Normal    Created             pod/currencyservice-75686c9564-skjh2          Created container server\n119s        Normal    Started             pod/shippingservice-7ff54bf6b6-nm6zl          Started container server\n119s        Normal    Pulled              pod/emailservice-c86b9b8f6-xs874              Container image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/emailservice:v0.10.3\" already present on machine\n119s        Normal    Created             pod/emailservice-c86b9b8f6-xs874              Created container server\n119s        Normal    Created             pod/shippingservice-7ff54bf6b6-nm6zl          Created container server\n119s        Normal    Pulled              pod/shippingservice-7ff54bf6b6-nm6zl          Container image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/shippingservice:v0.10.3\" already present on machine\n119s        Normal    Started             pod/emailservice-c86b9b8f6-xs874              Started container server\n119s        Normal    SuccessfulCreate    replicaset/shippingservice-7ff54bf6b6         Created pod: shippingservice-7ff54bf6b6-nm6zl\n119s        Normal    Pulled              pod/recommendationservice-7bf5b7d9b8-pmbd7    Container image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/recommendationservice:v0.10.3\" already present on machine\n119s        Normal    Created             pod/recommendationservice-7bf5b7d9b8-pmbd7    Created container server\n119s        Normal    ScalingReplicaSet   deployment/emailservice                       Scaled up replica set emailservice-c86b9b8f6 to 1\n119s        Normal    Started             pod/recommendationservice-7bf5b7d9b8-pmbd7    Started container server\n119s        Normal    Started             pod/redis-cart-6f966d9cc9-cdzkd               Started container redis\n119s        Normal    Created             pod/redis-cart-6f966d9cc9-cdzkd               Created container redis\n119s        Normal    Pulled              pod/redis-cart-6f966d9cc9-cdzkd               Container image \"redis:alpine\" already present on machine\n119s        Normal    Started             pod/productcatalogservice-ddb46fc86-r5tpt     Started container server\n119s        Normal    SuccessfulCreate    replicaset/emailservice-c86b9b8f6             Created pod: emailservice-c86b9b8f6-xs874\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 38,
+      "action_type": "tool",
+      "action_name": "DescribeResource",
+      "action_input": {
+        "resource_type": "resourcequota",
+        "name": "service-count-quota",
+        "namespace": "boutique"
+      },
+      "observation": "Name:       service-count-quota\nNamespace:  boutique\nResource    Used  Hard\n--------    ----  ----\nservices    11    11\n",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 39,
+      "action_type": "tool",
+      "action_name": "GetAppYAML",
+      "action_input": {
+        "app_name": "emailservice"
+      },
+      "observation": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: emailservice\n  namespace: boutique\n  labels:\n    app: emailservice\nspec:\n  selector:\n    matchLabels:\n      app: emailservice\n  template:\n    metadata:\n      labels:\n        app: emailservice\n    spec:\n      serviceAccountName: emailservice\n      terminationGracePeriodSeconds: 5\n      securityContext:\n        fsGroup: 1000\n        runAsGroup: 1000\n        runAsNonRoot: true\n        runAsUser: 1000\n      containers:\n      - name: server\n        securityContext:\n          allowPrivilegeEscalation: false\n          capabilities:\n            drop:\n              - ALL\n          privileged: false\n          readOnlyRootFilesystem: true\n        image: us-central1-docker.pkg.dev/google-samples/microservices-demo/emailservice:v0.10.3\n        ports:\n        - containerPort: 8080\n        env:\n        - name: PORT\n          value: \"8080\"\n        - name: DISABLE_PROFILER\n          value: \"1\"\n        readinessProbe:\n          initialDelaySeconds: 5\n          grpc:\n            port: 8080\n        livenessProbe:\n          initialDelaySeconds: 5\n          grpc:\n            port: 8080\n        resources:\n          requests:\n            cpu: 100m\n            memory: 64Mi\n          limits:\n            cpu: 200m\n            memory: 128Mi\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: emailservice\n  namespace: boutique\n  labels:\n    app: emailservice\nspec:\n  type: ClusterIP\n  selector:\n    app: emailservice\n  ports:\n  - name: grpc\n    port: 5000\n    targetPort: 8080\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: emailservice\n  namespace: boutique",
+      "error": null,
+      "final_answer": null
+    },
+    {
+      "step_id": 40,
+      "action_type": "tool",
+      "action_name": "GetAppYAML",
+      "action_input": {
+        "app_name": "checkoutservice"
+      },
+      "observation": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: checkoutservice\n  namespace: boutique\n  labels:\n    app: checkoutservice\nspec:\n  selector:\n    matchLabels:\n      app: checkoutservice\n  template:\n    metadata:\n      labels:\n        app: checkoutservice\n    spec:\n      serviceAccountName: checkoutservice\n      securityContext:\n        fsGroup: 1000\n        runAsGroup: 1000\n        runAsNonRoot: true\n        runAsUser: 1000\n      containers:\n        - name: server\n          securityContext:\n            allowPrivilegeEscalation: false\n            capabilities:\n              drop:\n                - ALL\n            privileged: false\n            readOnlyRootFilesystem: true\n          image: us-central1-docker.pkg.dev/google-samples/microservices-demo/checkoutservice:v0.10.3\n          ports:\n          - containerPort: 5050\n          readinessProbe:\n            initialDelaySeconds: 5\n            grpc:\n              port: 5050\n          livenessProbe:\n            initialDelaySeconds: 5\n            grpc:\n              port: 5050\n          env:\n          - name: PORT\n            value: \"5050\"\n          - name: PRODUCT_CATALOG_SERVICE_ADDR\n            value: \"productcatalogservice:3550\"\n          - name: SHIPPING_SERVICE_ADDR\n            value: \"shippingservice:50051\"\n          - name: PAYMENT_SERVICE_ADDR\n            value: \"paymentservice:50051\"\n          - name: EMAIL_SERVICE_ADDR\n            value: \"emailservice:5000\"\n          - name: CURRENCY_SERVICE_ADDR\n            value: \"currencyservice:7000\"\n          - name: CART_SERVICE_ADDR\n            value: \"cartservice:7070\"\n          resources:\n            requests:\n              cpu: 100m\n              memory: 64Mi\n            limits:\n              cpu: 200m\n              memory: 128Mi\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: checkoutservice\n  namespace: boutique\n  labels:\n    app: checkoutservice\nspec:\n  type: ClusterIP\n  selector:\n    app: checkoutservice\n  ports:\n  - name: grpc\n    port: 5050\n    targetPort: 5050\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: checkoutservice\n  namespace: boutique\n\n",
+      "error": null,
+      "final_answer": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/37,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,namespace/boutique,namespace_pod_quota_exceeded,namespace/boutique,namespace_pod_quota_exceeded,
+boutique/service/37,1.0,1.0,1.0,1.0,1.0,0.0,0.25,21.0,0.0,0.0,app/redis-cart,service_selector_mismatch,app/redis-cart,service_selector_mismatch,
+boutique/startup/37,1.0,1.0,1.0,1.0,1.0,1.0,0.23076923076923078,14.0,0.0,0.0,app/checkoutservice,incorrect_image_reference,app/checkoutservice,incorrect_image_reference,
+trainticket/performance/37,1.0,1.0,1.0,1.0,1.0,1.0,0.23076923076923078,14.0,0.0,0.0,app/ts-food-service,pod_network_delay,app/ts-food-service,pod_network_delay,
+trainticket/runtime/37,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/ts-delivery-service,mysql_invalid_credentials,app/ts-delivery-service,mysql_invalid_credentials,

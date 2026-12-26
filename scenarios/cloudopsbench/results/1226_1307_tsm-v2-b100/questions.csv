@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/50,1.0,1.0,1.0,1.0,1.0,1.0,0.4117647058823529,18.0,0.0,0.0,namespace/boutique,namespace_service_quota_exceeded,namespace/boutique,namespace_service_quota_exceeded,
+boutique/codedefect/50,1.0,1.0,1.0,1.0,1.0,1.0,0.16129032258064516,32.0,0.0,0.0,app/frontend,code_missing_parameter,app/frontend,code_missing_parameter,
+boutique/scheduling/14,1.0,1.0,1.0,1.0,1.0,1.0,0.21428571428571427,15.0,0.0,0.0,app/paymentservice,node_cordon_mismatch,app/paymentservice,node_cordon_mismatch,
+boutique/startup/50,1.0,1.0,1.0,1.0,1.0,1.0,0.2,16.0,0.0,0.0,app/shippingservice,missing_image_pull_secret,app/shippingservice,missing_image_pull_secret,
+trainticket/runtime/50,1.0,1.0,1.0,1.0,1.0,1.0,0.3125,17.0,0.0,0.0,app/ts-ticket-office-service,mysql_invalid_credentials,app/ts-ticket-office-service,mysql_invalid_credentials,

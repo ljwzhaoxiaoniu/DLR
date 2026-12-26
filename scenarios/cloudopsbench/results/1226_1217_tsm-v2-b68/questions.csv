@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/35,1.0,1.0,1.0,1.0,1.0,1.0,0.2727272727272727,12.0,0.0,0.0,app/frontend,code_busy_loop,app/frontend,code_busy_loop,
+boutique/performance/8,1.0,1.0,1.0,1.0,1.0,1.0,0.38461538461538464,14.0,0.0,0.0,app/productcatalogservice,pod_cpu_overload,app/productcatalogservice,pod_cpu_overload,
+boutique/scheduling/124,1.0,1.0,1.0,1.0,1.0,1.0,0.23076923076923078,14.0,0.0,0.0,app/emailservice,pod_anti_affinity_conflict,app/emailservice,pod_anti_affinity_conflict,
+trainticket/runtime/35,1.0,1.0,1.0,1.0,1.0,1.0,0.3333333333333333,16.0,0.0,0.0,app/ts-config-service,mysql_invalid_credentials,app/ts-config-service,mysql_invalid_credentials,
+trainticket/service/34,1.0,1.0,1.0,1.0,1.0,1.0,0.23529411764705882,18.0,0.0,0.0,app/ts-station-service,service_dns_resolution_failure,app/ts-station-service,service_dns_resolution_failure,

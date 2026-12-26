@@ -60,13 +60,14 @@ The state profile (the unified template's state PE) = **3 tools** (`state_model_
 
 ## 3. Application results (this scenario's model)
 
-> Data as of the archived **190 formal rounds** (`tsm-v1-*`; superseded development rounds pruned 2026-12-21); calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
+> Data caliber: **unified-build (`dlr-v2` state PE) single round over 754 cases + a second pass on 13 questions after the SOP scheduling-branch revision (+7 regression anchors, +6-question closure pass)**, per-case latest; the pre-migration archived 190 rounds (`tsm-v1-*`) remain as reference. Calibers = upstream scorer output, dedupe-take-latest (see [DETAIL.md](DETAIL.md) / `results/STATS.md`).
 
-- **Coverage 754/754 (100%)**; **JRA 753/754 (99.87%)** · CA 753 · FA 754 · **ECR 740/754 (98.1%)**;
-- Process scores (means): **MC 0.996 · EOC 0.980 · ECR 0.981** · steps 16.1 · invalid 0.8%;
-- **All twelve families covered** (12/12 run), **11 of them fully JRA**: boutique/{admission, codedefect, infrastructure, performance, runtime, scheduling, service, startup} · train-ticket/{runtime, service, startup}; train-ticket/performance keeps 1 case **recorded** under "touching the limit counts";
-- Compared against: the best of the benchmark's 10 published bare models (weighted 550/204) — CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382; industry Train-Ticket full-set 82.8% JRA — this scenario's **753/754** sits above the field; the remaining 1 (ttperf34) are recorded, not chased;
-- Per-case archives: [DETAIL.md](DETAIL.md) (the ledger) + `DETAIL/<family>.md` (per-case check lists + evidence text) + `results/<round>/` (questions.csv + traces/).
+- **Coverage 754/754 (100%)**; **JRA 744/754 (98.67%)** · CA 747 · FA 745 · **ECR-closed 734/754 (97.35%)** (pre-migration archive: JRA 753/754 · CA 753 · FA 754 · ECR 740);
+- Process scores (means): **MC 0.9912 · EOC 0.9650 · ECR 0.9735** · EE 0.2974 · steps 16.1 · invalid 0.13%;
+- Unified-build single-round raw result: JRA 731/754 (CA 747 · FA 732 · ECR-closed 733; MC 0.9909 / EOC 0.9647 / ECR 0.9721); after the SOP revision (§Pending scheduling classification + closure clause) and a second pass on the 13 failures (+7 regression anchors, zero regression) → **744/754**;
+- 10 non-JRA cases remain: 3 `unparsed_final_answer` (service/1 and scheduling/138 had correct content but invalid JSON escapes; scheduling/40 ended without a JSON block), performance 14/15/16 + ttperf34 (known archived miss), startup/47, service/6, codedefect/48;
+- Compared against: the best of the benchmark's 10 published bare models (weighted 550/204) — CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382; industry Train-Ticket full-set 82.8% JRA — this scenario's **744/754** is still above the field;
+- Per-case archives: [DETAIL.md](DETAIL.md) (the ledger) + `DETAIL/<family>.md` (per-case check lists + evidence text) + `results/<round>/` (questions.csv + traces/); **complete trace bundle**: `results/cob_unified_traces.tar.gz` (three-level knowledge snapshot + 152 single-round batches + 5 fix batches raw/grade details + `final_ledger.csv`).
 
 ## 4. Workflow (how this benchmark is run)
 
@@ -100,14 +101,14 @@ Two-way concurrency (memory-bound): set `COB_MCP_PORT=8001 CLOUDOPSBENCH_MCP_POR
 
 ## 5. Measured results
 
-> Same source as §3 (dedupe-take-latest · 190 formal rounds archived); details in `results/STATS.md`.
+> Same source as §3 (unified build + SOP re-runs, dedupe-take-latest); details in `results/STATS.md`.
 
 | Metric | Value |
 |---|---|
-| tokens mean / median | 241,049 / 145,925 (caliber = input+cache_read+cache_write+output; cache reads 74%) |
+| tokens mean / median | 227,355 / 183,699 (caliber = input+cache_read+cache_write+output; cache reads 73%) |
 | steps mean | 16.1 |
-| RAR (repeated-call rate) / invalid | 0.13% / 0.8% |
-| EE (evidence efficiency) | 0.283 (the "walk the chain, satisfy the process scores" argument paid off from the first case; EE is observational only) |
+| RAR (repeated-call rate) / invalid | 0% / 0.13% |
+| EE (evidence efficiency) | 0.2974 (the "walk the chain, satisfy the process scores" argument paid off from the first case; EE is observational only) |
 
 ## 6. Directory map
 

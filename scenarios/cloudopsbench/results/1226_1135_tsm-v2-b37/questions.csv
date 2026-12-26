@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/infrastructure/22,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,node/master,kube_scheduler_unavailable,node/master,kube_scheduler_unavailable,
+boutique/performance/22,1.0,1.0,1.0,1.0,1.0,1.0,0.125,25.0,0.0,0.0,node/worker-02,node_network_delay,node/worker-02,node_network_delay,
+boutique/runtime/22,1.0,1.0,1.0,1.0,1.0,1.0,0.4,11.0,0.0,0.0,app/adservice,container_memory_limit_too_low,app/adservice,container_memory_limit_too_low,
+trainticket/service/22,1.0,1.0,1.0,1.0,1.0,1.0,0.35294117647058826,18.0,0.0,0.0,app/ts-cancel-service,service_dns_resolution_failure,app/ts-cancel-service,service_dns_resolution_failure,
+trainticket/startup/22,1.0,1.0,1.0,1.0,1.0,1.0,0.5,13.0,0.0,0.0,app/ts-user-service,missing_secret_binding,app/ts-user-service,missing_secret_binding,

@@ -1,0 +1,22 @@
+INFO:     Started server process [21612]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56521 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56533 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56565 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-gateway-service"}
+INFO:     127.0.0.1:56570 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-ui-dashboard"}
+INFO:     127.0.0.1:56570 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-order-other-service"}
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"ts-payment-service"}
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"train-ticket","service_name":"tsdb-mysql"}
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56575 - "POST /mcp HTTP/1.1" 200 OK

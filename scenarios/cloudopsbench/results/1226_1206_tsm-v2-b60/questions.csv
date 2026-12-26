@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/31,1.0,1.0,1.0,1.0,1.0,1.0,0.42857142857142855,15.0,0.0,0.0,namespace/boutique,namespace_memory_quota_exceeded,namespace/boutique,namespace_memory_quota_exceeded,
+boutique/service/31,1.0,1.0,1.0,1.0,1.0,1.0,0.3888888888888889,19.0,0.0,0.0,app/adservice,service_selector_mismatch,app/adservice,service_selector_mismatch,
+boutique/startup/31,1.0,1.0,1.0,1.0,1.0,1.0,0.23076923076923078,14.0,0.0,0.0,app/currencyservice,incorrect_image_reference,app/currencyservice,incorrect_image_reference,
+trainticket/performance/31,1.0,1.0,1.0,1.0,1.0,1.0,0.15384615384615385,14.0,0.0,0.0,app/ts-station-service,pod_network_delay,app/ts-station-service,pod_network_delay,
+trainticket/runtime/31,1.0,1.0,1.0,1.0,1.0,1.0,0.19047619047619047,22.0,0.0,0.0,app/ts-travel-service,deployment_zero_replicas,app/ts-travel-service,deployment_zero_replicas,

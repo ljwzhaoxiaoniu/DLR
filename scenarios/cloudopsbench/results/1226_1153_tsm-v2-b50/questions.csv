@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/28,1.0,1.0,1.0,1.0,1.0,1.0,0.38461538461538464,14.0,0.0,0.0,namespace/boutique,namespace_memory_quota_exceeded,namespace/boutique,namespace_memory_quota_exceeded,
+boutique/codedefect/28,1.0,1.0,1.0,1.0,1.0,1.0,0.25,21.0,0.0,0.0,app/checkoutservice,code_wrong_return,app/checkoutservice,code_wrong_return,
+boutique/scheduling/117,1.0,0.0,0.0,1.0,1.0,1.0,0.25,17.0,0.0,0.0,app/productcatalogservice,node_cordon_mismatch,app/productcatalogservice,pod_anti_affinity_conflict,
+boutique/startup/28,1.0,1.0,1.0,1.0,1.0,1.0,0.3333333333333333,10.0,0.0,0.0,app/adservice,incorrect_image_reference,app/adservice,incorrect_image_reference,
+trainticket/runtime/28,1.0,1.0,1.0,1.0,0.5,1.0,0.1,31.0,0.0,0.0,app/ts-security-service,deployment_zero_replicas,app/ts-security-service,deployment_zero_replicas,

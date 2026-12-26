@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/codedefect/13,1.0,1.0,1.0,1.0,1.0,1.0,0.3157894736842105,20.0,0.0,0.0,app/checkoutservice,code_missing_parameter,app/checkoutservice,code_missing_parameter,
+boutique/performance/12,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/adservice,pod_network_delay,app/adservice,pod_network_delay,
+boutique/scheduling/102,1.0,1.0,1.0,1.0,1.0,1.0,0.2,16.0,0.0,0.0,app/redis-cart,node_selector_mismatch,app/redis-cart,node_selector_mismatch,
+trainticket/service/12,1.0,1.0,1.0,1.0,1.0,1.0,0.3157894736842105,20.0,0.0,0.0,app/ts-gateway-service,gateway_misrouted,app/ts-gateway-service,gateway_misrouted,
+trainticket/startup/12,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/ts-payment-service,missing_secret_binding,app/ts-payment-service,missing_secret_binding,

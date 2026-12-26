@@ -1,0 +1,25 @@
+INFO:     Started server process [24148]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8004 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53289 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53296 - "POST /mcp HTTP/1.1" 200 OK
+GetErrorLogs:{"namespace":"boutique","service_name":"frontend"}
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+GetAlerts:{}
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+GetClusterConfiguration:{}
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53331 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"redis-cart"}
+INFO:     127.0.0.1:53331 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"cartservice"}
+INFO:     127.0.0.1:53334 - "POST /mcp HTTP/1.1" 200 OK
+GetAppYAML:{"app_name":"frontend"}
+INFO:     127.0.0.1:53334 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53337 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53337 - "POST /mcp HTTP/1.1" 200 OK

@@ -1,0 +1,6 @@
+case,CA,FA,JRA,MC,EOC,ECR,EE,steps,RAR,invalid_actions,pred_fault_object,pred_root_cause,gt_fault_object,gt_root_cause,error
+boutique/admission/46,1.0,1.0,1.0,1.0,1.0,1.0,0.42857142857142855,15.0,0.0,0.0,namespace/boutique,namespace_service_quota_exceeded,namespace/boutique,namespace_service_quota_exceeded,
+boutique/codedefect/46,1.0,1.0,1.0,1.0,1.0,1.0,0.2222222222222222,19.0,0.0,0.0,app/frontend,code_missing_parameter,app/frontend,code_missing_parameter,
+boutique/scheduling/135,1.0,1.0,1.0,1.0,1.0,1.0,0.38461538461538464,14.0,0.0,0.0,app/redis-cart,pvc_storage_class_mismatch,app/redis-cart,pvc_storage_class_mismatch,
+boutique/startup/46,1.0,1.0,1.0,1.0,1.0,1.0,0.25,13.0,0.0,0.0,app/frontend,missing_image_pull_secret,app/frontend,missing_image_pull_secret,
+trainticket/runtime/46,1.0,1.0,1.0,1.0,1.0,1.0,0.35714285714285715,15.0,0.0,0.0,app/ts-route-service,mysql_invalid_credentials,app/ts-route-service,mysql_invalid_credentials,
