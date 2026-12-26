@@ -162,9 +162,10 @@ agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发
 
 - `results/dab_bare_r1_traces.tar.gz` —— 裸模型对照，54 题 × 1 轮（macro 0.7000；无知识包）。
 - `results/dab_base_sanctioned_r1_traces.tar.gz` —— sanctioned-only base（untuned / 符合要求），54 题 × 1 轮（macro 0.7567）；带**自己的一组**知识（`knowledge/`：L1、L2 35 条、通用 `sop_base.md`；无 `sop.md`）。
+- `results/dab_base_179_5round_traces.tar.gz` —— PR #179 base 三层（已归档提交，因 §2.2 关闭），5 轮 × 54 = 270 trials（macro 0.8052；分轮 r1 0.8386 · r2 0.8450 · r3 0.7044 · r4 0.8108 · r5 0.8275）；知识 = **179/180 共用的一组**（L1 / L2 45 条 / `sop_base.md`；无 `sop.md`）。
 - `results/dab_tuned_5round_traces.tar.gz` —— highly tuned 三层，5 轮 × 54 = 270 trials（macro 0.9792）；知识 = **179/180 共用的一组**（L1 / L2 45 条 / `sop_base.md`）+ highly tuned `sop.md`（54 节）。
 
-知识归属：PR #179（base）与 PR #180（tuned）**共用一组知识**——179 不含 highly tuned SOP，只有 `sop_base`；180 再加上 highly tuned 的 `sop.md`。符合要求的 untuned 臂**有自己的一组知识**。本地另留一组（未上传）：`results/dab_base_179_5round_traces.tar.gz` —— 我们 PR #179 的 5 轮任务包，配共用知识（无 `sop.md`）。
+知识归属：PR #179（base）与 PR #180（tuned）**共用一组知识**——179 不含 highly tuned SOP，只有 `sop_base`；180 再加上 highly tuned 的 `sop.md`。符合要求的 untuned 臂**有自己的一组知识**。我们 PR #179 的 5 轮任务包，配共用知识（无 `sop.md`）：`results/dab_base_179_5round_traces.tar.gz`。
 
 ## 六、目录速查
 

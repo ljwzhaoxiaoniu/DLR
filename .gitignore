@@ -65,6 +65,7 @@ DSH-based Agent Service/dsh_cob/instructions.md
 # BizAgentBench full-run process artifacts (not archived)
 scenarios/bizagentbench/results/dlr-full/
 
-# DataAgentBench run artifacts (large raw results; submission packages/knowledge stay tracked)
-scenarios/dataagentbench/results/
+# DataAgentBench run artifacts (large raw results; submission packages/knowledge and trace bundles stay tracked)
+scenarios/dataagentbench/results/*
+!scenarios/dataagentbench/results/*_traces.tar.gz
 DSH-based Agent Service/dsh_dab/instructions.md
