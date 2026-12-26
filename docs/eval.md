@@ -10,7 +10,7 @@
 | | Follows | Form | Nature |
 |---|---|---|---|
 | **Paper A: authored** | **scenario** | `scenarios/<name>/eval/questions.jsonl` | **Content asset**: one per scenario, versioned with the scenario package ｜ ✅ `birdminidev`: 500 questions (generator `eval/build.mjs` — **answer keys take the L3 clause for 74 questions and gold for the other 426**) |
-| **Paper B: external-benchmark adapter** | **scenario** | `scenarios/<name>/eval/` (adapters: `convert` / `run_eval` / `grade` / `stats`) | **Content asset**: the paper itself is the upstream benchmark's 754 cases; the scenario package ships only the adapter ｜ ✅ `cloudopsbench`: **coverage 754/754 · JRA 753/754 (99.87%)**; judging = the upstream scorer (CA/FA/JRA + MC/EOC/ECR/EE) |
+| **Paper B: external-benchmark adapter** | **scenario** | `scenarios/<name>/eval/` (adapters: `convert` / `run_eval` / `grade` / `stats`) | **Content asset**: the paper itself is the upstream benchmark's 754 cases; the scenario package ships only the adapter ｜ ✅ `cloudopsbench`: **coverage 754/754 · JRA 744/754 (98.67%)** (unified-build final ledger); judging = the upstream scorer (CA/FA/JRA + MC/EOC/ECR/EE) |
 | **Exam system** (run + score + report) | **dsh** | ✅ the standalone `dsh-tsm-eval` package (0.1: CLI `run / score / report / all / doctor / parity`; the dsh bundle surface — web overlay, `/eval` — is planned for 0.2) | **Host capability**: one system serves all scenarios, **independently separable** |
 
 ## 2. Why split this way
@@ -84,7 +84,7 @@ bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/r
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
-- 2 lanes × 4 cases per batch (memory constraint); **190 formal rounds** archived (development rounds pruned); result **coverage 754/754 · JRA 753/754 (99.87%)**; process scores MC 0.996 / EOC 0.980 / ECR 0.981.
+- 2 lanes × 4 cases per batch (memory constraint); **190 formal rounds** archived (development rounds pruned); result **coverage 754/754 · JRA 744/754 (98.67%)** (unified-build final ledger); process scores MC 0.996 / EOC 0.980 / ECR 0.981.
 - The judging caliber = the **upstream scorer** (CA/FA/JRA + MC/EOC/ECR/EE), not BIRD's three-tier gold/SOP calibers (the COB manifest declares `"grade": "eval/grade.sh"`, and `tsm grade` delegates to that same adapter); `stats.mjs` deduplicates across rounds and takes the latest.
 
 **Discipline (migration period)**:

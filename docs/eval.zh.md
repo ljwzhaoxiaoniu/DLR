@@ -10,7 +10,7 @@
 | | 跟着谁 | 形态 | 性质 |
 |---|---|---|---|
 | **考卷 A：自建题库** | **场景** | `scenarios/<名>/eval/questions.jsonl` | **内容资产**：一场景一份，随场景包 git 化 ｜ ✅ `birdminidev`：500 题（生成器 `eval/build.mjs`：**答案键取 L3 节口径 74 处、其余取 gold 426 处**） |
-| **考卷 B：外部基准适配** | **场景** | `scenarios/<名>/eval/`（适配器：`convert` / `run_eval` / `grade` / `stats`） | **内容资产**：考卷本体是上游基准的 754 例，场景包只放适配层 ｜ ✅ `cloudopsbench`：**覆盖 754/754 · JRA 753/754（99.87%）**；判分 = 上游 scorer（CA/FA/JRA + MC/EOC/ECR/EE） |
+| **考卷 B：外部基准适配** | **场景** | `scenarios/<名>/eval/`（适配器：`convert` / `run_eval` / `grade` / `stats`） | **内容资产**：考卷本体是上游基准的 754 例，场景包只放适配层 ｜ ✅ `cloudopsbench`：**覆盖 754/754 · JRA 744/754（98.67%）**（统一构建最终台账）；判分 = 上游 scorer（CA/FA/JRA + MC/EOC/ECR/EE） |
 | **考试系统**（跑题 + 采分 + 出报告） | **dsh** | ✅ 独立包 `dsh-tsm-eval`（0.1：CLI `run / score / report / all / doctor / parity`；bundle 面 —— web 浮层、`/eval` —— 计划 0.2） | **宿主能力**：一套通吃多场景，**独立可分** |
 
 ## 二、为什么这样切
@@ -84,7 +84,7 @@ bash scenarios/cloudopsbench/eval/grade.sh --runs-root scenarios/cloudopsbench/r
 node scenarios/cloudopsbench/eval/stats.mjs
 ```
 
-- 2 路 × 4 题/批（内存约束）；全量留档 **190 个正式轮**（开发轮已清理）；结果 **覆盖 754/754 · JRA 753/754（99.87%）**；流程分 MC 0.996 / EOC 0.980 / ECR 0.981。
+- 2 路 × 4 题/批（内存约束）；全量留档 **190 个正式轮**（开发轮已清理）；结果 **覆盖 754/754 · JRA 744/754（98.67%）**（统一构建最终台账）；流程分 MC 0.996 / EOC 0.980 / ECR 0.981。
 - 判分口径 = **上游 scorer**（CA/FA/JRA + MC/EOC/ECR/EE），不是 BIRD 那套三层 gold/SOP 判据（COB 清单声明 `"grade": "eval/grade.sh"`，`tsm grade` 委托同一适配器）；`stats.mjs` 跨轮去重取最新。
 
 **纪律**（迁移期）：

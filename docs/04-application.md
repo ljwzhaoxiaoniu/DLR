@@ -34,7 +34,7 @@ scenarios/<scenario>/
 | Tool surface | 7 | 3 (no Neo4j graph) |
 | Agent settings | `AGENTS.md` (161 lines; SQL workflow + Final Answer / Evidence SQL) | `AGENTS.md` (78 lines; symptom-first walk / chain order / closing triad / JSON contract) + `dsh.patch.yml` runtime config |
 | Evaluation content | Authored paper: `eval/questions.jsonl`, 500 questions | External benchmark: 754 cases + upstream scorer adapter |
-| Result | **500/500** (✅ 426 + 🔁 74) | **coverage 754/754 · JRA 753/754 (99.87%)** |
+| Result | **500/500** (✅ 426 + 🔁 74) | **coverage 754/754 · JRA 744/754 (98.67%)** (unified-build final ledger) |
 
 ### 1.1 The agent operating layer template (three-scenario synthesis)
 
@@ -150,7 +150,7 @@ The three landed scenarios (`birdminidev` SQL, `cloudopsbench` RCA, `bizagentben
 
 - **Form A: authored paper (birdminidev)** — `eval/questions.jsonl`, each entry `{question, expected, source}` (`source` = provenience of the answer key, for attribution when a failure is judged); 500 lines = **74 from L3 clause conventions** (answer keys of overturned questions) + **426 from gold**; the generator `eval/build.mjs` (`node eval/build.mjs`, reproducible; 74/426 match the ruling columns **item by item**).
 - **Form B: external-benchmark adapter (cloudopsbench)** — `eval/` holds adapters rather than a paper: `convert.mjs` (session logs → reference trace) · `run_eval.py` (reuses the upstream scorer) · `grade.sh` (one-command scoring) · `stats.mjs` (rebuilds STATS / DETAIL). The paper itself is the upstream 754 cases (`process-label` full set); the judging caliber = upstream CA/FA/JRA + MC/EOC/ECR/EE, **with no human reversal convention**. The manifest declares `"grade": "eval/grade.sh"`, so `tsm grade --run <round dir>` delegates to it by scenario (BIRD keeps the built-in three-tier judge).
-- **Results**: bird **500/500** (✅ 426 + 🔁 74); COB **coverage 754/754 · JRA 753/754 (99.87%)** (190 formal rounds archived).
+- **Results**: bird **500/500** (✅ 426 + 🔁 74); COB **coverage 754/754 · JRA 744/754 (98.67%)** (unified-build final ledger) (190 formal rounds archived).
 - **The exam paper follows the scenario; the exam system follows dsh** (an independent bundle) — see [eval.md](eval.md).
 
 ## 5. Review: the dual-read test
