@@ -6,7 +6,7 @@
 
 **Publication mode.** Archival preprint / provenance release (public record — not a venue submission); frozen 2026-12-27. **Venue note.** If posted, arXiv (cs.CL primary; cs.AI / cs.DB cross-list).
 
-**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C11) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts. **Source-of-truth order:** `claims-evidence.md` → `paper-argument-map.md` → `outline.md` (one-way sync before freeze).
+**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`manuscript.md`](manuscript.md) — first full draft (Markdown, English); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C11) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts. **Source-of-truth order:** `claims-evidence.md` → `paper-argument-map.md` → `outline.md` (one-way sync before freeze).
 
 **Core thesis.**
 
