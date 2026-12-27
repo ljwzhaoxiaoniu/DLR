@@ -4,9 +4,9 @@
 
 **Alternatives.** **B** *Decoupled Logic Representation for LLM Data Agents: A Unified Semantic Substrate for Heterogeneous Data Sources* · **C** *Semantic Governance for LLM Data Agents: From Data Representation to Task-Level Arbitration* · earlier working title: *Decoupled Logic Representation: Three-Level Semantic Modeling for LLM Data Agents*.
 
-**Target venue.** arXiv (cs.CL primary; cs.AI / cs.DB cross-list). **Status.** Draft — not submitted. Consolidated 2026-12-27.
+**Publication mode.** Archival preprint / provenance release (public record — not a venue submission); frozen 2026-12-27. **Venue note.** If posted, arXiv (cs.CL primary; cs.AI / cs.DB cross-list).
 
-**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C11) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts.
+**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C11) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts. **Source-of-truth order:** `claims-evidence.md` → `paper-argument-map.md` → `outline.md` (one-way sync before freeze).
 
 **Core thesis.**
 
@@ -20,7 +20,7 @@
 
 ## Abstract (draft skeleton)
 
-LLM data agents must bridge natural-language questions and heterogeneous structured sources. We argue the bottleneck is not only model capability or SQL generation but the absence of a governed semantic layer between data sources and agent prompts. We present TSM (Three-Level Semantic Modeling) and its data-source-level foundation DLR (Decoupled Logic Representation): logical entities (LE) and physical views (PE) anchored by ARCS and routed by PAS, complemented by a domain-consensus layer (L2) and a question-level SOP layer (L3). One unified template (table PE / state PE) covers four scenario classes. A scenario-package runtime serves the layers progressively through MCP tools and evaluates agents across multiple benchmarks. We report results and negative findings on benchmark leakage/hedging, and discuss when a semantic layer does and does not add value over a strong backbone model.
+LLM data agents must bridge natural-language questions and heterogeneous structured sources. We argue the bottleneck is not only model capability or SQL generation but the absence of a governed semantic layer between data sources and agent prompts. We present TSM (Three-Level Semantic Modeling) and its data-source-level foundation DLR (Decoupled Logic Representation): logical entities (LE) and physical views (PE) anchored by ARCS and routed by PAS, complemented by a domain-consensus layer (L2) and a question-level SOP layer (L3). One unified template (table PE / state PE) covers four scenario classes. A scenario-package runtime serves the layers progressively through MCP tools and evaluates agents across four benchmark scenarios (conflict adjudication, multi-store navigation, stateful diagnosis, and integrated mixed-asset operations). We report per-scenario results and state five boundaries of the evidence: no complete layer ablation, targeted SOP refinement in some experiments, missing no-semantic-layer controls for two scenarios, no multi-round variance estimate, and no benchmark designed to measure a semantic layer.
 
 ## Contributions (4)
 
@@ -36,11 +36,11 @@ LLM data agents must bridge natural-language questions and heterogeneous structu
 
 1. **Introduction** — data / knowledge / API gaps; why prompts + schema dumps are insufficient; thesis: the bottleneck is not SQL craftsmanship but semantic problem solving (`notes/from-sql-to-problem-solving.zh.md`); **three research questions** — RQ1 unified logical representation over heterogeneous sources (DLR) · RQ2 organizing knowledge levels, ownership and conflict (TSM) · RQ3 task coverage and boundaries (four scenarios); contributions.
 2. **Related work** — text-to-SQL / NL2SQL; semantic layers and metrics layers; KG / ontology grounding; retrieval-augmented agents; tool protocols (MCP); agent evaluation.
-3. **Three-Level Semantic Modeling (TSM)** (C1) — L1/L2/L3 by owner and change rhythm; admission criteria (four-question classification; L3 three-tier admission); layered ownership; progressive disclosure; cross-layer conflict precedence (`disputes > L3 > L2 > source literal`; `disputes` = recorded adjudication / governance mechanism, **not a fourth layer**); the **knowledge governance model** — Layer · Owner · Scope · Source · Admission · Version · Precedence · Audit, each grounded in current artifacts (status table in `paper-argument-map.md` §4.1).
+3. **Three-Level Semantic Modeling (TSM)** (C1) — L1/L2/L3 by owner and change rhythm; admission criteria (four-question classification; L3 three-tier admission); layered ownership; progressive disclosure; cross-layer conflict precedence (`disputes > L3 > L2 > source literal`; `disputes` = recorded adjudication / governance mechanism, **not a fourth layer**); the **knowledge governance model** — Layer · Owner · Scope · Source · Admission · Version · Precedence · Audit, each grounded in current artifacts (status table in `paper-argument-map.md` §4.1). **Mark implementation status per attribute in the main text** (implemented / partial / design principle): `Owner` = design principle, `Version` = external snapshots (git / freeze refs), `Audit` = no independent review yet — do not over-formalize.
 4. **Decoupled Logic Representation (DLR)** (C2) — LE/PE; ARCS (A anchor · R row space incl. unwind · C columns · S semantics) + table space T; PAS relations; view contract & public attributes; row-level unwind; grounded attributes (column · field · observation · derived) and public/private/unmapped visibility; **one unified template `dlr-v2` with two PE kinds: table PE (`physical_table_id`) / state PE (`resource`)** (`dlr-state` = state-PE profile, `dlr` v1 = legacy). Design principles from `notes/`: `pe-projection` · `le-flat-multi-pe` · `grounded-le-attributes` · `business-readable-view`.
 5. **System Architecture** (C3, C4) — TSM Core Service (LanceDB + graph + embeddings); MCP server tools (tool surface by profile: table/mixed 8, state 3; v1 `dlr` 7; DAB trims `execute_sql` → 7); DSH-based agent layer + AGENTS operating layer; scenario package contract; evaluation harness. Cross-harness portability = architectural claim only (no controlled cross-harness experiment).
 6. **Experimental Evaluation** (heaviest section — detailed plan below) — 6.1 Setup · 6.2 E1 Table QA (E1a birdminidev — *Can semantics arbitrate?*; E1b DataAgentBench — *Can semantics improve navigation?*) · 6.3 E2 CloudOpsBench — *Can SOP support stateful reasoning?* · 6.4 E3 BizAgentBench — *Can the system support integrated operations?* · 6.5 Efficiency & cost · 6.6 Missing experiments.
-7. **Discussion** — when semantic layers help; model-capability confounds; layered attribution (COB is L3-SOP-heavy: gains mainly from SOP + AGENTS layer, not evidence of L1/L2 value); benchmark incentive position: compliance is necessary, not sufficient — (i) zero intrusion into harness code, (ii) fewer, business-friendly prompts; generalization is what a semantic layer pursues (otherwise a stovepipe agent suffices); COB and BizAgentBench as positive guidance, DataAgentBench as cautionary case (`notes/benchmark-incentives.zh.md`); call for semantic-layer benchmarks; outlook pointers (`governance-ownership`, `sop-as-asset`, `one-base-many-harnesses-rsi`, `l1l2-core-l3-light-trace`).
+7. **Discussion** — when semantic layers help; model-capability confounds; layered attribution (COB is L3-SOP-heavy: gains mainly from SOP + AGENTS layer, not evidence of L1/L2 value); benchmark incentive position: compliance is necessary, not sufficient — (i) zero intrusion into harness code, (ii) fewer, business-friendly prompts; generalization is what a semantic layer pursues (otherwise a stovepipe agent suffices); COB and BizAgentBench as positive guidance, DataAgentBench as cautionary case (`notes/benchmark-incentives.zh.md`), including the benchmark leakage/hedging observations (issue #186); call for semantic-layer benchmarks; outlook pointers (`governance-ownership`, `sop-as-asset`, `one-base-many-harnesses-rsi`, `l1l2-core-l3-light-trace`).
 8. **Limitations & Ethics** — the five limitations (see `paper-argument-map.md` §7): (1) no complete layer ablation; (2) targeted SOP refinement in some experiments; (3) missing no-semantic-layer controls for COB and Biz; (4) no multi-round variance estimate; (5) no benchmark designed for semantic layers. Plus failure modes, leakage, reproducibility.
 9. **Conclusion** — answer RQ1–RQ3 with boundaries.
 
@@ -53,9 +53,11 @@ LLM data agents must bridge natural-language questions and heterogeneous structu
 | Exp | Scenario (PE kind) | Question | Headline evidence |
 |---|---|---|---|
 | E1a | birdminidev (table PE) | Can semantics arbitrate? | 426/500 gold-consistent + 74 adjudicated overturns (13 types) = 500/500; assets untouched |
-| E1b | DataAgentBench (table PE) | Can semantics improve navigation? | bare 0.7000 → clean base 0.7567 → full three-level 0.9792 (+27.9 pp observed) |
+| E1b | DataAgentBench (table PE) | Can semantics improve navigation? | macro Pass@1: bare 0.7000 → clean base 0.7567 → full three-level 0.9792 (+27.9 pp observed); raw pass 38/54 → 43/54 → 265/270 |
 | E2 | CloudOpsBench (state PE) | Can SOP support stateful reasoning? | JRA 744/754 (98.67%) · CA 747 · FA 745 · ECR-closed 734 |
 | E3 | BizAgentBench (state PE + capabilities) | Can the system support integrated operations? | 35/50 → 42/50 → 45/50 (90%) · G45/P48/F50 · IF 4% |
+
+*Macro Pass@1 = stratified mean over the 12 DataAgentBench datasets; raw pass = trial pass count (not equal to the macro score).*
 
 ### 6.1 Setup
 
@@ -87,16 +89,16 @@ birdminidev + DataAgentBench form one evidence line (table PE). **E1a (bird)** a
 
 - **Claim sentence.** "With clean assets and an identical model and harness, we measure how much the three-level semantic layer adds over the bare model, and how far the same table-PE template generalizes across heterogeneous stores."
 - **Arms (Table 7; chart `assets/charts/dataagentbench.svg`).**
-  - **bare control** — same model + same dsh harness + dab-tools + official `db_description` / hints, **no semantic layer**: macro **0.7000** (38/54; 1 round × 54, all valid).
-  - **sanctioned-only clean base** — clean three-level, 1 round: macro **0.7567** (43/54) ≈ published same-model untuned baselines 0.7530 (#176 FinDA) / 74.2% (#144 data-agent).
-  - **full three-level TSM** — L1 + L2 + `sop_base` + 54-section SOP, archived 5 rounds: macro **0.9792** (265/270) → **+0.2792 (+27.9 pp)** over bare.
-  - **historical tuned arm** — base 0.8052 / tuned 0.9792; rejected under DAB §2.2 (PR #179/#180) — labelled historical only.
+  - **bare control** — same model + same dsh harness + dab-tools + official `db_description` / hints, **no semantic layer**: macro **0.7000** · raw **38/54** (70.4%); 1 round × 54, all valid.
+  - **sanctioned-only clean base** — clean three-level, 1 round: macro **0.7567** · raw **43/54** (79.6%) ≈ published same-model untuned baselines 0.7530 (#176 FinDA, 5 runs) / 74.2% (#144 data-agent).
+  - **full three-level TSM** — L1 + L2 + `sop_base` + 54-section SOP, archived 5 rounds (53/54 each round): macro **0.9792** · raw **265/270** (98.1%) → **+0.2792 macro (+27.9 pp)** over bare.
+  - **historical tuned arm** — base macro 0.8052 / tuned macro 0.9792; rejected under DAB §2.2 (PR #179/#180) — labelled historical only.
 - **Generality.** The same template spans SQLite / DuckDB / PostgreSQL / MongoDB (`databases` map, `source.{table_id, db_name, db_type}` + dialect `query_hint`, attribute `binding: column | field`).
-- **Three findings to highlight.** (1) Reorganizing schema information alone yields limited gain (sanctioned-only clean base 0.7567 vs bare 0.7000, both 1 round; ≈ same-model untuned baselines 0.7530 / 74.2%); (2) domain consensus and business conventions may add value; (3) task-level SOP can further improve particular questions — (2) and (3) are **not layer-isolated** (clean base and tuned are independent modeling sets; no ablation).
-- **Boundary.** When rules allow only restating the official descriptions, the semantic layer collapses to the bare baseline (0.7567 ≈ 0.7000–0.753) → the gain comes from modeling conventions + arbitration, not schema transcription.
+- **Three findings to highlight.** (1) Reorganizing schema information alone yields limited gain (sanctioned-only clean base macro 0.7567 vs bare 0.7000, both 1 round; ≈ same-model untuned baselines 0.7530 / 74.2%); (2) domain consensus and business conventions may add value; (3) task-level SOP can further improve particular questions — (2) and (3) are **not layer-isolated** (clean base and tuned are independent modeling sets; no ablation).
+- **Boundary.** When rules allow only restating the official descriptions, the semantic layer collapses to the bare baseline (macro 0.7567 ≈ 0.7000–0.753) → the gain comes from modeling conventions + arbitration, not schema transcription.
 - **Incremental design (paper-only analysis, labelled).** Base + L3 SOP only for the failing / unstable questions; stably-scoring questions get no per-question SOP (per-question SOP is tuned, no longer accepted by DAB).
 - **Governance observations (Table 4).** PR #178 traces: 130/270 review concerns, 102 passed; 105/237 passing multi-submit; PANCANCER q1 5/5 revised after review; issue #186 (verified 2026-12-27).
-- **Caveats.** The +27.9 pp gap is an **observed score difference, not a strict causal effect** (bare 1 round vs full 5 archived rounds; clean base and tuned are independent modeling sets); bare and clean base are 1 round; full is 5 archived rounds; C9b is still flagged `verify`.
+- **Caveats.** The +27.9 pp gap is an **observed score difference, not a strict causal effect** (bare 1 round vs full 5 archived rounds; clean base and tuned are independent modeling sets); bare and clean base are 1 round; full is 5 archived rounds. C9b verified 2026-12-27 via `eval/summarize.mjs` (bare macro 0.69995 · raw 38/54; clean base 0.75668 · raw 43/54; tuned 0.97917 · raw 265/270); public baselines verified via issue #186 §1.
 
 ### 6.3 E2 — CloudOpsBench (K8s RCA, 754 cases; state PE) (C6)
 
@@ -109,7 +111,7 @@ birdminidev + DataAgentBench form one evidence line (table PE). **E1a (bird)** a
   - after an L3 SOP scheduling-branch revision (per-blocker classification incl. `node_affinity_mismatch` / `pod_anti_affinity_conflict`; baseline-master `unschedulable` line no longer decisive; closure reads with namespace) + second pass on 13 failures (+7 regression anchors, zero regression) + third pass on 6 closure cases:
   - **final: JRA 744/754 (98.67%) · CA 747 · FA 745 · ECR-closed 734 (97.35%); process MC 0.9912 · EOC 0.9650 · ECR 0.9735 · EE 0.2974 · 16.1 steps.**
 - **Pre-migration archived 190-round ledger.** JRA 753/754 (99.9%) · CA 753 · FA 754 · ECR-closed 740 (98.1%); process MC 0.9956 · EOC 0.9801 · ECR 0.9814 · EE 0.2977; 16.1 steps · 232.5k tokens/case · cache-read 74%.
-- **External comparison (Table 3).** Six-metric comparison vs the strongest of 10 public bare-model baselines (upstream README; different backbone — not a same-model ablation).
+- **External comparison (Table 3).** Six-metric comparison vs the strongest of 10 public bare-model baselines (verified 2026-12-27 from `Dataset/Cloud-OpsBench/README.md`: 10 models × 2 systems, weighted 550/204 best-of-10 — CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382; different backbone — not a same-model ablation).
 - **Attribution caveat.** L3-SOP-heavy end of the seesaw: gains mainly from SOP + AGENTS operating layer; L1/L2 contribution limited; cite as evidence that L3 SOP can carry long-chain agentic RCA, not as L1/L2 value (no layer ablation).
 - **Trace.** `scenarios/cloudopsbench/results/cob_unified_traces.tar.gz`.
 
@@ -124,7 +126,7 @@ birdminidev + DataAgentBench form one evidence line (table PE). **E1a (bird)** a
   2. revise 13 L3 SOP sections + 2 AGENTS tool-discipline rules + targeted second pass on 15 non-strict cases (7 flips: 015, 018, 023, 028, 031, 043, 048) → merged 42/50 (84%);
   3. refine L3 SOP + targeted third pass on the remaining 8 (3 flips: 011, 014, 025) → merged **45/50 (90%)**.
 - **Remaining 5 non-strict (all G-dimension).** 006, 012, 022, 032, 050.
-- **Comparison.** Pre-migration best-of-runs 44/50 (88%; G44/P48/F49, IF 4%); same-model paper baseline strict 43.3% (arXiv:2610.20424 — re-check before citing); **not** a 3/5-round mean; **not** one-shot generalization on an independent test set (result of targeted L3/AGENTS refinement on non-strict cases only).
+- **Comparison.** Pre-migration best-of-runs 44/50 (88%; G44/P48/F49, IF 4%); same-model paper baseline strict 43.3% (arXiv:2610.20424 — verified 2026-12-27 from the paper HTML table: DeepSeek-V4.1-Flash G 46.7 / P 92.0 / F 96.7 / IF 9.3 / strict 43.3; 3 runs per task); **not** a 3/5-round mean; **not** one-shot generalization on an independent test set (result of targeted L3/AGENTS refinement on non-strict cases only).
 - **Efficiency.** 253.8 steps · 205.4 tool calls · 10.42M tokens/task (mean).
 - **Trace.** `scenarios/bizagentbench/results/biz_unified_traces.tar.gz` (49 MB; 50 + 15 + 8 runs, per-pass knowledge snapshots, `final_ledger.csv`, `ledger_all_runs.csv`); protocol in `notes/bizagentbench-flagship.zh.md`.
 
@@ -135,9 +137,13 @@ Columns: steps · tool calls · tokens · cache-read, per scenario.
 | Scenario | Steps | Tool calls | Tokens | Notes |
 |---|---:|---:|---:|---|
 | birdminidev | 6.1 | 9.3 | 69.5k / query (median 60.5k) | ledger mean |
-| CloudOpsBench | 16.1 | — | 227.6k / case; cache-read 73.5% | unified round (archived: 232.5k / case, cache-read 74%) |
+| CloudOpsBench | 16.1 | 16.1* | 227.6k / case (median 183.7k); cache-read 73% | dedupe-take-latest ledger (`results/STATS.md`); unified single round cache-read 73.5% |
 | BizAgentBench | 253.8 | 205.4 | 10.42M / task | unified-build ledger, mean |
-| DataAgentBench | to tabulate | to tabulate | to tabulate | from `scenarios/dataagentbench/results/` trace bundles |
+| DataAgentBench — bare (r1) | 17.98 | 23.44 | 461.3k / query (median 285.7k); cache-read 91.9% | trace ndjson, 54 runs |
+| DataAgentBench — clean base (r1) | 18.69 | 28.02 | 638.6k / query (median 480.1k); cache-read 92.8% | trace ndjson, 54 runs |
+| DataAgentBench — full three-level (r1–r5) | 11.63 | 16.44 | 333.3k / query (median 209.7k); cache-read 91.7% | trace ndjson, pooled 270 runs |
+
+\* Upstream Cloud-OpsBench defines `Steps` as total tool invocations (no separate LLM-step count). DataAgentBench cost fields are derived from trace `*_dlr.ndjson` (`status.usage.totalTokens` summed over steps; `step_start` events = steps; `tool_call` events = tool calls; 1 round per arm unless noted). COB tokens/cache-read from `scenarios/cloudopsbench/results/STATS.md`.
 
 ### 6.6 Missing experiments (decide before writing)
 
@@ -145,25 +151,23 @@ Columns: steps · tool calls · tokens · cache-read, per scenario.
 - **Same-harness no-semantic-layer control:** DONE for DAB (bare 0.7000 → full 0.9792); **still missing for COB and Biz**.
 - **bird bare arm:** none by design — gold-scored bare comparison is ill-posed on defective gold.
 - **Multi-round variance:** not pursued for unified-build single rounds (explicitly labelled "single round, no variance estimate").
-- **External baselines (verify before citing):** BizAgentBench paper main table (arXiv:2610.20424; same-model DeepSeek-V4.1-Flash strict 43.3%); COB upstream README 10 bare-model baselines; DAB public untuned baselines (#176 0.7530, #144 74.2%) verified 2026-12-27 via issue #186.
+- **External baselines (verified 2026-12-27):** BizAgentBench paper main table (arXiv:2610.20424 HTML: same-model DeepSeek-V4.1-Flash G 46.7 / P 92.0 / F 96.7 / IF 9.3 / strict 43.3; 3 runs per task); COB upstream README 10 bare-model baselines (weighted 550/204 best: CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382); DAB public untuned baselines (#176 0.7530, #144 74.2%) via issue #186 §1.
 
-## Experiment priorities (2026-12-27 review)
+## Archival-release scope and deferred work
 
-**Priority 0 — before formal writing**
-1. DataAgentBench round count and SOP construction protocol re-verification (bare 1 round / clean base 1 round / tuned 5 archived rounds; clean base and tuned are independent modeling sets).
-2. Bird 74 rulings: auditable evidence trail (type, question id, `sop.md` anchor, temporal order; independent review if available).
-3. Mark every targeted re-run on failing questions explicitly (bird fix12; COB 13 + 7 anchors → 6; Biz 15 → 8).
-4. Fill DAB tokens / tool calls / cost into Table 5.
-5. Close `verify` claims: C3, C9, C10, C11 **done 2026-12-27** (see `claims-evidence.md`); C9b remains.
+**Done before freeze (2026-12-27)**
+1. DataAgentBench round count re-verified with `eval/summarize.mjs`: bare r1 (54) · clean base r1 (54) · tuned r1–r5 (270; 53/54 each round); macro Pass@1 and raw counts separated everywhere (C9b).
+2. `verify` claims closed: C3 (source), C9 / C10 / C11 (issue #186), C9b (`eval/summarize.mjs`) — no `verify` rows remain. External baselines verified (Biz arXiv HTML; COB upstream README; DAB issue #186).
+3. Table 5 gaps filled: DAB cost fields from trace ndjson; COB tool calls = upstream `Steps` 16.1.
+4. Targeted re-runs labelled in every experiment card (bird fix12; COB 13 + 7 anchors → 6; Biz 15 → 8).
 
-**Strongly recommended — if resources allow (plan first; no run without confirmation)**
-6. DAB bare / full matched-protocol repeats on a frozen configuration (same model, same harness, matched rounds) — **the one new experiment to prioritize**.
-7. At least one L1 / L2 / L3 ablation.
-8. COB or Biz same-model, same-harness no-semantic-layer control.
-9. Independent review of a subset of bird rulings.
-
-**Not necessary — future work**
-10. A fifth benchmark · 11. Large-scale cross-model comparison · 12. Full cross-harness comparison · 13. Extensive repeats on all four scenarios.
+**Deferred to Future Work — NOT run for the archival release (state as future work only)**
+- E4 / AgentScope cross-harness experiment;
+- DataAgentBench matched-round bare / full rerun on a frozen configuration;
+- complete L1 / L2 / L3 ablation;
+- COB / Biz same-model, same-harness no-semantic-layer control;
+- independent blind audit of the 74 bird rulings;
+- a fifth benchmark; large-scale cross-model comparison; extensive repeats on all four scenarios.
 
 ## Scope & framing decisions (2026-12-24 → 2026-12-27)
 
@@ -180,6 +184,7 @@ Columns: steps · tool calls · tokens · cache-read, per scenario.
   - **Biz (E3, state PE + capabilities)** = the most comprehensive problem (data + API + knowledge + state change + deterministic G/P/F); flagship evidence.
 - **Unified-build reporting protocol (2026-12-25).** One fresh round per scenario on the unified build; no 3/5-round averaging; report side by side with the pre-migration archived result; single-round numbers carry a no-variance-estimate label. All four done (see 6.6).
 - **Layered attribution.** L1/L2 value is carried by birdminidev + DAB (navigation + conventions); SOP's role = fixing wrong answers / evidence (bird 74 flips, COB SOP clauses, DAB per-question notes); no formal layer ablation — say so.
+- **Archival release (2026-12-27).** Archival preprint / provenance release (public record, not a venue submission); no new experiments; deferred items go to Future Work; freeze after a one-way sync (claims-evidence → paper-argument-map → outline).
 
 ## Figures & tables (planned)
 
@@ -188,27 +193,27 @@ Columns: steps · tool calls · tokens · cache-read, per scenario.
 - **Fig. 3** — TSM Core Service / DSH architecture.
 - **Fig. 4** — BIRD conflict adjudication: conflict quadruple (Q, E, D, G) with precedence, and the dual ledger (426 gold-consistent + 74 adjudicated overturns = 500/500).
 - **Table 1** — scenario matrix (sources, layers, tools, scale).
-- **Table 2** — main results per scenario (protocol labels: sanctioned-only / tuned / assisted; unified-build single round + archived).
-- **Table 3** — CloudOpsBench six-metric comparison vs strongest bare-model baselines (different-backbone caveat).
+- **Table 2** — main results per scenario (protocol labels: sanctioned-only / tuned / assisted; unified-build single round + archived). **Footnotes per row:** single round vs archived; targeted re-runs; BIRD post-adjudication ledger; COB/Biz after targeted SOP refinement; macro Pass@1 vs raw pass counts where applicable.
+- **Table 3** — CloudOpsBench six-metric comparison vs strongest of 10 public bare-model baselines (verified 2026-12-27 from upstream README: CA 0.829 · FA 0.754 · JRA 0.725 · MC 0.708 · EOC 0.659 · ECR 0.382; different-backbone caveat).
 - **Table 4** — DataAgentBench study: bare vs clean base vs full three-level + governance observations (hedging trace statistics).
-- **Table 5** — efficiency: steps / tool calls / tokens / cache-read per scenario.
+- **Table 5** — efficiency: steps / tool calls / tokens / cache-read per scenario (DAB cost from trace ndjson; COB tool calls = upstream `Steps`).
 - **Table 6** — BIRD conflict typology: **13** defect types → conflict family, example question ids, ruling anchor (`sop.md` section).
-- **Table 7** — DataAgentBench controlled two-arm: bare 0.7000 (1 round) / sanctioned-only clean 0.7567 (1 round) / full three-level 0.9792 (5 rounds) + published same-model untuned refs (0.7530, 74.2%); chart `assets/charts/dataagentbench.svg`.
+- **Table 7** — DataAgentBench controlled two-arm: bare macro 0.7000 · raw 38/54 (1 round) / sanctioned-only clean macro 0.7567 · raw 43/54 (1 round) / full macro 0.9792 · raw 265/270 (5 rounds) + published same-model untuned refs (0.7530, 74.2%); chart `assets/charts/dataagentbench.svg`.
 
 Existing result charts: `assets/charts/bird-minidev.svg`, `cloudopsbench-2026-12-26.svg` (+ `cloudopsbench-six-metrics.svg`, `cloudopsbench-six-vs-best.svg`, `cloudopsbench-six-field.svg`, `cloudopsbench-families.svg`), `bizagentbench.svg` (+ `bizagentbench-five-field.svg`, `bizagentbench-five-vs-best.svg`), `dataagentbench.svg`.
 
 ## Open items
 
-- [ ] Write §3–§4 from `paper-argument-map.md` §4 (governance model grounding table; design-principle attributes marked as such).
-- [ ] Draft §6.1–6.6 from the claim ledger (numbers copied only from `claims-evidence.md` / scenario artifacts); apply the experiment-role labels.
-- [ ] Priority 0 items above: DAB protocol re-verification; bird 74-ruling audit trail; explicit targeted-rerun labels; DAB cost data in Table 5.
-- [ ] Decide whether COB / Biz same-harness no-semantic-layer controls are needed (currently missing; see priority list).
-- [ ] Verify external baselines before citing: BizAgentBench paper table (arXiv:2610.20424; same-model DeepSeek-V4.1-Flash strict 43.3%); COB upstream README 10 bare-model baselines; DAB public baselines verified via issue #186.
+- [ ] Write §3–§4 from `paper-argument-map.md` §4 (mark implementation status per governance attribute: `Owner` = design principle; `Version` = external snapshots; `Audit` = no independent review).
+- [ ] Draft §6.1–6.6 from the claim ledger (numbers copied only from `claims-evidence.md` / scenario artifacts); apply the experiment-role labels; Table 2 / Table 7 footnotes carry macro vs raw, single-round / targeted-rerun, post-adjudication labels.
+- [ ] Bird 74-ruling audit trail (type / `sop.md` anchor / time order) documented from ledger + `sop.md`; independent blind audit stays Future Work.
 - [ ] Write the Discussion position: compliance is necessary, not sufficient → ① zero intrusion into harness code ② fewer, business-friendly prompts; COB + Biz positive guidance, DAB cautionary; call for semantic-layer benchmarks.
 - [ ] State the gap explicitly in Discussion & Limitations: no benchmark is designed to measure a semantic layer; COB / Biz are task-level benchmarks (closest positive guidance, not clean measurements); no layer ablation.
 - [ ] DAB section scope: keep compressed (clean base + governance observations + brief incremental plan).
-- [ ] Reference list / `refs.bib`.
+- [ ] Reference list / `refs.bib`; final check of trace hashes / paths.
 - [ ] Writing order: §3 TSM → §4 DLR → §6 Experimental Evaluation → §5 System Architecture → §7–§8 Discussion / Limitations → §1–§2 + Abstract.
+- [ ] Deferred experiments (see "Archival-release scope and deferred work") stay Future Work — no run without a plan and confirmation.
 - [x] Unified template implementation (`dlr-v2`, phases 0–5; all four scenario YAMLs migrated; unified-build single rounds done 2026-12-25 / 26).
 - [x] Flagship evidence = BizAgentBench, unified-build final ledger 45/50 (90%) (label: single-run final ledger with targeted L3 refinement, not a 5-round mean).
-- [x] Verified 2026-12-27: C3 (source), C9 / C10 / C11 (issue #186); C9b still `verify`.
+- [x] Verified 2026-12-27: C3 (source), C9 / C10 / C11 (issue #186), C9b (`eval/summarize.mjs`); external baselines (arXiv:2610.20424 HTML; Cloud-OpsBench README; issue #186) — no `verify` rows remain.
+- [x] DAB counts re-verified (macro vs raw separated); Table 5 filled (DAB from trace ndjson; COB tool calls = upstream `Steps`).

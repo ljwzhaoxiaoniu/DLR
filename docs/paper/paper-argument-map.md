@@ -1,7 +1,8 @@
 # Paper argument map
 
-> **Status.** Working document, 2026-12-27 — consolidates the 2026-12-27 review of `outline.md` + `claims-evidence.md` into one writing contract.
+> **Status.** Archival preprint / provenance release — frozen 2026-12-27 (public record; not a venue submission). Consolidates the 2026-12-27 reviews of `outline.md` + `claims-evidence.md` into one writing contract.
 > **Companions.** [`outline.md`](outline.md) — section plan, experiment numbers, figures/tables. [`claims-evidence.md`](claims-evidence.md) — claim ledger; **`C#` always denotes a claim ID there, never a contribution.** [`notes/`](notes/) — decision notes.
+> **Source of truth.** Numbers: `claims-evidence.md` → this map → `outline.md` (one-way sync before freeze; any numeric edit starts at the ledger).
 > **Rule.** Every claim in the manuscript traces to a claim ID; every contribution below names what it must *not* claim.
 
 ## 1. Title and core thesis
@@ -58,7 +59,7 @@ LLM data agents (navigation · reasoning · arbitration · execution)
 - **Conflict precedence.** `disputes > L3 > L2 > source literal` (concept doc §7: `disputes > sop > consensus > literal`). A strictly matching L3 section is the highest authority for that question.
 - **`disputes` is a governance mechanism, not a fourth layer.** A dispute is a recorded adjudication: in birdminidev it is a question-level L3 ruling tagged `dataset issue` (published in `sop.md`, with type tag and per-question ledger); the runtime precedence is carried by the AGENTS operating layer plus `dlr_search_sop` exact match. Do not label it "L4".
 - **Progressive disclosure.** The three layers are fetched in parallel, not piped; the agent pulls only what the current step needs: L1 recall → PE mapping (anchor / columns / source) → L2 / L3 lookup (question-scoped).
-- **Knowledge governance model** — proposed attribute set for §3 (every attribute must have a concrete implementation or an explicit design-principle status; do not add attributes without one):
+- **Knowledge governance model** — proposed attribute set for §3 (every attribute must have a concrete implementation or an explicit design-principle status; do not add attributes without one). **In the manuscript, mark the implementation status for each attribute** (implemented / partial / design principle): `Owner` is a design principle, `Version` relies on external snapshots (git / freeze refs), `Audit` has no independent review yet — do not present them as implemented:
 
 | Attribute | Meaning | Where it lives today (status) |
 |---|---|---|
@@ -98,7 +99,7 @@ LLM data agents (navigation · reasoning · arbitration · execution)
 | Exp | Scenario / PE kind | Question it answers | Headline evidence | Required labels |
 |---|---|---|---|---|
 | **E1a** | birdminidev — table PE | **Can semantics arbitrate?** (semantic conflict adjudication) | gold agreement 426/500 (85.2%) + 74 adjudicated overturns (14.8%, 13 conflict types) = **500/500 adjudicated correct**; assets untouched | 500/500 is **post-adjudication correctness**, not plain independent model accuracy; rulings are author-written; unified-build single round + targeted second pass on 12 questions |
-| **E1b** | DataAgentBench — table PE | **Can semantics improve navigation?** | bare 0.7000 (1 round) → sanctioned-only clean base 0.7567 (1 round) → full three-level 0.9792 (5 archived rounds); **+27.9 pp** observed | +27.9 pp is an **observed score difference, not a strict causal effect** (1 round vs 5 rounds; clean base and tuned are independent modeling sets); no layer ablation; C9b still `verify` |
+| **E1b** | DataAgentBench — table PE | **Can semantics improve navigation?** | macro Pass@1: bare 0.7000 · raw 38/54 (1 round) → sanctioned-only clean base 0.7567 · raw 43/54 (1 round) → full three-level 0.9792 · raw 265/270 (5 archived rounds); **+27.9 pp** observed | +27.9 pp is an **observed score difference, not a strict causal effect** (1 round vs 5 rounds; clean base and tuned are independent modeling sets); no layer ablation; C9b verified via `eval/summarize.mjs` (2026-12-27) |
 | **E2** | CloudOpsBench — state PE | **Can SOP support stateful reasoning?** | JRA 744/754 (98.67%) · CA 747 · FA 745 · ECR-closed 734 (97.35%) | after L3 SOP revision + targeted re-runs; L3-heavy — **do not attribute to L1/L2**; pre-migration archived 753/754 labelled separately |
 | **E3** | BizAgentBench — state PE + capabilities | **Can the system support integrated operations?** | initial 35/50 (70%) → 42/50 (84%) → final **45/50 (90%)**, G45 / P48 / F50, IF 4% | result of targeted L3 + AGENTS refinement on non-strict cases only; **not one-shot generalization on an independent test set**; not a 5-round mean |
 
@@ -109,7 +110,7 @@ LLM data agents (navigation · reasoning · arbitration · execution)
   - *Does not prove*: lift over a bare model (no bare arm by design — gold-scored bare comparison is ill-posed on defective gold); model-independent accuracy (500/500 is post-adjudication); generalization beyond bird's conflict typology.
   - *To strengthen*: independent review + temporal-order record of the 74 rulings.
 - **E1b (DataAgentBench).**
-  - *Proves*: under the same model and harness, a full three-level semantic layer scores far above a no-semantic-layer bare control (observed gap +27.9 pp); the same table-PE template spans SQLite / DuckDB / PostgreSQL / MongoDB; a sanctioned-only semantic layer is approximately at the same-model untuned baseline (0.7567 ≈ 0.7530 / 74.2%) → the gain comes from modeling conventions + arbitration, not schema transcription; three findings to highlight: (1) reorganizing schema information alone yields limited gain, (2) domain consensus and business conventions may add value, (3) task-level SOP further improves particular questions.
+  - *Proves*: under the same model and harness, a full three-level semantic layer scores far above a no-semantic-layer bare control (macro 0.7000 → 0.9792, raw 38/54 → 265/270; observed gap +27.9 pp); the same table-PE template spans SQLite / DuckDB / PostgreSQL / MongoDB; a sanctioned-only semantic layer is approximately at the same-model untuned baseline (macro 0.7567 ≈ 0.7530 / 74.2%) → the gain comes from modeling conventions + arbitration, not schema transcription; three findings to highlight: (1) reorganizing schema information alone yields limited gain, (2) domain consensus and business conventions may add value, (3) task-level SOP further improves particular questions.
   - *Does not prove*: a strict causal effect (1 vs 5 rounds; independent modeling sets); layer-level attribution (no ablation); that per-question SOP is allowed under current DAB rules (it is tuned-only, paper analysis labelled).
   - *To strengthen (highest priority new experiment)*: frozen-configuration, matched-round bare / full comparison.
 - **E2 (CloudOpsBench).**
@@ -131,36 +132,31 @@ Claim IDs from `claims-evidence.md` (current status after the 2026-12-27 verific
 | C4 — scenario package contract | §5 | stable |
 | C5 — birdminidev conflict adjudication ledger (426 + 74 = 500/500) | E1a · §6.2 | stable (label: post-adjudication; no bare arm) |
 | C5b — bird unified-build migration verification (recall parity; 8 tools) | §4 / E1a · §6.2 | stable |
-| C6 — CloudOpsBench unified-build ledger (744/754) | E2 · §6.3 | stable (label: L3-heavy; after SOP revision + targeted re-runs) |
-| C7 — BizAgentBench unified-build ledger (45/50) | E3 · §6.4 | stable (label: targeted refinement, not 5-round mean) |
-| C8 — DAB historical tuned arm (0.8052 / 0.9792; rejected §2.2) | E1b · §6.2 | label (historical only) |
-| C9 — DAB sanctioned-only clean base (0.7567; public baselines 0.7530 / 74.2%) | E1b · §6.2 | **stable** (verified 2026-12-27 via issue #186 §1) |
-| C9b — DAB controlled two-arm (bare 0.7000 → full 0.9792) | E1b · §6.2 | verify (confirm bare/full from result ledgers before citing); label |
+| C6 — CloudOpsBench unified-build ledger (744/754) | E2 · §6.3 | stable (label: L3-heavy; after SOP revision + targeted re-runs); external baselines verified 2026-12-27 from upstream README |
+| C7 — BizAgentBench unified-build ledger (45/50) | E3 · §6.4 | stable (label: targeted refinement, not 5-round mean); paper baseline 43.3% verified 2026-12-27 from arXiv:2610.20424 HTML |
+| C8 — DAB historical tuned arm (macro 0.8052 / 0.9792; rejected §2.2) | E1b · §6.2 | label (historical only) |
+| C9 — DAB sanctioned-only clean base (macro 0.7567 · raw 43/54; public baselines 0.7530 / 74.2%) | E1b · §6.2 | **stable** (verified 2026-12-27 via issue #186 §1 + `eval/summarize.mjs`) |
+| C9b — DAB controlled two-arm (bare macro 0.7000 · raw 38/54; clean base macro 0.7567 · raw 43/54; full macro 0.9792 · raw 265/270) | E1b · §6.2 | **stable** (verified 2026-12-27 via `eval/summarize.mjs`); label: bare 1 round vs full 5 rounds, observed difference not causal |
 | C10 — PR #178 trace analysis (130/270 concerns, 102 passed, 105/237 multi-submit) | E1b / §7 | **stable** (verified 2026-12-27 via issue #186 §2) |
 | C11 — related-work issues (padding 103/104; under-specified gold #107 etc.) | §2 / §7 | **stable** (verified 2026-12-27 via issue #186 §2) |
 
 ## 6. Experiments and literature to supplement
 
-### 6.1 Priorities
+### 6.1 Archival-release scope and deferred work
 
-**Priority 0 — before manuscript writing**
-1. Re-verify the DataAgentBench round count and SOP construction protocol for §6.1–§6.2 (bare 1 round; clean base 1 round; tuned 5 archived rounds; clean base and tuned are independent modeling sets).
-2. Build an auditable evidence trail for the 74 bird rulings (type, question id, ruling anchor in `sop.md`, time order; independent review if available).
-3. Mark every targeted re-run explicitly (bird fix12; COB 13+7 anchors → 6; Biz 15 → 8) — never present the merged ledger as a one-shot round.
-4. Fill DataAgentBench tokens / tool calls / cost into Table 5 (currently "to tabulate").
-5. Close `verify` statuses: C3, C9, C10, C11 done 2026-12-27; C9b remains.
+**Done before freeze (2026-12-27)**
+1. DataAgentBench round count re-verified with `eval/summarize.mjs`: bare r1 (54 trials) · clean base r1 (54) · tuned r1–r5 (270; 53/54 each round); **macro Pass@1 and raw pass counts reported separately** (C9b).
+2. `verify` statuses closed: C3 (source), C9 / C10 / C11 (issue #186), C9b (`eval/summarize.mjs`) — no `verify` rows remain. External baselines verified: Biz paper baseline strict 43.3% (arXiv:2610.20424 HTML; DeepSeek-V4.1-Flash G 46.7 / P 92.0 / F 96.7 / IF 9.3, 3 runs per task); COB 10 upstream bare models (upstream README; weighted 550/204 best: CA .829 · FA .754 · JRA .725 · MC .708 · EOC .659 · ECR .382; different backbone); DAB public baselines #176 0.7530 / #144 74.2% (issue #186 §1).
+3. Table 5 gaps filled: DataAgentBench cost fields derived from trace ndjson (`status.usage.totalTokens`; `step_start` / `tool_call` event counts; bare r1, clean base r1, tuned r1–r5 pooled 270); COB tool calls = upstream `Steps` 16.1 (upstream defines `Steps` as total tool invocations; no separate LLM-step count).
+4. Targeted re-runs labelled in every experiment card (bird fix12; COB 13 + 7 anchors → 6; Biz 15 → 8; none presented as one-shot).
 
-**Strongly recommended — if resources allow (requires an agreed plan before any run; default single round)**
-6. DataAgentBench bare / full matched-protocol repeats on a frozen configuration (same model, same harness, matched rounds). **If only one new experiment: this one** — it is the cleanest answer to whether the semantic layer adds value.
-7. At least one L1 / L2 / L3 ablation (layered attribution).
-8. COB or Biz same-model, same-harness no-semantic-layer control.
-9. Independent review of a subset of bird rulings.
-
-**Not necessary — future work**
-10. A fifth benchmark.
-11. Large-scale cross-model comparison.
-12. Full cross-harness comparison.
-13. Extensive repeats on all four scenarios.
+**Deferred to Future Work — NOT run for the archival release (state as future work, do not imply results)**
+- E4 / AgentScope cross-harness experiment;
+- DataAgentBench matched-round bare / full rerun on a frozen configuration;
+- complete L1 / L2 / L3 ablation;
+- COB / Biz same-model, same-harness no-semantic-layer control;
+- independent blind audit of the 74 bird rulings;
+- a fifth benchmark; large-scale cross-model comparison; extensive repeats on all four scenarios.
 
 ### 6.2 Literature to collect
 
@@ -204,10 +200,11 @@ Claim IDs from `claims-evidence.md` (current status after the 2026-12-27 verific
 
 ## 10. Open checklist
 
-- [ ] Write §3–§4 definitions from §4 above (use the governance-model grounding table; mark design-principle attributes as such).
-- [ ] Write §6 from the claim ledger; apply the labels in §4.4 and the guardrails in §8.
-- [ ] DataAgentBench protocol re-verification + Table 5 cost fill.
-- [ ] Bird 74 ruling audit trail (type / anchor / time order / independent review if available).
-- [ ] Decide on and plan the strongly-recommended experiments (§6.1 items 6–9) — no run without a plan and confirmation.
-- [ ] Verify C9b from `scenarios/dataagentbench/results/` ledgers before citing.
-- [ ] `refs.bib` / reference list.
+- [x] DAB counts re-verified (`eval/summarize.mjs`); C9b verified; macro vs raw separated everywhere.
+- [x] Table 5 cost fields filled (DAB from trace ndjson; COB tool calls = upstream `Steps`).
+- [x] External baselines verified (arXiv:2610.20424 HTML; Cloud-OpsBench README; issue #186).
+- [ ] Write §3–§4 definitions from §4 above (mark implementation status per governance attribute).
+- [ ] Write §6 from the claim ledger; apply the labels in §4.4 and the guardrails in §8; Table 2 / Table 7 carry the macro/raw distinction and rerun labels in footnotes.
+- [ ] Bird 74-ruling audit trail (type / anchor in `sop.md` / time order) documented from ledger + `sop.md`; independent blind audit stays Future Work.
+- [ ] `refs.bib` / reference list; final check of trace hashes / paths.
+- [ ] Deferred experiments (§6.1) stay Future Work — no run without a plan and confirmation.

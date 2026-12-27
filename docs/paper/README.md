@@ -2,7 +2,7 @@
 
 Working directory for the arXiv manuscript on **TSM (Three-Level Semantic Modeling)** and **DLR (Decoupled Logic Representation)**.
 
-Status: drafting (not submitted).
+Status: archival preprint / provenance release — frozen 2026-12-27 (public record; not a venue submission).
 
 ## Layout
 
