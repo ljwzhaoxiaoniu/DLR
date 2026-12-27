@@ -9,6 +9,7 @@
 | 路径 | 用途 |
 |---|---|
 | [outline.md](outline.md) | 工作大纲：题目、摘要、贡献、章节、计划图表 |
+| [paper-argument-map.md](paper-argument-map.md) | 论文论证地图：题目与核心论点、研究问题、贡献与形式化定义、实验证明边界、待补实验与文献 |
 | [claims-evidence.md](claims-evidence.md) | 主张 → 证据台账；每个数字主张必须指向场景结果或留档产物 |
 | `figures/` | 图表源文件与导出（SVG/PDF）；见 `figures/README.md` |
 | `refs.bib` | BibTeX（待补） |

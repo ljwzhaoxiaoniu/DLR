@@ -9,6 +9,7 @@ Status: drafting (not submitted).
 | Path | Purpose |
 |---|---|
 | [outline.md](outline.md) | Working outline: title, abstract, contributions, sections, planned figures/tables |
+| [paper-argument-map.md](paper-argument-map.md) | Paper argument map: title & thesis, research questions, contributions with formal definitions and claim boundaries, experiment roles, priorities |
 | [claims-evidence.md](claims-evidence.md) | Claim → evidence ledger; every numeric claim must point to a scenario result or archived artifact |
 | `figures/` | Figure sources and exports (SVG/PDF); see `figures/README.md` |
 | `refs.bib` | BibTeX (to be added) |
