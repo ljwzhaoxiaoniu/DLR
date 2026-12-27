@@ -13,7 +13,7 @@
 | [manuscript.md](manuscript.md) | 正文初稿（Markdown，英文）：摘要、§1–§9、Table 1–7、图位 — 按论证地图写 |
 | [claims-evidence.md](claims-evidence.md) | 主张 → 证据台账；每个数字主张必须指向场景结果或留档产物 |
 | `figures/` | 图表源文件与导出（SVG/PDF）；见 `figures/README.md` |
-| `refs.bib` | BibTeX（待补） |
+| [refs.bib](refs.bib) | 正文引用 key 的 BibTeX 条目（见 Appendix B） |
 
 ## 规矩
 

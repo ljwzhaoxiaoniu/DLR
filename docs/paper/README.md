@@ -13,7 +13,7 @@ Status: archival preprint / provenance release — frozen 2026-12-27 (public rec
 | [manuscript.md](manuscript.md) | First full draft (Markdown, English): abstract, §1–§9, Tables 1–7, figure placeholders — follows the argument map |
 | [claims-evidence.md](claims-evidence.md) | Claim → evidence ledger; every numeric claim must point to a scenario result or archived artifact |
 | `figures/` | Figure sources and exports (SVG/PDF); see `figures/README.md` |
-| `refs.bib` | BibTeX (to be added) |
+| [refs.bib](refs.bib) | BibTeX entries for the citation keys used in `manuscript.md` (Appendix B) |
 
 ## Rules
 

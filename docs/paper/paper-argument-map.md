@@ -203,8 +203,10 @@ Claim IDs from `claims-evidence.md` (current status after the 2026-12-27 verific
 - [x] DAB counts re-verified (`eval/summarize.mjs`); C9b verified; macro vs raw separated everywhere.
 - [x] Table 5 cost fields filled (DAB from trace ndjson; COB tool calls = upstream `Steps`).
 - [x] External baselines verified (arXiv:2610.20424 HTML; Cloud-OpsBench README; issue #186).
-- [ ] Write §3–§4 definitions from §4 above (mark implementation status per governance attribute).
-- [ ] Write §6 from the claim ledger; apply the labels in §4.4 and the guardrails in §8; Table 2 / Table 7 carry the macro/raw distinction and rerun labels in footnotes.
+- [x] Full draft `manuscript.md` (frozen 2026-12-27): §3, §4, §5, §6, §7–§8 review passes applied; Figures 1–4 placeholders in place; author/acknowledgement placeholders awaiting author input.
+- [x] §3–§4 drafted in `manuscript.md` (implementation status marked per governance attribute; §4 review edits applied 2026-12-27).
+- [x] §6 drafted in `manuscript.md` from the claim ledger (Tables 2/7 carry macro/raw and rerun labels; guardrails applied; §6 review edits applied 2026-12-27).
 - [ ] Bird 74-ruling audit trail (type / anchor in `sop.md` / time order) documented from ledger + `sop.md`; independent blind audit stays Future Work.
-- [ ] `refs.bib` / reference list; final check of trace hashes / paths.
+- [x] `refs.bib` created (12 entries; benchmark identities verified from repo/arXiv metadata; library entries to re-verify against publisher records); trace bundle paths + Biz SHA256 checked 2026-12-27.
 - [ ] Deferred experiments (§6.1) stay Future Work — no run without a plan and confirmation.
+- [ ] Author list, affiliations and acknowledgements (author input required); Fig. 1–4 artwork.

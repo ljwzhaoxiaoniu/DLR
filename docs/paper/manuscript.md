@@ -1,6 +1,9 @@
 # Three-Level Semantic Modeling for LLM Data Agents: Decoupled Representation, Semantic Governance, and Progressive Disclosure
 
-*Manuscript draft (Markdown) — archival preprint / provenance release, frozen 2026-12-27. Numbers follow `claims-evidence.md`; scope boundaries follow `paper-argument-map.md`. Bracketed citation keys refer to `refs.bib` (to be populated).*
+*Archival preprint / provenance release, frozen 2026-12-27. Numbers follow `claims-evidence.md`; scope boundaries follow `paper-argument-map.md`. Bracketed citation keys refer to `refs.bib`.*
+
+**Authors and affiliations.** [To be completed by the authors before publication.]
+**Acknowledgements.** [To be completed by the authors before publication.]
 
 ## Abstract
 
@@ -110,13 +113,15 @@ A PE is **a view, not materialized**. It is defined by the tuple
 
 `PE = ⟨T, A, R, C, S⟩`
 
+*Notation:* we write the table space `T` explicitly into the tuple so that a single table and a parameterized family of tables are distinguished uniformly; ARCS names the four view-defining parts (Anchor, Row space, Columns, Semantics), and `T` is the dimension over which they are projected.
+
 - **T — table space.** The physical table, or a parameterized family of homogeneous tables (for example, one PE over 2,753 per-ticker tables, with the anchor symbol parameterizing the table name).
 - **A — anchor.** The join / filter key, and at fetch time the WHERE key: the agent retrieves the few rows carrying the anchor value rather than the whole table.
 - **R — row space.** A row filter, or an `unwind` expansion that turns a multi-slot foreign key (e.g., 22 starting-slot columns) into one row per slot. This is a set definition, not a wide-table trim.
 - **C — columns.** The columns the view promises; keys are `{LE}.{public attribute name}`, values are physical columns or field paths.
 - **S — semantics.** What those columns mean in business terms and how to read them.
 
-**ARCS connects PE to the physical table — not PE to LE.** The name ARCS comes from its four parts (Anchor, Row space, Columns, Semantics); the table space T is an additional dimension of the projection.
+**ARCS connects PE to the physical table — not PE to LE.**
 
 ### 4.2 PAS: semantic routing between entities
 
@@ -124,7 +129,7 @@ A **PAS** relation connects two LEs at the level of public attributes. It carrie
 
 ### 4.3 Visibility, grounding, and the view contract
 
-**Visibility.** `public: true` promotes a PE attribute onto the LE's public face: it enters recall and is an addressing target for PAS. Private attributes remain visible when the agent drills into a PE. Unmapped columns are outside the model. The publication rule is explicit: only an attribute marked `public: true` is promoted. This gives a closed-world view contract: the PE mapping returns only the modeled columns, and a drill-down tool (`get_full_data_info`) is the single path to physical columns outside the view, with a required modeling-gap feedback in the answer.
+**Visibility.** `public: true` promotes a PE attribute onto the LE's public face: it enters recall and is an addressing target for PAS. Private attributes remain visible when the agent drills into a PE. Unmapped columns are outside the model. The publication rule is explicit: only an attribute marked `public: true` is promoted. This gives a closed-world view contract: the PE mapping returns only the modeled columns, and columns outside the view are reachable only through a controlled drill-down path that requires a modeling-gap feedback in the answer. The MCP tools that realize this path are described in Section 5.2.
 
 **Grounding.** Every attribute has a traceable source: `column` (a physical column), `field` (a non-relational field path), `observation` (a readable field of an observation surface, tied to a reading template), or `derived` (a derivation rule, e.g., an `unwind` slot). An attribute does not have to be a physical column, but it must be grounded; there is no free-floating ontology. Each public attribute must be held by at least one PE under its LE.
 
@@ -141,23 +146,27 @@ The scenario **profile** (table / state / mixed) is derived from the kinds of PE
 
 ### 4.5 Design principles from the case studies
 
-Three principles recur across the scenario packages. **PE as projection**: physical shape — wide slot columns, thousands of homogeneous tables, fragmented dimension tables — is folded into one business-facing relation surface; the light fragment table is attached to its main LE as an additional PE rather than modeled as its own object. **Flat LEs**: the model covers the business objects of the current scenario, not an abstract universe. **Business-readable view**: LEs and PEs use the vocabulary of the business (objects, record surfaces, capabilities, knowledge endpoints), so the same source is readable by business staff and executable by the service.
+Three principles recur across the scenario packages:
+
+- **PE as projection** — physical shape (wide slot columns, thousands of homogeneous tables, fragmented dimension tables) is folded into one business-facing relation surface; a small fragment table attaches to its main LE as an extra PE rather than becoming its own object.
+- **Flat LEs** — the model covers the current scenario's business objects, not an abstract universe.
+- **Business-readable view** — LEs, PEs, capabilities and knowledge endpoints use business vocabulary, so the same source is readable by business staff and executable by the service.
 
 ## 5 System Architecture
 
 ### 5.1 TSM Core Service
 
-The TSM Core Service stores each scenario's semantic model in two indexes. A vector store (LanceDB) holds four kinds of rows — `logical_entity`, `entity` (PE), `attribute` and `pas_relation` — and serves L1 recall; for table profiles, `attribute` rows include PA bindings; for state profiles they are observation fields. A graph store — in-memory by default, Neo4j-compatible — holds LE, LA (public LE attributes, deduplicated across PEs), PE, PA (PE attributes) and PAS nodes/edges, and serves the structural queries. L2 consensus and L3 SOP are built into their own retrievable indexes. The service provides build, verify and grade commands; each scenario package ships its sources, so the same pipeline builds all four scenarios.
+The TSM Core Service stores each scenario's semantic model in two indexes. A vector store (LanceDB) holds four kinds of rows — `logical_entity`, `entity` (PE), `attribute` and `pas_relation` — and serves L1 recall; for table profiles, `attribute` rows include PA bindings; for state profiles they are observation fields. A graph store — in-memory by default, Neo4j-compatible — holds LE, LA (public LE attributes, deduplicated across PEs), PE, PA (PE attributes) and PAS nodes/edges, and serves the structural queries. L2 consensus and L3 SOP are built into their own retrievable indexes. The service provides build, verify and grade commands; each scenario package ships its sources, so the same pipeline builds all four scenarios. The MCP tools that expose these indexes are specified once in Section 5.2.
 
 ### 5.2 MCP tool surface
 
-The semantic service exposes tools through MCP. The tool surface depends on the scenario profile (verified counts, claim C3):
+The semantic service exposes tools through MCP. **This subsection is the single source of truth for tool names, counts and parameters; other sections refer to it.** The tool surface depends on the scenario profile (verified counts, claim C3):
 
 - **Table / mixed profiles — 8 tools**: `dlr_semantic_query` (L1 recall), `dlr_search_consensus` (L2), `dlr_search_sop` (L3, exact-match question retrieval), `get_pe_mapping` (the mandatory second hop: source, modeled columns, anchor, read hints), `get_full_data_info` (drill-down), `get_le_attrs` (public LE attributes), `get_pas_relation` (LE-to-LE routing) and `execute_sql` (read-only query execution, guarded by a timeout). A scenario manifest may trim tools: DataAgentBench removes `execute_sql` (execution goes through the benchmark's own data-plane tools), giving 7 tools.
 - **State profile — 3 tools**: `state_model_query` (L1 model slice: objects, surfaces with reading templates, relations), `dlr_search_consensus`, `dlr_search_sop`.
 - The legacy `dlr` template has 7 tools.
 
-The tool surface implements progressive disclosure: L1 recall never exposes physical table names or paths; the agent must pass through `get_pe_mapping` to obtain the source pointer and the modeled view.
+The tool surface realizes the consumption contract of Section 3.5: L1 recall never exposes physical table names or paths; the agent must pass through `get_pe_mapping` to obtain the source pointer and the modeled view.
 
 ### 5.3 Scenario packages and the agent layer
 
@@ -241,7 +250,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 
 *Example ids are illustrative; the complete per-question mapping and ruling anchors are in the scenario's ledger. Family assignment is a paper-level grouping and does not change any per-question ruling.*
 
-**Unified-build verification (2026-12-25).** A single unified-build round over all 500 questions (L1/L2 unchanged) produced 485/500 (412 correct + 73 overturned, 6 wrong, 9 uncertain). Three grader-artifact fixes — without any model call — raised this to 488/500. Ten new and two amended L3 sections were then written and the 12 affected questions were run a second time (at most two passes per question): 12/12 correct. The final tally is 426 + 74 = 500/500, the same as the archived result; one question moved between ledgers (q1501 became gold-consistent, q1404 became a new dataset-issue overturn of the type/dimension-mismatch type).
+**Unified-build verification (2026-12-25).** A single unified-build round over all 500 questions (L1/L2 unchanged) produced 485/500 (412 correct + 73 overturned, 6 wrong, 9 uncertain). Three grader-artifact fixes — without any model call — raised this to 488/500. Ten new and two amended L3 sections were then written and the 12 affected questions were run a second time (at most two passes per question); after this adjudication-rule completion pass, all 12 were correct. The resulting ledger remains 426 gold-consistent + 74 adjudicated overturns = 500/500, unchanged from the archived result; one question moved between ledgers (q1501 became gold-consistent, q1404 became a new dataset-issue overturn of the type/dimension-mismatch type). This pass verifies the adjudication rules after completion and is reported separately from the original gold-agreement count (Ledger A, PASS 426/500).
 
 **Efficiency.** Mean 6.1 steps, 9.3 tool calls and 69.5k tokens per question (median 60.5k).
 
@@ -287,7 +296,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 | Validators accepting padded answers (#160) | 103 / 104 |
 | Under-specified gold issues filed | #107, #118, #119, #125, #45, #101 |
 
-**Caveats.** The +27.9 pp macro gap is an observed score difference, not a strict causal effect: the bare arm is one round and the full arm is five archived rounds, and the clean base and the tuned set are independent modeling sets. C9b was verified by re-aggregating the result ledgers with the scenario's summarizer (bare macro 0.69995, raw 38/54; clean base 0.75668, raw 43/54; tuned 0.97917, raw 265/270).
+**Caveats.** The +27.9 pp macro gap is an observed score difference, not a strict causal effect: the bare arm is one round and the full arm is five archived rounds, and the clean base and the tuned set are independent modeling sets. C9b was verified by re-aggregating the result ledgers with the scenario's summarizer (rounded to four decimals: bare macro 0.7000, raw 38/54; clean base 0.7567, raw 43/54; tuned 0.9792, raw 265/270).
 
 ### 6.3 E2 — CloudOpsBench: stateful diagnosis with SOP
 
@@ -299,7 +308,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 
 **Pre-migration archive (label only).** The archived 190-round pre-migration ledger recorded JRA 753/754 (99.9%), CA 753, FA 754, ECR-closed 740 (98.1%); process MC 0.9956, EOC 0.9801, ECR 0.9814, EE 0.2977; 16.1 steps, 232.5k tokens per case, cache-read 74%.
 
-**External comparison (Table 3).** We compare six metrics with the strongest of the 10 public bare-model baselines published in the upstream README.
+**External comparison (Table 3).** We compare six metrics with the strongest of the 10 public bare-model baselines published in the upstream README. No same-model, no-semantic-layer control is run for CloudOpsBench; this comparison is a reference point only (see Section 6.6).
 
 **Table 3 — CloudOpsBench: six-metric comparison with the strongest published bare-model baselines.**
 
@@ -312,7 +321,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 | EOC (Evidence-Order Consistency) | 0.9650 | 0.659 |
 | ECR (Evidence Closure Rate) | 0.9735 (closed: 734/754 = 97.4%) | 0.382 |
 
-*Baselines are recomputed from the upstream README (10 models × 2 systems, weighted 550/204). They use different backbone models and a bare-model setting, so this is a reference comparison, not a same-model ablation. Our row is after the SOP revision and targeted re-runs described above.*
+*Baselines are recomputed from the upstream README (10 models × 2 systems, weighted 550/204). They use different backbone models and a bare-model setting, so this is a reference comparison, not a same-model ablation; no same-model, no-semantic-layer control is available for this scenario. Our row is after the SOP revision and targeted re-runs described above.*
 
 **Attribution caveat.** CloudOpsBench is the L3-SOP-heavy end of the seesaw: its gains come mainly from L3 SOP and the AGENTS operating layer, while L1/L2 provide the object, surface and anchor skeleton. It should be read as evidence that L3 SOP can carry long-chain agentic root-cause analysis, not as evidence of L1/L2 value; there is no layer ablation.
 
@@ -342,29 +351,22 @@ Table 5 reports steps, tool calls, tokens and cache reads per scenario. The scen
 |---|---:|---:|---:|---|
 | birdminidev | 6.1 | 9.3 | 69.5k / query (median 60.5k) | ledger mean |
 | CloudOpsBench | 16.1 | 16.1* | 227.6k / case (median 183.7k); cache-read 73% | dedupe-take-latest ledger; unified single round cache-read 73.5% |
-| BizAgentBench | 253.8 | 205.4 | 10.42M / task | unified-build ledger, mean |
+| BizAgentBench | 253.8 | 205.4 | 10.42M / task | unified-build ledger, mean (not median); includes cache reads |
 | DataAgentBench — bare (r1) | 17.98 | 23.44 | 461.3k / query (median 285.7k); cache-read 91.9% | trace ndjson, 54 runs |
 | DataAgentBench — clean base (r1) | 18.69 | 28.02 | 638.6k / query (median 480.1k); cache-read 92.8% | trace ndjson, 54 runs |
 | DataAgentBench — full three-level (r1–r5) | 11.63 | 16.44 | 333.3k / query (median 209.7k); cache-read 91.7% | trace ndjson, pooled 270 runs |
 
-*\* Upstream CloudOpsBench defines `Steps` as total tool invocations (no separate LLM-step count). DataAgentBench cost fields are derived from the trace `*_dlr.ndjson` logs (`status.usage.totalTokens` summed over steps; `step_start` events = steps; `tool_call` events = tool calls; one round per arm unless noted). CloudOpsBench token statistics are from the scenario's `results/STATS.md`; DataAgentBench token totals follow the same usage caliber (input + cache read + cache write + output).*
+*\* Upstream CloudOpsBench defines `Steps` as total tool invocations (no separate LLM-step count). Token values are per-task means unless a median is given, and are totals including cache reads. DataAgentBench cost fields are derived from the trace `*_dlr.ndjson` logs (`status.usage.totalTokens` summed over steps; `step_start` events = steps; `tool_call` events = tool calls; one round per arm unless noted) and follow the usage caliber input + cache read + cache write + output. CloudOpsBench token statistics are from the scenario's `results/STATS.md`; BizAgentBench tokens are the ledger mean (not median; no per-task median is reported).*
 
-### 6.6 Evidence boundaries
+### 6.6 Evidence boundaries and deferred experiments
 
-The four experiments answer different questions and do not add up to a single leaderboard. Table 2 carries the labels; the main gaps are:
-
-- **No complete layer ablation.** L1, L2 and L3 contributions are not separated quantitatively.
-- **Targeted SOP refinement in some experiments.** birdminidev (L3 sections + second pass on 12 questions), CloudOpsBench (SOP revision + targeted second/third passes) and BizAgentBench (L3/AGENTS refinement on non-strict cases) are not one-shot frozen-configuration generalization.
-- **Missing no-semantic-layer controls for two scenarios.** Only DataAgentBench has a bare control; CloudOpsBench and BizAgentBench mainly demonstrate system capability and applicability.
-- **No multi-round variance estimate.** Unified-build results are single-round (or merged latest-per-question) with no statistical significance claim; DataAgentBench's full arm is five archived rounds, the other arms one round.
-- **No benchmark designed for semantic layers.** Existing benchmarks give task-level indirect evidence; CloudOpsBench and BizAgentBench are task-level benchmarks, not clean measurements of semantic-layer value.
-- **Deferred experiments.** Cross-harness experiments, matched-round reruns of DataAgentBench, a full ablation, a no-semantic-layer control for CloudOpsBench/BizAgentBench, an independent blind audit of the 74 birdminidev rulings and a fifth benchmark are left to future work.
+The four experiments answer different questions and do not add up to a single leaderboard; Table 2 carries the labels, and the five boundaries of the evidence are stated once in Section 8. The following experiments are deferred to future work: cross-harness experiments, matched-round reruns of DataAgentBench on a frozen configuration, a complete L1/L2/L3 ablation, a no-semantic-layer control for CloudOpsBench or BizAgentBench, an independent blind audit of the 74 birdminidev rulings, a fifth benchmark, large-scale cross-model comparison and extensive repeats on all four scenarios.
 
 ## 7 Discussion
 
 ### 7.1 Two roles of a semantic layer
 
-The four scenarios expose two roles that benchmarks usually conflate. On **conflicting assets** (birdminidev) the semantic layer is an *adjudication layer*: the three-level precedence makes the conflict explicit and produces an auditable correct answer while leaving data, evidence, question and gold untouched (500/500 adjudicated, 74 dataset-defect overturns). On **clean assets** (DataAgentBench) it is a *navigation and convention layer*: the table-PE template carries the agent across four DBMSes, and the controlled comparison shows the gain over a bare control (macro 0.7000 → 0.9792) — with the honest caveat that it is an observed difference across different modeling sets, not a layer ablation. The design in Sections 3–4 supports both roles with the same vocabulary: L1 states what the source has, L2 states conventions, L3 settles conflicts and traps, and the precedence order decides between them.
+The four scenarios expose two roles that benchmarks usually conflate. On **conflicting assets** (birdminidev) the semantic layer is an *adjudication layer*: the three-level precedence makes the conflict explicit and produces an auditable correct answer while leaving data, evidence, question and gold untouched (500/500 adjudicated, 74 dataset-defect overturns). On **clean assets** (DataAgentBench) it is a *navigation and convention layer*: the table-PE template carries the agent across four DBMSes, and the comparison reports an observed difference between a bare control and the full three-level layer (macro 0.7000 → 0.9792; observed score difference, not a strict causal effect — bare 1 round vs full 5 archived rounds, independent modeling sets, no layer ablation). The design in Sections 3–4 supports both roles with the same vocabulary: L1 states what the source has, L2 states conventions, L3 settles conflicts and traps, and the precedence order decides between them.
 
 ### 7.2 Where the weight sits: a layer seesaw
 
@@ -378,7 +380,7 @@ Readers should be careful about what the numbers attribute. In CloudOpsBench, th
 
 Benchmark guidance shapes what the field builds. We argue that, beyond compliance, two signals should be raised. First, **zero intrusion into harness code**: semantic layers should be attached through standard tool surfaces such as MCP, not by editing agent loops or tool pipelines. Second, **fewer, business-friendly prompts**: the evaluation should reward smaller, business-readable prompts rather than long system prompts or question-specific phrasing. Generalization is what a semantic layer is for; if every task requires bespoke tuning, a one-off stovepipe agent would serve just as well.
 
-Current evidence points both ways. CloudOpsBench and BizAgentBench are positive examples: external benchmarks with deterministic scoring, semantic layers attached over standard tool interfaces, and knowledge that must generalize (5 SOP sections over 754 cases; 50 problem-class playbooks). DataAgentBench is the cautionary case: an untuned-only policy tightened compliance, but under sanctioned inputs alone a clean semantic layer scores the same as the plain same-model baseline (0.7567 vs 0.7530 / 74.2%), the failing questions concentrate on under-specified gold spots, and trace analysis shows review-driven answer hedging (Table 4).
+Current evidence points both ways. CloudOpsBench and BizAgentBench are positive examples: external benchmarks with deterministic scoring, semantic layers attached over standard tool interfaces, and knowledge that must generalize (5 SOP sections over 754 cases; 50 problem-class playbooks). DataAgentBench is the cautionary case: under sanctioned inputs alone a clean semantic layer scores the same as the plain same-model baseline, failing questions concentrate on under-specified gold spots, and trace analysis shows review-driven answer hedging (Table 4).
 
 **Call for semantic-layer benchmarks.** No existing benchmark is designed to measure a semantic layer. Current boards either rank backbone models plus generic harnesses or reward benchmark-specific overfitting. CloudOpsBench and BizAgentBench are the closest positive guidance, but both score task success, not semantic-layer quality. A benchmark for semantic layers should hold the backbone and harness fixed, vary the semantic asset across scenarios, and score ownership, provenance and conflict handling as well as task success.
 
@@ -417,22 +419,24 @@ The paper's claim is not a leaderboard position. It is that an independent, owne
 
 All numbers in this draft trace to `docs/paper/claims-evidence.md` (claim IDs C1–C11), which points to the artifacts above; the scope boundaries trace to `docs/paper/paper-argument-map.md`. The archival release freezes these documents together on 2026-12-27.
 
-## Appendix B — Citation keys (to be completed in `refs.bib`)
+## Appendix B — Citation keys (`refs.bib`)
+
+The BibTeX keys below match the bracketed labels used in the text; full entries are in `refs.bib`.
 
 **Papers, benchmarks and books**
 
-- `[SPIDER]` Spider: cross-domain semantic parsing of text-to-SQL (Yu et al., 2018).
-- `[BIRD]` BIRD: a big bench for large-scale database-grounded text-to-SQL evaluation (Li et al., 2023; mini-dev split used here).
-- `[RAT-SQL]` RAT-SQL: relation-aware schema encoding and linking for text-to-SQL parsers (Wang et al., 2020).
-- `[DAIL-SQL]` DAIL-SQL: a systematic study of in-context learning for text-to-SQL (Gao et al., 2023).
-- `[DAB]` DataAgentBench, preprint arXiv:2603.20576.
-- `[COB]` Wang et al., Cloud-OpsBench: a reproducible benchmark for agentic root cause analysis in cloud systems.
-- `[BIZ]` BizAgentBench: unveiling hidden challenges in deploying long-horizon agents for real-world business, preprint arXiv:2610.20424.
-- `[RAG]` Lewis et al., Retrieval-augmented generation for knowledge-intensive NLP tasks (2020).
-- `[GRAPHRAG]` Edge et al., From local to global: a graph RAG approach to query-focused summarization (2024).
-- `[DATAMESH]` Dehghani, Data Mesh: Delivering Data-Driven Value at Scale (O'Reilly; original article 2019).
-- `[SECI]` Nonaka and Takeuchi, The Knowledge-Creating Company (1995).
+- `[SPIDER]` Spider: a large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL (Yu et al., EMNLP 2018).
+- `[BIRD]` BIRD: a big bench for large-scale database-grounded text-to-SQL evaluation (Li et al., NeurIPS 2023 Datasets and Benchmarks; mini-dev split used here).
+- `[RAT-SQL]` RAT-SQL: relation-aware schema encoding and linking for text-to-SQL parsers (Wang et al., ACL 2020).
+- `[DAIL-SQL]` Text-to-SQL empowered by large language models: a benchmark evaluation (Gao et al., PVLDB 2024; arXiv:2308.15363).
+- `[DAB]` Can AI agents answer your data questions? A benchmark for data agents (Ma et al., arXiv:2603.20576).
+- `[COB]` Cloud-OpsBench: a reproducible benchmark for agentic root cause analysis in cloud systems (Wang et al., arXiv:2603.00468).
+- `[BIZ]` BizAgentBench: unveiling hidden challenges in deploying long-horizon agents for real-world business (Zhao et al., arXiv:2610.20424).
+- `[RAG]` Retrieval-augmented generation for knowledge-intensive NLP tasks (Lewis et al., NeurIPS 2020).
+- `[GRAPHRAG]` From local to global: a graph RAG approach to query-focused summarization (Edge et al., arXiv:2404.16130, 2024).
+- `[DATAMESH]` Dehghani, Data Mesh: Delivering Data-Driven Value at Scale (O'Reilly, 2022; original article 2019).
+- `[SECI]` Nonaka and Takeuchi, The Knowledge-Creating Company (Oxford University Press, 1995).
 
 **Specifications and documentation (not peer-reviewed papers)**
 
-- `[MCP]` Anthropic, Model Context Protocol — specification and documentation, https://modelcontextprotocol.io
+- `[MCP]` Anthropic, Model Context Protocol — specification and documentation, https://modelcontextprotocol.io (`@misc` entry in `refs.bib`).

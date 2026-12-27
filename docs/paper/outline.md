@@ -204,14 +204,15 @@ Existing result charts: `assets/charts/bird-minidev.svg`, `cloudopsbench-2026-12
 
 ## Open items
 
-- [ ] Write §3–§4 from `paper-argument-map.md` §4 (mark implementation status per governance attribute: `Owner` = design principle; `Version` = external snapshots; `Audit` = no independent review).
-- [ ] Draft §6.1–6.6 from the claim ledger (numbers copied only from `claims-evidence.md` / scenario artifacts); apply the experiment-role labels; Table 2 / Table 7 footnotes carry macro vs raw, single-round / targeted-rerun, post-adjudication labels.
+- [x] §3–§4 written in `manuscript.md` from `paper-argument-map.md` §4 (implementation status marked per governance attribute; review passes applied 2026-12-27).
+- [x] §6.1–6.6 drafted in `manuscript.md` from the claim ledger (experiment-role labels; Table 2 / Table 7 footnotes carry macro vs raw, single-round / targeted-rerun, post-adjudication labels; review pass applied 2026-12-27).
 - [ ] Bird 74-ruling audit trail (type / `sop.md` anchor / time order) documented from ledger + `sop.md`; independent blind audit stays Future Work.
-- [ ] Write the Discussion position: compliance is necessary, not sufficient → ① zero intrusion into harness code ② fewer, business-friendly prompts; COB + Biz positive guidance, DAB cautionary; call for semantic-layer benchmarks.
-- [ ] State the gap explicitly in Discussion & Limitations: no benchmark is designed to measure a semantic layer; COB / Biz are task-level benchmarks (closest positive guidance, not clean measurements); no layer ablation.
-- [ ] DAB section scope: keep compressed (clean base + governance observations + brief incremental plan).
-- [ ] Reference list / `refs.bib`; final check of trace hashes / paths.
-- [ ] Writing order: §3 TSM → §4 DLR → §6 Experimental Evaluation → §5 System Architecture → §7–§8 Discussion / Limitations → §1–§2 + Abstract.
+- [x] Discussion position written (§7.4: compliance is necessary, not sufficient → ① zero intrusion into harness code ② fewer, business-friendly prompts; COB + Biz positive guidance, DAB cautionary; call for semantic-layer benchmarks).
+- [x] Gap stated explicitly in Discussion & Limitations (no benchmark is designed to measure a semantic layer; COB / Biz are task-level benchmarks; no layer ablation).
+- [x] DAB section scope: compressed (clean base + governance observations + brief incremental plan).
+- [x] Reference list / `refs.bib` created (12 entries, `docs/paper/refs.bib`); trace bundle paths + Biz SHA256 checked 2026-12-27.
+- [ ] Final author list, affiliations and acknowledgements (author input required); Figures 1–4 artwork.
+- [x] Writing order followed: §3 TSM → §4 DLR → §6 Experimental Evaluation → §5 System Architecture → §7–§8 → §1–§2 + Abstract; full draft `manuscript.md` frozen 2026-12-27.
 - [ ] Deferred experiments (see "Archival-release scope and deferred work") stay Future Work — no run without a plan and confirmation.
 - [x] Unified template implementation (`dlr-v2`, phases 0–5; all four scenario YAMLs migrated; unified-build single rounds done 2026-12-25 / 26).
 - [x] Flagship evidence = BizAgentBench, unified-build final ledger 45/50 (90%) (label: single-run final ledger with targeted L3 refinement, not a 5-round mean).
