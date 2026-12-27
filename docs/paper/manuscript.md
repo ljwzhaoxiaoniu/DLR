@@ -65,7 +65,7 @@ A piece of knowledge is assigned by asking, in order:
 3. Is it a mapping from question wording to model terms, or a convention that holds only with the scenario's business context (and is not a workflow)? Then it belongs to **L2**.
 4. Is it a playbook, exception or trap for a kind of question? Then it belongs to **L3**.
 
-L3 admission is on demand and limited to three tiers: (1) a dataset defect, (2) the question is wrong without the section, or (3) the question costs more than 150k tokens without the section. A section is re-run after every edit. Section shapes follow the workload: a single-query task receives a settlement clause; a diagnosis task receives a decision tree; a long-horizon operation receives an operational playbook.
+L3 admission is on demand and limited to three tiers: (1) a dataset defect, (2) the question is wrong without the section, or (3) the question costs more than 150k tokens without the section (an admission heuristic, not a hard per-question constraint). A section is re-run after every edit. Section shapes follow the workload: a single-query task receives a settlement clause; a diagnosis task receives a decision tree; a long-horizon operation receives an operational playbook.
 
 ### 3.3 Ownership and conflict precedence
 
@@ -73,7 +73,7 @@ On conflict, the cross-layer precedence is
 
 `disputes > L3 > L2 > source literal`
 
-A strictly matching L3 section is the highest authority for its question; L2 conventions outrank the source literal; L1 states the source's actual structure. **`disputes` is a governance mechanism, not a fourth layer.** A dispute is a recorded adjudication: in birdminidev, a question-level ruling is published as an L3 section tagged `dataset issue`, with a conflict type and a per-question ledger entry. The runtime precedence is carried by the agent's operating layer (`AGENTS.md`) together with exact-match retrieval of L3 sections (`dlr_search_sop`).
+A strictly matching L3 section is the highest authority for its question; L2 conventions outrank the source literal; L1 states the source's actual structure. **`disputes` is a governance mechanism, not a fourth layer.** A dispute is a recorded adjudication: in birdminidev, a question-level ruling is published as an L3 section tagged `dataset issue`, with a conflict type and a per-question ledger entry. The runtime precedence is carried by the agent's operating layer (`AGENTS.md`) together with exact-match retrieval of L3 sections (`dlr_search_sop`). Write-back is auditable through external snapshots rather than a per-entry version field: the ruling is published in `sop.md` with its type tag and required output form, the per-question ledger records the resulting verdict, and each re-run archives the knowledge snapshot, so a change to a ruling can be traced to the snapshot on which the verdict was made.
 
 ### 3.4 A knowledge governance model
 
@@ -84,7 +84,7 @@ We describe a semantic item by eight attributes. The manuscript marks the implem
 | Layer | which level | **Implemented** — separate source trees, build indexes and MCP tools for L1/L2/L3 |
 | Owner | who maintains it | **Design principle** — ownership lines are documented; no per-entry owner field yet |
 | Scope | where it applies | **Partial** — L1 is scenario-package scoped; L2 entries carry `source_qids` or `system` fields and per-file splits; L3 scope is the verbatim question title, symptom-wording class or problem-class title, enforced by exact-match retrieval |
-| Source | provenance / evidence anchor | **Partial** — L1 PE grounding (`physical_table_id` / `resource` + attribute `binding` ∈ {column, field, observation, derived}); L2 provenance fields exist in some scenarios (anchors, basis, source cases, source question ids) but not all; L3 metadata is scenario-specific (type tags, systems, source), not uniform |
+| Source | provenance / evidence anchor | **Partial** — L1 points at its physical anchor (`physical_table_id` / `resource`); L2 provenance fields exist in some scenarios (`source_qids`, `anchors`, `basis`, `source_cases`) but not all; L3 metadata is scenario-specific (type tags, systems, source), not uniform |
 | Admission | why it may sit on this layer | **Convention** — the four-question classification and the L3 three-tier admission; type tags in `sop.md` |
 | Version | version and effective time | **External** — git commits, L1/L2 freeze references, per-pass knowledge snapshots in trace bundles, rebuilt indexes; no per-entry version field |
 | Precedence | conflict priority | **Implemented as instructions** — `AGENTS.md` and exact-match retrieval; documented in the concept specification |
@@ -94,7 +94,7 @@ We present these attributes as an organizing model, **not** as fully implemented
 
 ### 3.5 Progressive disclosure
 
-The semantic layer is consumed progressively. The agent first recalls candidate business objects through L1 (`dlr_semantic_query` or, in the state profile, `state_model_query`), then requests the PE mapping (the mandatory second hop that yields the source, the modeled columns, the anchor and read hints), and retrieves L2 or L3 content only when needed. L3 is delivered per question by a vector index: only the section that restates the question is returned, so a section's cost is paid only on the question it addresses. L1 recall intentionally returns no physical table or column names; the PE mapping is the contract through which physical access becomes possible.
+Progressive disclosure is the consumption contract of the semantic layer. The agent recalls candidate business objects at L1, resolves the physical surface only through the PE mapping, and retrieves L2 or L3 content when the current step needs it. L1 recall never exposes physical table or column names; physical access is unlocked by the PE mapping. L3 is retrieved per question: only the section that restates the question is returned, so a section's cost is paid only on the question it addresses. The concrete tools and the two-hop protocol are given in Section 5.2.
 
 > **[Figure 1 about here]** — TSM three levels and data flow (see `figures/`).
 
@@ -257,14 +257,14 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 
 **Table 7 — DataAgentBench arms.**
 
-| Arm | Semantic layer | Rounds | Macro Pass@1 | Raw pass |
+| Arm | Semantic layer | Rounds | Macro Pass@1 (stratified) | Raw trial pass count |
 |---|---|---:|---:|---:|
 | Bare control | none; official `db_description` + hints, `dab-tools` only | 1 × 54 | 0.7000 | 38/54 (70.4%) |
 | Sanctioned-only clean base | L1 from `db_description.txt`; 35 L2 entries restating official descriptions; generic `sop_base` | 1 × 54 | 0.7567 | 43/54 (79.6%) |
 | Full three-level (tuned) | L1 + L2 + `sop_base` + 54 per-question L3 sections | 5 × 54 | 0.9792 | 265/270 (98.1%) |
 | Published same-model untuned refs | #176 FinDA 0.7530 (5 runs); #144 data-agent 74.2% | — | 0.7530 / 74.2% | — |
 
-*Raw pass is the trial pass count; macro Pass@1 is the stratified mean over the 12 datasets. Bare and clean base are one round each; the full three-level result is five archived rounds. The sanctioned-only clean base and the tuned set are two independent modeling sets, not a controlled pair.*
+*Macro Pass@1 is the unweighted mean over the 12 datasets of each dataset's pooled pass rate; the raw trial pass count is passed trials / total trials and is not equal to the macro value (e.g., 38/54 = 70.4% raw vs 0.7000 macro). Bare and clean base are one round each; the full three-level result is five archived rounds. The sanctioned-only clean base and the tuned set are two independent modeling sets, not a controlled pair.*
 
 **Three findings to highlight.** (1) Reorganizing schema information alone yields limited gain: the sanctioned-only clean base (macro 0.7567, raw 43/54) is close to the bare control (macro 0.7000, raw 38/54), both at one round, and sits at the level of the published same-model untuned baselines (0.7530 / 74.2%). (2) Domain consensus and business conventions may add value. (3) Task-level SOP can further improve particular questions. Findings (2) and (3) are **not layer-isolated**: the clean base and the tuned set are independent modeling sets and no ablation separates L1, L2 and L3.
 
@@ -419,15 +419,20 @@ All numbers in this draft trace to `docs/paper/claims-evidence.md` (claim IDs C1
 
 ## Appendix B — Citation keys (to be completed in `refs.bib`)
 
+**Papers, benchmarks and books**
+
 - `[SPIDER]` Spider: cross-domain semantic parsing of text-to-SQL (Yu et al., 2018).
 - `[BIRD]` BIRD: a big bench for large-scale database-grounded text-to-SQL evaluation (Li et al., 2023; mini-dev split used here).
 - `[RAT-SQL]` RAT-SQL: relation-aware schema encoding and linking for text-to-SQL parsers (Wang et al., 2020).
 - `[DAIL-SQL]` DAIL-SQL: a systematic study of in-context learning for text-to-SQL (Gao et al., 2023).
-- `[DAB]` DataAgentBench (arXiv:2603.20576).
+- `[DAB]` DataAgentBench, preprint arXiv:2603.20576.
 - `[COB]` Wang et al., Cloud-OpsBench: a reproducible benchmark for agentic root cause analysis in cloud systems.
-- `[BIZ]` BizAgentBench: unveiling hidden challenges in deploying long-horizon agents for real-world business (arXiv:2610.20424).
-- `[MCP]` Anthropic, Model Context Protocol.
+- `[BIZ]` BizAgentBench: unveiling hidden challenges in deploying long-horizon agents for real-world business, preprint arXiv:2610.20424.
 - `[RAG]` Lewis et al., Retrieval-augmented generation for knowledge-intensive NLP tasks (2020).
 - `[GRAPHRAG]` Edge et al., From local to global: a graph RAG approach to query-focused summarization (2024).
 - `[DATAMESH]` Dehghani, Data Mesh: Delivering Data-Driven Value at Scale (O'Reilly; original article 2019).
 - `[SECI]` Nonaka and Takeuchi, The Knowledge-Creating Company (1995).
+
+**Specifications and documentation (not peer-reviewed papers)**
+
+- `[MCP]` Anthropic, Model Context Protocol — specification and documentation, https://modelcontextprotocol.io
