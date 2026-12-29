@@ -36,7 +36,7 @@ LLM data agents (navigation · reasoning · arbitration · execution)
 |---|---|---|
 | **RQ1** | How can heterogeneous physical data resources be given a unified, reusable logical representation? | §4 DLR — LE/PE, ARCS, PAS, unified `dlr-v2` template (table PE / state PE) |
 | **RQ2** | How should semantic knowledge be organized across levels, and how are ownership and conflict managed? | §3 TSM — L1/L2/L3, admission criteria, ownership, conflict precedence, governance model (§4.1 below) |
-| **RQ3** | What can this semantic infrastructure do across different data-agent tasks, and where are its boundaries? | §6 experiments (E1a / E1b / E2 / E3) + efficiency; boundaries stated in §6.6, §7–§8 |
+| **RQ3** | What can this semantic infrastructure do across different data-agent tasks, and where are its boundaries? | §6 experiments (E1a / E1b / E2 / E3) + efficiency; boundaries stated in §6.7, §7–§8 |
 
 ## 3. Contributions (4)
 
@@ -87,7 +87,7 @@ LLM data agents (navigation · reasoning · arbitration · execution)
 
 ### 4.3 Delivery architecture (§5)
 
-- **TSM Core Service** — vectors (LanceDB `entities` rows: `logical_entity` / `entity` / `attribute` / `pas_relation`), graph (LE / LA / PE / PA / PAS; in-memory default, Neo4j-compatible), embeddings (bge-small-zh-v1.5 for bird/COB; bge-base-en-v1.5 for Biz), build / verify / grade.
+- **TSM Core Service** — vectors (LanceDB `entities` rows: `logical_entity` / `entity` / `attribute` / `pas_relation`), graph (LE / LA / PE / PA / PAS; in-memory default, Neo4j-compatible), embeddings (bge-small-zh-v1.5 for bird/COB; bge-base-en-v1.5 for Biz and DAB), build / verify / grade.
 - **MCP tool surface by profile** — table/mixed 8 tools (`dlr_semantic_query`, `dlr_search_consensus`, `dlr_search_sop`, `get_pe_mapping`, `get_full_data_info`, `get_le_attrs`, `get_pas_relation`, `execute_sql`); state 3 tools (`state_model_query`, `dlr_search_consensus`, `dlr_search_sop`); v1 `dlr` 7 (no `get_pas_relation`); DAB trims `execute_sql` → 7 (verified 2026-12-27, C3).
 - **Scenario Package** — `sources/{configs/DLR, consensus, sop.md}` + `eval/` + `fixtures/` + `results/` (C4).
 - **AGENTS operating layer** — runtime discipline (priority, tool discipline, submit contract); the authority binding for L3.

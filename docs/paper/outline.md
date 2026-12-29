@@ -6,7 +6,7 @@
 
 **Publication mode.** Archival preprint / provenance release (public record — not a venue submission); frozen 2026-12-27. **Venue note.** If posted, arXiv (cs.CL primary; cs.AI / cs.DB cross-list).
 
-**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`manuscript.md`](manuscript.md) — first full draft (Markdown, English); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C11) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts. **Source-of-truth order:** `claims-evidence.md` → `paper-argument-map.md` → `outline.md` (one-way sync before freeze).
+**Companions.** [`paper-argument-map.md`](paper-argument-map.md) — the writing contract (title, thesis, RQs, contributions, formal definitions, claim boundaries, experiment priorities); [`manuscript.md`](manuscript.md) — first full draft (Markdown, English); [`claims-evidence.md`](claims-evidence.md) — claim → evidence ledger; the claim IDs (C1–C12) cited below are defined there and are the single source of truth for numbers (**C# = claim ID, never a contribution**). [`notes/`](notes/) — design viewpoints and scenario decisions. `figures/` — figure sources/exports. `assets/charts/` — result charts. **Source-of-truth order:** `claims-evidence.md` → `paper-argument-map.md` → `outline.md` (one-way sync before freeze).
 
 **Core thesis.**
 
@@ -24,7 +24,7 @@ LLM data agents must bridge natural-language questions and heterogeneous structu
 
 ## Contributions (4)
 
-> Contributions are numbered **1–4** (not C1–C4) to avoid collision with claim IDs C1–C11. Formal definitions and per-contribution "must not claim" bounds are in [`paper-argument-map.md`](paper-argument-map.md) §3–§4.
+> Contributions are numbered **1–4** (not C1–C4) to avoid collision with claim IDs C1–C12. Formal definitions and per-contribution "must not claim" bounds are in [`paper-argument-map.md`](paper-argument-map.md) §3–§4.
 
 1. **Three-Level Semantic Modeling (TSM)** — L1 data-source level (`dlr`) / L2 domain-consensus level (`consensus`) / L3 task-SOP level (`sop`), with admission criteria, knowledge ownership, conflict precedence (`disputes > L3 > L2 > source literal`), and progressive disclosure.
 2. **Decoupled Logic Representation (DLR)** — LE/PE decoupling, ARCS projection anchors, PAS semantic routing, PE-as-view-contract; **one unified template (`dlr-v2`) with two PE kinds — table PE and state PE** (`dlr-state` = state-PE profile read alias; `dlr` v1 = legacy). **Core highlight: PE = a non-materialized projection of physical tables** — ⟨T, A, R, C, S⟩ (table space incl. homogeneous table families · anchor · row space incl. unwind · columns · semantics), with public projection to LE. See `notes/pe-projection.zh.md`, `notes/unified-template-plan.zh.md`.

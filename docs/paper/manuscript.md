@@ -1,6 +1,6 @@
 # Three-Level Semantic Modeling for LLM Data Agents: Decoupled Representation, Semantic Governance, and Progressive Disclosure
 
-*Archival preprint / provenance release, frozen 2026-12-27. Numbers follow `claims-evidence.md`; scope boundaries follow `paper-argument-map.md`. Bracketed citation keys refer to `refs.bib`.*
+*Archival preprint / provenance release, frozen 2026-12-27; revised 2026-12-29 (editorial: §3.1 anchoring wording, §5.3/§6.1 harness scope and run provenance, §6.6 modeling-effort accounting; no result numbers changed). Numbers follow `claims-evidence.md`; scope boundaries follow `paper-argument-map.md`. Bracketed citation keys refer to `refs.bib`.*
 
 **Authors and affiliations.** [To be completed by the authors before publication.]
 **Acknowledgements.** [To be completed by the authors before publication.]
@@ -37,7 +37,7 @@ This is an archival preprint / provenance release (frozen 2026-12-27). We report
 
 **Retrieval-augmented generation and GraphRAG.** RAG [RAG] and graph-based variants [GRAPHRAG] retrieve text context for a query. In our design, a LE is the natural schema anchor for knowledge: knowledge endpoints (document collections, retrieval services) hang under LEs, so the semantic layer navigates to the right endpoint, while retrieval inside an endpoint (including GraphRAG internals) remains the job of the retrieval system. L2 consensus is not a document store and is not called a knowledge base; it holds scenario-level, non-workflow conventions built on L1.
 
-**Tool protocols and agent harnesses.** The Model Context Protocol [MCP] provides a standard tool surface. Our delivery layer attaches the semantic service to an agent harness through MCP only — no harness-code intrusion — and keeps the semantic asset independent of any particular harness or backbone model. We treat cross-harness and cross-model portability as an architectural claim; this paper does not report a controlled cross-harness experiment.
+**Tool protocols and agent harnesses.** The Model Context Protocol [MCP] provides a standard tool surface. Our delivery layer attaches the semantic service through MCP, or — where a native harness has no MCP client (BizAgentBench) — through a thin local HTTP bridge onto the same service; upstream harness code is not edited. The semantic asset is kept independent of any particular harness or backbone model. Cross-harness and cross-model portability is an architectural claim; this paper does not report a controlled cross-harness experiment.
 
 **Agent evaluation and benchmark governance.** External benchmarks evaluate end-to-end task success: DataAgentBench [DAB] for multi-database analysis, Cloud-OpsBench [COB] for agentic root-cause analysis, and BizAgentBench [BIZ] for long-horizon business operations. Our study reuses these benchmarks as scenario environments and adds governance observations (Section 6.2.2). No existing benchmark is designed to measure a semantic layer: current boards either rank backbone models plus generic harnesses or reward benchmark-specific overfitting.
 
@@ -57,7 +57,7 @@ TSM sorts what it takes to answer a question by **who maintains it and when it c
 | Domain-consensus level (L2) | `consensus` | How a question's wording is computed or filtered: term-to-value mappings, conventions, background | domain business staff | with the business's conventions |
 | Business-logic level (L3) | `sop` | How this kind of question is settled: playbooks, exceptions, traps, closure discipline | business staff | with the process / playbook |
 
-The three levels are anchored **in parallel**: when a question arrives, all three are retrieved and cross-checked before the answer is constructed. They are not a pipeline. TSM is **schema-level only**: instance-level facts (concrete row values, per-snapshot state, concrete entity lists) are outside the semantic system and are computed on demand or fetched through external tools.
+The three levels are anchored **in parallel** as authority lines over the same scenario: none is a preprocessing step for another, and the conflict precedence (Section 3.3) applies across all three. Consumption is progressive rather than simultaneous (Section 3.5): the agent recalls candidate objects at L1 first and retrieves L2 or L3 when the current step needs a convention, a procedure or a ruling; a cross-level conflict is resolved by consulting the levels involved under the precedence order. TSM is **schema-level only**: instance-level facts (concrete row values, per-snapshot state, concrete entity lists) are outside the semantic system and are computed on demand or fetched through external tools.
 
 ### 3.2 Admission criteria
 
@@ -172,9 +172,9 @@ The tool surface realizes the consumption contract of Section 3.5: L1 recall nev
 
 A **scenario package** contains everything needed to build and evaluate one semantic layer: `sources/configs/DLR/*.yaml` (L1), `sources/consensus/*.jsonl` (L2), `sources/sop.md` (L3, with an optional generic `sop_base.md`), an `eval/` directory with the evaluation adapter, `fixtures/` with reference fixtures, and `results/` with run archives. One scenario manifest declares the package and any tool exclusions.
 
-On the agent side, the semantic service is attached only over MCP — no code in the agent loop or tool pipeline is changed. The runtime discipline is carried by an operating layer (`AGENTS.md`) that states the tool table, the layer precedence, the two-hop rule, evidence requirements and the drill-down feedback contract. This is what binds the authority of L3: without an operating layer the precedence order exists only on paper.
+On the agent side, the semantic service is attached without editing the agent loop or tool pipeline. birdminidev, DataAgentBench and CloudOpsBench run on the project's harness (`dsh`, the DeepSeek agent harness used in this study), which consumes the service over MCP and loads the scenario package. BizAgentBench keeps its native benchmark harness and environment: a thin external runner adapter swaps its two knowledge-tool callbacks (`search_knowledge`, `read_document`) for the three semantic tools and appends a retrieval note to the environment policy, leaving the benchmark's record and action tools, customer simulator and verifier untouched (Section 6.4). In all four scenarios the runtime discipline is carried by an operating layer (`AGENTS.md`) that states the tool table, the layer precedence, the two-hop rule, evidence requirements and the drill-down feedback contract. This is what binds the authority of L3: without an operating layer the precedence order exists only on paper.
 
-We emphasize the scope of this claim: the architecture is harness-agnostic and model-agnostic by construction, and the same substrate has been run by the project's harness (`dsh`, the DeepSeek agent harness used in this study) across the four scenarios. **We do not report a controlled cross-harness experiment in this paper**; cross-harness portability remains an architectural claim.
+We emphasize the scope of this claim: the architecture is harness-agnostic and model-agnostic by construction; three scenarios have been run on `dsh` and BizAgentBench on its native harness. **We do not report a controlled cross-harness experiment in this paper**; cross-harness portability remains an architectural claim.
 
 ### 5.4 Evaluation harness
 
@@ -186,7 +186,7 @@ Each scenario keeps a per-question ledger (`questions.csv` and a summary) and a 
 
 ### 6.1 Setup
 
-**Scenarios.** Table 1 summarizes the four scenarios. All four run the same backbone model (DeepSeek-V4.1-Flash) through the same agent harness family, with the semantic layer attached over MCP.
+**Scenarios.** Table 1 summarizes the four scenarios. All four run the same backbone model (DeepSeek-V4.1-Flash); birdminidev, DataAgentBench and CloudOpsBench run on `dsh`, while BizAgentBench runs on its native benchmark harness, with the semantic service attached as described in Section 5.3.
 
 **Table 1 — Scenario matrix.**
 
@@ -198,6 +198,8 @@ Each scenario keeps a per-question ledger (`questions.csv` and a summary) and a 
 | BizAgentBench [BIZ] | mixed assets: data + API capabilities + documents; state PE + capabilities | 50 long-horizon tasks (30 Operations Desk + 20 PSP); 404 collections / 3,121 records / 601 capabilities / 789 documents | 3 L1 YAML · 191 L2 entries · 50 L3 sections | state profile, 3 tools (`dlr_l1/l2/l3` replace `search_knowledge` / `read_document`) | Integrated operations (flagship); assisted setting; unified-build single store + targeted L3/AGENTS refinement |
 
 **Protocol labels.** We use three labels and never mix them in one number: *sanctioned-only* (knowledge is built strictly from the benchmark's sanctioned inputs), *tuned* (per-question or task-specific semantic content) and *assisted* (official knowledge tools replaced by the semantic tools). The DataAgentBench arms carry these labels explicitly; BizAgentBench is an assisted setting; birdminidev's L3 rulings and CloudOpsBench's SOP are labelled where they apply.
+
+**Run provenance.** The frozen unified-build runs were produced from 2026-12-20 to 2026-12-26. The three `dsh` scenarios ran on `dsh` 0.3.0-rc.4; BizAgentBench ran on its native benchmark harness. Embedding indexes use `BAAI/bge-small-zh-v1.5` for birdminidev and CloudOpsBench and `BAAI/bge-base-en-v1.5` for DataAgentBench and BizAgentBench. Per-run dates, knowledge snapshots and SHA-256 hashes are archived in the trace bundles (Appendix A).
 
 **Metrics.** birdminidev is graded on answer agreement with the gold reference; for defective questions, an L3 ruling calibrated to the true reading yields an *overturned* verdict tagged `dataset issue`. DataAgentBench is scored by each query's upstream validator: Pass@1 is a stratified macro mean over the 12 datasets; we also report the raw trial pass count, which is not the same quantity (e.g., 43/54 = 79.6% raw vs macro 0.7567). CloudOpsBench uses the upstream scorer: outcome CA (component accuracy), FA (fault-type accuracy) and JRA (joint RCA accuracy, both correct); process MC (milestone coverage), EOC (evidence-order consistency), ECR (evidence closure rate) and EE (evidence efficiency). BizAgentBench uses deterministic G (goal), P (process) and F (protection) checks; strict success requires G∧P∧F, and intermediate failure IF = ¬(P∧F).
 
@@ -308,7 +310,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 
 **Pre-migration archive (label only).** The archived 190-round pre-migration ledger recorded JRA 753/754 (99.9%), CA 753, FA 754, ECR-closed 740 (98.1%); process MC 0.9956, EOC 0.9801, ECR 0.9814, EE 0.2977; 16.1 steps, 232.5k tokens per case, cache-read 74%.
 
-**External comparison (Table 3).** We compare six metrics with the strongest of the 10 public bare-model baselines published in the upstream README. No same-model, no-semantic-layer control is run for CloudOpsBench; this comparison is a reference point only (see Section 6.6).
+**External comparison (Table 3).** We compare six metrics with the strongest of the 10 public bare-model baselines published in the upstream README. No same-model, no-semantic-layer control is run for CloudOpsBench; this comparison is a reference point only (see Section 6.7).
 
 **Table 3 — CloudOpsBench: six-metric comparison with the strongest published bare-model baselines.**
 
@@ -329,7 +331,7 @@ birdminidev and DataAgentBench form one evidence line on table PE. E1a asks whet
 
 **Question.** Can the same semantic infrastructure support long-horizon business tasks in which data, API capabilities, knowledge and state changes interact?
 
-**Setting.** BizAgentBench has 50 long-horizon payment-operations tasks (30 Operations Desk + 20 PSP), 404 collections, 3,121 records, 601 discoverable business tools and 789 knowledge documents. The task's verifier is deterministic: Goal (G), Process (P) and Protection (F); strict success requires G∧P∧F, and intermediate failure is IF = ¬(P∧F). We run the **assisted** setting: the official `search_knowledge` / `read_document` tools are replaced by the semantic tools `dlr_l1/l2/l3`; the benchmark's record and action tools, customer simulator and verifier are unchanged. The semantic layer is the unified template's state PE plus capabilities (3 L1 files, 191 L2 entries, 50 L3 sections), served by the 3-tool state profile.
+**Setting.** BizAgentBench has 50 long-horizon payment-operations tasks (30 Operations Desk + 20 PSP), 404 collections, 3,121 records, 601 discoverable business tools and 789 knowledge documents. The task's verifier is deterministic: Goal (G), Process (P) and Protection (F); strict success requires G∧P∧F, and intermediate failure is IF = ¬(P∧F). We run the **assisted** setting on the benchmark's native harness: the official `search_knowledge` / `read_document` tools are replaced by the semantic tools `dlr_l1/l2/l3`; the benchmark's record and action tools, customer simulator and verifier are unchanged. The semantic layer is the unified template's state PE plus capabilities (3 L1 files, 191 L2 entries, 50 L3 sections), served by the 3-tool state profile.
 
 **Unified-build single-store final ledger (2026-12-26).** **strict 45/50 (90%) · G 45 · P 48 · F 50 · P∧F 48 · IF 4%.**
 
@@ -358,7 +360,27 @@ Table 5 reports steps, tool calls, tokens and cache reads per scenario. The scen
 
 *\* Upstream CloudOpsBench defines `Steps` as total tool invocations (no separate LLM-step count). Token values are per-task means unless a median is given, and are totals including cache reads. DataAgentBench cost fields are derived from the trace `*_dlr.ndjson` logs (`status.usage.totalTokens` summed over steps; `step_start` events = steps; `tool_call` events = tool calls; one round per arm unless noted) and follow the usage caliber input + cache read + cache write + output. CloudOpsBench token statistics are from the scenario's `results/STATS.md`; BizAgentBench tokens are the ledger mean (not median; no per-task median is reported).*
 
-### 6.6 Evidence boundaries and deferred experiments
+### 6.6 Modeling effort and integration intrusion
+
+Beyond runtime (Table 5), the cost of the approach has two dimensions: the semantic modeling effort an owner must spend, and how far the integration reaches into sources, harness code and agent behavior. Table 8 reports the static surface of the frozen unified-build artifacts. Author person-hours were not logged, so asset size is the only quantitative proxy for modeling effort reported here.
+
+**Table 8 — Modeling effort and integration intrusion (frozen unified-build artifacts).**
+
+| Dimension | birdminidev | DataAgentBench | CloudOpsBench | BizAgentBench |
+|---|---|---|---|---|
+| L1 source (files · lines) | 11 · 4,233 | 12 · 3,713 | 2 · 10,114 | 3 · 24,449 |
+| L2 consensus entries | 91 | 35 | 15 | 191 |
+| L3 SOP (sections · lines) | 190 · 1,634 | `sop_base` (337) + 54 · 2,716 | 5 · 106 | 50 · 1,056 |
+| Operating layer `AGENTS.md` (lines) | 164 | 178 | 78 | 48 (46 before revision) |
+| Source intrusion | none — question, evidence, data and gold untouched (Section 6.2.1) | none | none | none — benchmark world, record/action tools and verifier unchanged |
+| Harness intrusion | none — `dsh` runs unmodified; MCP + scenario package | none — `dsh` unmodified; `execute_sql` trimmed by manifest | none — `dsh` unmodified; upstream data plane unchanged | upstream files unedited; an external runner adapter swaps the two knowledge-tool callbacks for three semantic tools and appends the retrieval note + operating layer to the environment policy |
+| Agent behavior adaptation | `AGENTS.md` operating layer (prompt-level discipline) | same | same | same (appended to the environment policy) |
+| Integration surface | MCP tool surface, 8 tools | 7 tools | 3 semantic tools + upstream tools | 3 semantic tools + benchmark tools (local HTTP bridge) |
+| Post-round knowledge fitting | second pass on 12 questions (10 new + 2 amended L3 sections) | tuned 54-section set historical only; not accepted by the benchmark | second pass: 13 failures + 7 anchors; third pass: 6 | second pass: 15; third pass: 8 |
+
+*Counts are from the final frozen sources (lines by `wc -l`; sections = `###` headings). All four scenarios change the semantic environment — knowledge assets, tool registration and a prompt-level operating layer — not the execution framework: no agent loop, benchmark world, simulator or verifier code is edited; the BizAgentBench adapter is a wrapper outside the upstream code. Post-round fitting passes are those already labelled in Sections 6.2–6.4 and Section 8. Runtime cost is listed separately in Table 5; low modeling effort does not imply low runtime cost (per-task tokens range from 69.5k to 10.42M).*
+
+### 6.7 Evidence boundaries and deferred experiments
 
 The four experiments answer different questions and do not add up to a single leaderboard; Table 2 carries the labels, and the five boundaries of the evidence are stated once in Section 8. The following experiments are deferred to future work: cross-harness experiments, matched-round reruns of DataAgentBench on a frozen configuration, a complete L1/L2/L3 ablation, a no-semantic-layer control for CloudOpsBench or BizAgentBench, an independent blind audit of the 74 birdminidev rulings, a fifth benchmark, large-scale cross-model comparison and extensive repeats on all four scenarios.
 
@@ -386,7 +408,7 @@ Current evidence points both ways. CloudOpsBench and BizAgentBench are positive 
 
 ### 7.5 Outlook: ownership-preserving, trace-driven semantic assets
 
-The design has three implications we state as outlook, not as results. (1) **Navigation without centralization.** A PE is a non-materialized projection, a capability points at an existing API, a knowledge endpoint points at an existing retrieval system, and LEs are schema-level with zero instance values. The semantic layer adds navigation, not ownership: data, knowledge and API assets remain governed by their existing owners, which is consistent with domain ownership and federated governance [DATAMESH]. (2) **SOP as an organizational asset.** L3 sections are executable, retrievable and iterable; when business staff can write, test and revise a section on the question it addresses, a governance loop forms (use, gap exposed, revision, verified re-run). We treat this as a design vision; the evaluation only demonstrates the mechanism (admission tiers, per-question isolation, targeted re-runs). (3) **A harness-agnostic substrate and trace-driven maintenance.** Because the semantic layer is attached only through MCP and the model is a consumable, the semantic asset survives model and harness changes. Trace logs can expose gaps for verified updates, moving maintenance from hand-written files toward natural-language rule statements that are fitted, validated and versioned [SECI]. These are directions, not claims of an achieved self-improving system.
+The design has three implications we state as outlook, not as results. (1) **Navigation without centralization.** A PE is a non-materialized projection, a capability points at an existing API, a knowledge endpoint points at an existing retrieval system, and LEs are schema-level with zero instance values. The semantic layer adds navigation, not ownership: data, knowledge and API assets remain governed by their existing owners, which is consistent with domain ownership and federated governance [DATAMESH]. (2) **SOP as an organizational asset.** L3 sections are executable, retrievable and iterable; when business staff can write, test and revise a section on the question it addresses, a governance loop forms (use, gap exposed, revision, verified re-run). We treat this as a design vision; the evaluation only demonstrates the mechanism (admission tiers, per-question isolation, targeted re-runs). (3) **A harness-agnostic substrate and trace-driven maintenance.** Because the semantic layer is attached through the MCP tool surface (or a thin bridge where a native harness has no MCP client) and the model is a consumable, the semantic asset is designed to outlive model and harness changes. Trace logs can expose gaps for verified updates, moving maintenance from hand-written files toward natural-language rule statements that are fitted, validated and versioned [SECI]. These are directions, not claims of an achieved self-improving system.
 
 ## 8 Limitations and Ethics
 
@@ -417,7 +439,9 @@ The paper's claim is not a leaderboard position. It is that an independent, owne
 | CloudOpsBench | `scenarios/cloudopsbench/DETAIL.md`; `results/STATS.md` | `results/cob_unified_traces.tar.gz` |
 | BizAgentBench | `scenarios/bizagentbench/DETAIL.md`; `eval/ledger.json` (`unified_build_2026_12_26`) | `results/biz_unified_traces.tar.gz` (49 MB; SHA256 `5718c8ca0d41568d2b022d2c654053fbbde093a1618ae92d7c53c8a737b255ba`) |
 
-All numbers in this draft trace to `docs/paper/claims-evidence.md` (claim IDs C1–C11), which points to the artifacts above; the scope boundaries trace to `docs/paper/paper-argument-map.md`. The archival release freezes these documents together on 2026-12-27.
+**Environment of the frozen runs.** Backbone model DeepSeek-V4.1-Flash; `dsh` 0.3.0-rc.4 for birdminidev, DataAgentBench and CloudOpsBench; BizAgentBench on its native benchmark harness; embeddings `BAAI/bge-small-zh-v1.5` (birdminidev, CloudOpsBench) and `BAAI/bge-base-en-v1.5` (DataAgentBench, BizAgentBench).
+
+All numbers in this draft trace to `docs/paper/claims-evidence.md` (claim IDs C1–C12), which points to the artifacts above; the scope boundaries trace to `docs/paper/paper-argument-map.md`. The archival release freezes these documents together on 2026-12-27; revised 2026-12-29 (no result numbers changed).
 
 ## Appendix B — Citation keys (`refs.bib`)
 
