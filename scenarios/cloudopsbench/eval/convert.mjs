@@ -209,7 +209,11 @@ const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manife
 for (const runDir of runDirs) {
   const meta = readMeta(runDir);
   const facts = readNdjsonFacts(runDir);
-  const logPath = findSessionLog(DSH_HOME, facts.sessionId);
+  // DSH_HOME 可能被 scripts/dlr-env.sh 指到场景专属 home；dsh 跑题的会话日志仍在仓库默认
+  // .dsh-home 时兜底找一次（避免把 dsh 轨迹误判成「无会话日志」而走 8KiB 截断的 ndjson）
+  const LEGACY_DSH_HOME = path.join(ROOT, "DSH-based Agent Service", ".dsh-home");
+  const logPath = findSessionLog(DSH_HOME, facts.sessionId)
+    || (path.resolve(DSH_HOME) !== path.resolve(LEGACY_DSH_HOME) ? findSessionLog(LEGACY_DSH_HOME, facts.sessionId) : null);
   let trace;
   if (logPath) {
     const records = zstdDecodeFrames(fs.readFileSync(logPath))
