@@ -116,6 +116,7 @@ node scenarios/cloudopsbench/eval/stats.mjs         # 重建 STATS.md / DETAIL.m
 scenarios/cloudopsbench/
 ├── tsm-scenario.json          # 场景清单（TSM_SCENARIO 解析用）
 ├── README.md · README.zh.md   # ← 场景说明（英文主 + 中文对照）
+├── AGENTS.md                  # 操作层（工具面 / 判序 / 纪律；归场景；按题答案契约逐题追加）
 ├── sources/
 │   ├── configs/DLR/           # L1 建模源（boutique.yaml · trainticket.yaml）
 │   ├── consensus/             # L2 领域共识（kubernetes.jsonl）

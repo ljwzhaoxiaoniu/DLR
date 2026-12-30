@@ -116,6 +116,7 @@ Two-way concurrency (memory-bound): set `COB_MCP_PORT=8001 CLOUDOPSBENCH_MCP_POR
 scenarios/cloudopsbench/
 ├── tsm-scenario.json          # the scenario manifest (for TSM_SCENARIO resolution)
 ├── README.md · README.zh.md   # ← this scenario's docs (EN primary + 中文对照)
+├── AGENTS.md                  # agent operating layer (tool surface / ordering / discipline; scenario-owned; per-case answer contract appended per run)
 ├── sources/
 │   ├── configs/DLR/           # L1 modeling sources (boutique.yaml · trainticket.yaml)
 │   ├── consensus/             # L2 domain consensus (kubernetes.jsonl)

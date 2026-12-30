@@ -8,13 +8,16 @@ English | [中文](README.zh.md)
 
 The project runs DLR inside the **Three-Level Semantic Modeling (TSM)** framework — **L1 `dlr`** (data-source level) / **L2 `consensus`** (domain-consensus level) / **L3 `sop`** (business-logic level). The admission criteria for a piece of knowledge are the governance line. See [docs/02-concept.md](docs/02-concept.md). One unified `dlr-v2` modeling template covers all four scenarios below (table and state physical entities).
 
-A checkout ships **seven npm packages** — the semantic service, the dsh bundle, the exam system, and four ready-to-run scenario packages — on top of a pluggable scenario layer:
+A checkout ships **seven npm packages** — the semantic service, the dsh bundle, the exam system, and four ready-to-run scenario packages — on top of a pluggable scenario layer. The **multi-host layer** adds three pack-ready packages (0.1.0): `tsm-host-core` (shared scenario preparation / ndjson normalization / one-switch env) and one host adapter per additional framework — `agentscope-tsm-agent`, `jiuwen-tsm-agent`; dsh keeps its existing `dsh-tsm-agent` / `dsh-tsm-eval`. Install only the host(s) you use:
 
 | Part · npm | What it is |
 |---|---|
 | `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | The semantic service (TypeScript): LanceDB vectors + graph backend (in-memory or Neo4j) + ONNX encoder, exposing **7 MCP tools** (`dlr`; 8 in `dlr-v2` incl. `get_pas_relation`; 3 for the state profile, e.g. Cloud-OpsBench/BizAgentBench) over streamable HTTP |
 | `DSH-based Agent Service/dsh-tsm-agent/` · [`dsh-tsm-agent`](https://www.npmjs.com/package/dsh-tsm-agent) | The **dsh bundle**: MCP semantic gateway + the scenario-independent paradigm skill + the TSM status overlay + the agent rules (launchers live in `DSH-based Agent Service/`) |
 | `DSH-based Agent Service/dsh-tsm-eval/` · [`dsh-tsm-eval`](https://www.npmjs.com/package/dsh-tsm-eval) | The **exam system**: runs a scenario's exam paper through dsh headless, scores it with `tsm grade`, and emits a replayable report (result + process + session-log forensics) |
+| `TSM Host Core/` · `tsm-host-core` *(pack-ready 0.1.0)* | Shared **host layer**: scenario preparation (question / operating-layer `AGENTS.md` / run-dir layout), dsh-shaped ndjson normalizer, and `dlr-env.sh` one-switch env for all three hosts. Scenario packages own their `AGENTS.md` (declared in `tsm-scenario.json` → `agents`) |
+| `AgentScope-based Agent Service/` · `agentscope-tsm-agent` *(pack-ready 0.1.0)* | **AgentScope host**: a scenario's `AGENTS.md` + the TSM MCP tools (same tool names as dsh) on AgentScope 2.x; emits dsh-shaped ndjson for `tsm grade` (one question = one process / one `AgentState`) |
+| `JiuwenSwarm-based Agent Service/` · `jiuwen-tsm-agent` *(pack-ready 0.1.0)* | **JiuwenSwarm host**: per-scenario data home + per-run home; `AGENTS.md` + MCP tools via `jiuwenswarm chat --jsonl`, normalized to dsh-shaped ndjson for `tsm grade` |
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | Scenario package — BIRD mini-dev (11 databases / 500 questions): three-level sources + exam paper + graded results. **500/500 judged correct** (426 matching gold exactly + 74 dataset-defect rulings carried by L3 clauses) |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | Scenario package — Cloud-OpsBench (Kubernetes RCA, 754 cases): three-level sources + the upstream-scorer adapter + graded results. **JRA 744/754 (98.67%)** unified-build final ledger across all 754 cases |
 | `scenarios/bizagentbench/` · [`tsm-scenario-bizagentbench`](https://www.npmjs.com/package/tsm-scenario-bizagentbench) | Scenario package — BizAgentBench (payment operations, 50 long-horizon cases): three-level sources + the DLR retrieval bridge + graded results. **strict 45/50 (90%)** |
@@ -202,7 +205,7 @@ A **scenario** is one complete TSM: content lives in `scenarios/<name>/` and is 
 | L2 `consensus` | `sources/consensus/*.jsonl` → vectors | `dlr_search_consensus` |
 | L3 `sop` | `sources/sop.md` → retrieval index (built by `tsm build`) | `dlr_search_sop(question)` |
 
-Also in the package: `eval/questions.jsonl` (the exam paper — one line per question: `{question, expected, source}`; answer keys come from the L3 clause for the 74 defect-ruled questions, gold otherwise), `results/<run>/` (graded runs), `fixtures/` (truth sets for the verify suite), `DETAIL.md` + `DETAIL/<db>.md` (ledger).
+Also in the package: the operating layer `AGENTS.md` (declared in `tsm-scenario.json` → `agents`), `eval/questions.jsonl` (the exam paper — one line per question: `{question, expected, source}`; answer keys come from the L3 clause for the 74 defect-ruled questions, gold otherwise), `results/<run>/` (graded runs), `fixtures/` (truth sets for the verify suite), `DETAIL.md` + `DETAIL/<db>.md` (ledger).
 
 Scenarios in the box — **`birdminidev`**: BIRD mini-dev, 11 databases / 500 questions, all run and judged — **500/500** (✅ 426 + 🔁 74 dataset-defect rulings; zero errors); token median ≈ 55.9k per question (mean 73.3k), ~6 steps / 10 tool calls. **`cloudopsbench`**: Cloud-OpsBench — 754 Kubernetes RCA cases — **JRA 744/754 (98.67%)** (unified-build final ledger). **`bizagentbench`**: BizAgentBench — 50 payment-operations cases — **strict 45/50 (90%)** (unified-build final ledger; trace in `scenarios/bizagentbench/results/biz_unified_traces.tar.gz`). **`dataagentbench`**: DataAgentBench — 12 multi-database datasets / 54 queries — **sanctioned-only base macro 0.7567** (one-round modeling; ≈ same-model plain baseline) · **tuned 0.9792** (a separate modeling set; PR closed — DAB no longer accepts tuned) · governance observations: [#186](https://github.com/ucbepic/DataAgentBench/issues/186). Ledgers: [birdminidev](scenarios/birdminidev/DETAIL.md) · [cloudopsbench](scenarios/cloudopsbench/DETAIL.md) · [bizagentbench](scenarios/bizagentbench/DETAIL.md) · [dataagentbench submissions](scenarios/dataagentbench/submission/).
 
@@ -219,6 +222,9 @@ DLR Proj/                          # branch 2.0
 ├── scenarios/                     # scenario packages: birdminidev · cloudopsbench · bizagentbench · dataagentbench (sources/ + eval/ + results/ + submission/)
 ├── TSM Core Service/              # semantic service (TS): LanceDB + Neo4j + MCP server
 ├── DSH-based Agent Service/       # dsh integration: bundle (dsh-tsm-agent) / exam system (dsh-tsm-eval) / launchers / agent rules
+├── TSM Host Core/                 # shared host layer (tsm-host-core): scenario prep / ndjson / dlr-env.sh / config / dsh home+web helpers
+├── AgentScope-based Agent Service/# AgentScope host (agentscope-tsm-agent): run_one/run_batch
+├── JiuwenSwarm-based Agent Service/# JiuwenSwarm host (jiuwen-tsm-agent): run_one/run_batch
 ├── archive/                       # history (v2/v3, old docs and share pages) — read-only
 └── MINIDEV_sqlite/                # dataset (gitignored, download required)
 ```

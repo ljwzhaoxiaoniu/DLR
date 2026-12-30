@@ -25,7 +25,8 @@ DSH-based Agent Service/
 │   └── lib/client.js         #   TSM 状态浮层（浏览器半）
 ├── dsh-tsm-eval/             # 考试系统（bin `dsh-eval`：run / score / report / all / doctor / parity）
 ├── dsh_cob/                  # COB 场景跑题装配（run_one.sh + 独立后端 :28796；不随包分发）
-├── .dsh-home/                # 运行时生成（$DSH_HOME；会话日志在此，可取证可删）
+├── .dsh-home/                # 默认共享 dsh home（$DSH_HOME 未设时；会话日志在此，可取证可删）
+├── .dsh-homes/<场景>/        # 场景专属 dsh home（TSM Host Core/dlr-dsh-home.sh 预置：该场景 AGENTS.md + 自有会话）
 └── dsh_dlr/
     ├── dsh.patch.yml         # headless 本地策略：禁用清单 / 模型 / persona / 指令候选
     ├── dsh-web.patch.yml     # web 本地策略：进程级收尾 / 目录选择器修复 / registry 默认 preset
@@ -33,6 +34,8 @@ DSH-based Agent Service/
     ├── run_web.sh            # Web UI 启动器（预检 + dsh web）
     └── .env.example          # DEEPSEEK_API_KEY → 复制为 .env
 ```
+
+**多宿主层**（`TSM Host Core/` · `tsm-host-core`）：`dlr-env.sh <场景>` 一次导出三宿主的环境；`dlr-dsh-home.sh` 预置场景专属 `DSH_HOME`（含该场景 `AGENTS.md` 与自有会话）；`dlr-web.sh <场景>` 起场景专属 dsh web（人设与操作层随场景变——一个 dsh web 只服务一个场景）。`run_one.sh` / `run_web.sh` 尊重已设置的 `DSH_HOME`（未设回退共享 `.dsh-home/`）。
 
 ## 依赖
 

@@ -172,7 +172,7 @@ Knowledge ownership: PR #179 (base) and PR #180 (tuned) share **one** knowledge 
 
 ```
 scenarios/dataagentbench/
-├── tsm-scenario.json          # scenario manifest (yamlDir / consensusDir / sop / sopBase / excludeTools)
+├── tsm-scenario.json          # scenario manifest (yamlDir / consensusDir / sop / sopBase / excludeTools / agents)
 ├── README.md · README.zh.md   # ← this scenario's docs (EN primary + 中文对照)
 ├── README.i18n.yaml           # bilingual pair hash registry
 ├── AGENTS.md                  # agent operating layer (tool surface / ordering / discipline)

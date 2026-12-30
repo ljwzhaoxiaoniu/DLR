@@ -5,5 +5,5 @@
 #
 # 规则：每篇文档一对 X.md（英文主）+ X.zh.md（中文对照）。新增一篇 → 在此登记两条哈希。
 # 注：README.md 内的 stats:/mistakes: 机块由 `tsm stats` 同步（英文侧为准）；改 .zh 侧镜像后须重登记。
-README.md: 7db0cfcb1f315460a8768d79f4b3e5b7bbd4bf68
-README.zh.md: d60bc8955c3151082f577797696a9191de4b0f01
+README.md: 2e0574989e4e1fce39935518cb1c74c4befc2d31
+README.zh.md: 9fcac73863185ad764603f0c07694a29e4c6143f

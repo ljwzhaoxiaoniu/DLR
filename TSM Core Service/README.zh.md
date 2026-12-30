@@ -28,7 +28,7 @@ scripts/fetch-model.sh           # 从 hf-mirror 拉 ONNX 模型（新机器可�
 
 **场景（scenario）** = 一套完整 TSM 的内容，在仓库 `scenarios/<name>/`（现有 `birdminidev`、`cloudopsbench`、`bizagentbench` 与 `dataagentbench`）：
 `sources/configs/DLR/*.yaml`（L1 建模源）+ `sources/consensus/*.jsonl`（L2 源）+ `sources/sop.md`（L3 源）
-+ `fixtures/*.json`（对照真值）。切换场景：`TSM_SCENARIO=<路径> npx tsx …`。
++ `fixtures/*.json`（对照真值）。切换场景：`TSM_SCENARIO=<路径> npx tsx …`。场景包还可以在清单里声明操作层文件（`"agents": "AGENTS.md"`），多宿主层会读取它。`TSM_SCENARIO` 未设时，仓库检出回退到 `scenarios/birdminidev`；安装态不内置任何场景，必须设置 `TSM_SCENARIO`。
 （profile：`dlr-v2`——统一模板，容纳 **table PE**（physical_table_id）与 **state PE**（resource），覆盖 birdminidev、DataAgentBench、Cloud-OpsBench、BizAgentBench；v1 `dlr` 为历史模板；`dlr-state` 是 state profile 的读别名。state profile = 一系统一份文件，同样四类向量行（`logical_entity`/`entity`/`attribute`/`pas_relation`）与同一套图模型（LE/LA/PE/PA/PAS）；工具面为 3 个 state 工具。）
 
 ## 一次性准备

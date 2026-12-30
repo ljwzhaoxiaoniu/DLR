@@ -27,7 +27,7 @@ scripts/fetch-model.sh           # pull the ONNX model from hf-mirror (reproduci
 
 **A scenario** = one complete TSM's content, at `scenarios/<name>/` in the repo (currently `birdminidev`, `cloudopsbench`, `bizagentbench` and `dataagentbench`):
 `sources/configs/DLR/*.yaml` (L1 sources) + `sources/consensus/*.jsonl` (L2 sources) + `sources/sop.md` (L3 source)
-+ `fixtures/*.json` (reference truths). Switch: `TSM_SCENARIO=<path> npx tsx …`.
++ `fixtures/*.json` (reference truths). Switch: `TSM_SCENARIO=<path> npx tsx …`. A scenario package may also declare its operating-layer file in its manifest (`"agents": "AGENTS.md"`), which the multi-host layer reads. When `TSM_SCENARIO` is unset, a repo checkout falls back to `scenarios/birdminidev`; an installed copy carries no built-in scenario and requires `TSM_SCENARIO`.
 (Profiles: `dlr-v2` — unified template with **table PE** (physical_table_id) and **state PE** (resource), covering birdminidev, DataAgentBench, Cloud-OpsBench and BizAgentBench; `dlr` v1 is the legacy template; `dlr-state` is a read alias for the state profile. State profile = one file per system, same four vector row types (`logical_entity` / `entity` / `attribute` / `pas_relation`) and the same graph model (LE/LA/PE/PA/PAS); its tool surface is the 3 state tools.)
 
 ## One-time setup

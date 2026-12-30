@@ -2,5 +2,5 @@
 # confirmed-consistent state. Both languages carry equal authority; after editing
 # either side, bring the other along and re-record with:
 #   git hash-object <file>
-README.md: 9a51b8315c46563e79b5e57c483ef3c5c3263cd3
-README.zh.md: 26a516efdbf7ee012793eac978852dc5ff093b91
+README.md: 3690283287ecca961b45a4be4a44da750fdedd18
+README.zh.md: c22dad98623700974785bd8be7f0a94865557736

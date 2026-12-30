@@ -172,7 +172,7 @@ agent 侧装配在仓库 `DSH-based Agent Service/dsh_dab/`（不随本包分发
 
 ```
 scenarios/dataagentbench/
-├── tsm-scenario.json          # 场景清单（yamlDir / consensusDir / sop / sopBase / excludeTools）
+├── tsm-scenario.json          # 场景清单（yamlDir / consensusDir / sop / sopBase / excludeTools / agents）
 ├── README.md · README.zh.md   # ← 场景说明（英文主 + 中文对照）
 ├── README.i18n.yaml           # 双语成对哈希登记
 ├── AGENTS.md                  # agent 运行层（工具面 / 次序 / 纪律）

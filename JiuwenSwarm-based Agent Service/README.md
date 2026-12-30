@@ -1,5 +1,7 @@
 # JiuwenSwarm-based Agent Service
 
+npm 包：`jiuwen-tsm-agent`（依赖 `tsm-host-core`；打包就绪 0.1.0，未发布）。
+
 DLR 三宿主之一：用 **JiuwenSwarm（openjiuwen）** 跑场景题——操作层 AGENTS.md + 三级语义知识（TSM MCP 工具面）
 + 数据面工具，产出与 dsh 同形状的 ndjson，`tsm grade` 统一判定。
 **不修改 jiuwenswarm / openjiuwen 源码**：只走配置面（`config.yaml` 的 `mcp.servers` / `config/.env` /

@@ -25,7 +25,8 @@ DSH-based Agent Service/
 │   └── lib/client.js         #   the TSM status overlay (browser half)
 ├── dsh-tsm-eval/             # the exam system (bin `dsh-eval`: run / score / report / all / doctor / parity)
 ├── dsh_cob/                  # COB run assembly (run_one.sh + its own backend on :28796; not shipped on npm)
-├── .dsh-home/                # runtime-generated (=$DSH_HOME; session logs live here — forensics, safe to delete)
+├── .dsh-home/                # default shared dsh home (=$DSH_HOME when unset; session logs live here — forensics, safe to delete)
+├── .dsh-homes/<scenario>/    # scenario-scoped dsh home (provisioned by TSM Host Core/dlr-dsh-home.sh: scenario AGENTS.md + own sessions)
 └── dsh_dlr/
     ├── dsh.patch.yml         # headless local policy: disable list / model / persona / instruction candidates
     ├── dsh-web.patch.yml     # web local policy: process teardown / directory-picker fix / registry default preset
@@ -33,6 +34,8 @@ DSH-based Agent Service/
     ├── run_web.sh            # Web UI launcher (precheck + dsh web)
     └── .env.example          # DEEPSEEK_API_KEY → copy to .env
 ```
+
+**Multi-host layer** (`TSM Host Core/` · `tsm-host-core`): `dlr-env.sh <scenario>` exports one scenario's config for all three hosts; `dlr-dsh-home.sh` provisions the scenario-scoped `DSH_HOME` (that scenario's `AGENTS.md` + own sessions); `dlr-web.sh <scenario>` starts a scenario-scoped dsh web (persona and operating layer change per scenario, so one dsh web serves one scenario). `run_one.sh` / `run_web.sh` honour a preset `DSH_HOME` (falling back to the shared `.dsh-home/`).
 
 ## Dependencies
 

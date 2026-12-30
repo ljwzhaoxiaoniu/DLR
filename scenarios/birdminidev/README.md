@@ -244,6 +244,7 @@ Mean **6.1 steps / 9.3 tool calls / 69,512 tokens per question** ｜ coverage **
 ```
 scenarios/birdminidev/
 ├── README.md            # ← this doc, English (中文对照 README.zh.md)
+├── AGENTS.md            # agent operating layer (tool surface / ordering / discipline; scenario-owned, declared in tsm-scenario.json → agents)
 ├── DETAIL.md            # the evaluation ledger (notes / coverage / summary incl. token median / per-db index / dataset defects & rulings)
 ├── DETAIL/<db>.md       # per-database detail (per-question check list: qid anchors → evidence blocks; evidence text; this db's defects)
 ├── results/             # round-by-round archives (raw logs + verdict CSV + round summary; stats.svg aggregate chart)
