@@ -93,4 +93,4 @@ if (!birdLike) {
   process.exit(1);
 }
 const { runBirdGrade } = await import("./gradeBird.js");
-runBirdGrade(RUN_DIR);
+await runBirdGrade(RUN_DIR);

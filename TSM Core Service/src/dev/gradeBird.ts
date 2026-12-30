@@ -11,8 +11,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { byQid, cellCanon, goldValues, judge, judgeEmpty, queryRows, queryRowsTimed, rowSetOf, sameRowSet, sqliteOf, stripLimit } from "./judge.js";
 import { readRunQuestions, rulingOf, sopByQid, RULINGS, RULING_LABEL } from "./results.js";
+import { agentJudgeConfig, arbitratePending, type JudgeInput } from "./agentJudge.js";
 
-export function runBirdGrade(RUN_DIR: string): void {
+export async function runBirdGrade(RUN_DIR: string): Promise<void> {
   // ── 逐题处理 ─────────────────────────────────────────────────────────
   const rawDir = path.join(RUN_DIR, "raw");
   if (!fs.existsSync(rawDir)) {
@@ -21,6 +22,7 @@ export function runBirdGrade(RUN_DIR: string): void {
   }
   const SOP = sopByQid(); // L3 源：SOP 生效的题按 SOP 裁定（翻盘）
   const rows: Record<string, string>[] = [];
+  const pendingForJudge: JudgeInput[] = []; // agentJudge：PENDING+UNCERTAIN 的行（不改 verdict/ruling，结果单列）
   for (const ev of readRunQuestions(RUN_DIR)) {
     const qid = Number(ev.qid);
     const q = byQid.get(qid);
@@ -100,12 +102,15 @@ export function runBirdGrade(RUN_DIR: string): void {
         precision = "sop";
       }
     }
+    const ruling = rulingOf(verdict, ev.final, sec);
     rows.push({
       qid: String(qid),
       db,
       question: q?.question ?? "",
       verdict,
-      ruling: rulingOf(verdict, ev.final, SOP.get(String(qid))),
+      ruling,
+      agent_judge: "",
+      judge_reason: "",
       precision,
       sql_match: sqlMatch,
       sql: ev.lastSql.replace(/\s+/g, " ").slice(0, 200),
@@ -124,11 +129,35 @@ export function runBirdGrade(RUN_DIR: string): void {
       session: ev.session,
       gold_err: gold.err ?? "",
     });
+    if (ruling === "PENDING" && verdict === "UNCERTAIN" && ev.final.trim()) {
+      pendingForJudge.push({
+        qid: String(qid), question: q?.question ?? "", gold: gold.values,
+        goldEmpty: gold.empty, finalText: ev.final, sop: sec?.body,
+      });
+    }
+  }
+
+  // ── agentJudge 仲裁（可选）：规则链判不动的 PENDING/UNCERTAIN 行交 LLM 裁；
+  //    只写 agent_judge / judge_reason 两列，不改 verdict / ruling；无 key 或 --no-judge 跳过。
+  const judgeCfg = agentJudgeConfig();
+  if (pendingForJudge.length) {
+    if (!judgeCfg.enabled) {
+      console.error(`[agentJudge] 跳过 ${pendingForJudge.length} 条 PENDING（无 API key 或 TSM_AGENT_JUDGE=0 / --no-judge）`);
+    } else {
+      const judged = await arbitratePending(pendingForJudge, judgeCfg);
+      for (const r of rows) {
+        const j = judged.get(r.qid);
+        if (j) {
+          r.agent_judge = j.verdict;
+          r.judge_reason = j.reason;
+        }
+      }
+    }
   }
 
   // ── 产出 ─────────────────────────────────────────────────────────────
   const cols = [
-    "qid", "db", "question", "verdict", "ruling", "precision", "sql_match",
+    "qid", "db", "question", "verdict", "ruling", "agent_judge", "judge_reason", "precision", "sql_match",
     "steps", "tools", "tool_errors", "tool_trace",
     "tokens_total", "tokens_input", "tokens_cache_read", "tokens_output", "cache_read_pct",
     "answer", "expected", "sql", "log", "session", "gold_err",
@@ -178,6 +207,16 @@ export function runBirdGrade(RUN_DIR: string): void {
           ),
         ]
       : ["无。"]),
+    "",
+    "## Agent 仲裁（PENDING/UNCERTAIN → LLM；不改 verdict/ruling，单独列）",
+    "",
+    ...(rows.some((r) => r.agent_judge)
+      ? [
+          "| qid | gold 判定 | 仲裁 | 理由 |",
+          "|---|---|---|---|",
+          ...rows.filter((r) => r.agent_judge).map((r) => `| ${r.qid} | ${r.verdict} | ${r.agent_judge} | ${r.judge_reason} |`),
+        ]
+      : [pendingForJudge.length ? `未执行（共 ${pendingForJudge.length} 条 PENDING/UNCERTAIN；无 API key 或 TSM_AGENT_JUDGE=0 / --no-judge）` : "无（无 PENDING/UNCERTAIN 行）"]),
     "",
     "## 过程指标（均值 / 合计）",
     "",
