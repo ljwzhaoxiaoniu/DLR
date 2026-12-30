@@ -385,4 +385,9 @@ def write_manifest(spec: Spec, *, host: str, model: str, rc: int, score_rc: int 
         man.update({k: v for k, v in spec.meta.items() if isinstance(v, (str, int, float, bool))})
     if extra:
         man.update(extra)
-    _write_json(spec.run_dir / "manifest.json", man)
+    # 多题共享轮次目录的场景（bird 的 run_dir == round_dir）manifest 按题命名，避免互相覆盖
+    if spec.run_dir == spec.round_dir:
+        dest = spec.native_path.parent / f"{spec.native_path.stem}.manifest.json"
+    else:
+        dest = spec.run_dir / "manifest.json"
+    _write_json(dest, man)
