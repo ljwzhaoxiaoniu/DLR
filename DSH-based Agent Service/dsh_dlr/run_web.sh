@@ -18,7 +18,7 @@ if [ -f "$TSM_DIR/.env" ]; then set -a; . "$TSM_DIR/.env"; set +a; fi
 MCP_PORT="${TSM_PORT:-28795}"
 MCP_URL="${TSM_MCP_URL:-http://127.0.0.1:$MCP_PORT/mcp}"
 
-export DSH_HOME="$SVC_DIR/.dsh-home"
+export DSH_HOME="${DSH_HOME:-$SVC_DIR/.dsh-home}"
 # 技能目录绝对路径（web 的 cwd 是 UI 工作区，不能用相对路径）——bundle 内的 skills
 export DLR_SKILLS_DIR="$SVC_DIR/dsh-tsm-agent/skills"
 

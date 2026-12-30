@@ -69,3 +69,9 @@ scenarios/bizagentbench/results/dlr-full/
 scenarios/dataagentbench/results/*
 !scenarios/dataagentbench/results/*_traces.tar.gz
 DSH-based Agent Service/dsh_dab/instructions.md
+
+# DLR 多宿主：本机配置覆盖 / Jiuwen per-scenario data home（init 产物）/ 宿主运行产物
+config/dlr.local.env
+JiuwenSwarm-based Agent Service/.jiuwen-home/
+AgentScope-based Agent Service/.home/
+DSH-based Agent Service/.dsh-homes/

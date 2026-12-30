@@ -140,7 +140,7 @@ if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
 fi
 
 # ── 凭据 + $DSH_HOME（与 dsh_dlr 同心智：会话日志可取证可删）──
-export DSH_HOME="$SVC_DIR/.dsh-home"
+export DSH_HOME="${DSH_HOME:-$SVC_DIR/.dsh-home}"
 # headless profile 必须装有 dsh-tsm-agent bundle（mcp-semantic-core 行来自它；缺则语义工具静默缺席）
 if ! node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.exit((j.dsh?.profile?.bundles||[]).includes("dsh-tsm-agent")?0:1)' \
   "$DSH_HOME/profiles/headless/package.json" 2>/dev/null; then

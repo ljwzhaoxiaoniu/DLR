@@ -48,7 +48,7 @@ function readMeta(runDir) {
   const p = path.join(runDir, "meta.yml");
   if (!fs.existsSync(p)) throw new Error(`缺 meta.yml: ${runDir}`);
   for (const line of fs.readFileSync(p, "utf8").split("\n")) {
-    const m = line.match(/^([a-z_]+):\s*(.*)$/i);
+    const m = line.replace(/\r$/, "").match(/^([a-z_]+):\s*(.*)$/i);
     if (m) meta[m[1]] = m[2].trim();
   }
   for (const k of ["system", "category", "case"]) {
@@ -57,20 +57,71 @@ function readMeta(runDir) {
   return meta;
 }
 
-/** 从 ndjson 取 sessionId + 各 callId 的状态（ndjson 的 tool_result.status；仅状态不受 8KiB 截断影响） */
+/** 从 ndjson 取 sessionId + 各 callId 的状态 + 全量工具调用/结果（非 dsh 宿主归一后的 ndjson 有完整 result） */
 function readNdjsonFacts(runDir) {
   const nd = fs.readdirSync(runDir).find((f) => f.endsWith(".ndjson"));
   if (!nd) throw new Error(`缺 ndjson: ${runDir}`);
   let sessionId = "";
   const status = new Map();
+  const results = new Map();
+  const calls = [];
+  let finalText = "";
   for (const line of fs.readFileSync(path.join(runDir, nd), "utf8").split("\n").filter(Boolean)) {
     let d;
     try { d = JSON.parse(line); } catch { continue; }
     if (d.type === "session" && d.sessionId) sessionId = d.sessionId;
-    if (d.type === "tool_result" && d.callId) status.set(d.callId, d.status);
+    if (d.type === "tool_result" && d.callId) {
+      status.set(d.callId, d.status);
+      results.set(d.callId, d);
+    }
+    if (d.type === "tool_call") calls.push(d);
+    if (d.type === "final") finalText = String(d.text || "");
   }
   if (!sessionId) throw new Error(`ndjson 无 session 事件（拿不到 sessionId）: ${nd}`);
-  return { sessionId, status };
+  return { sessionId, status, results, calls, finalText };
+}
+
+/** 从答案文本的最后一个 ```json 围栏（或裸 JSON）解析 final_answer 对象（与 buildTrace 的会话日志口径一致） */
+function extractFinalAnswerFromText(text) {
+  const fences = [...String(text || "").matchAll(/```json\s*([\s\S]*?)```/g)];
+  for (let k = fences.length - 1; k >= 0; k--) {
+    try { return JSON.parse(fences[k][1].trim()); } catch { /* 试前一个围栏 */ }
+  }
+  if (String(text || "").includes("top_3_predictions")) {
+    try { return JSON.parse(text); } catch { /* 留 null，上游会记 unparsed */ }
+  }
+  return null;
+}
+
+/**
+ * 非 dsh 宿主（AgentScope / JiuwenSwarm，经各自归一器产出 dsh 形状 ndjson）的轨迹：
+ * 它们没有 dsh 会话日志，但 ndjson 里的 tool_result.result 是全文（不截断）→ 直接由 ndjson 构 trace。
+ * dsh 自己的 ndjson 工具结果被 8KiB 截断，仍走会话日志路径（有会话日志时优先会话日志）。
+ */
+function buildTraceFromNdjson(facts, meta) {
+  const steps = facts.calls.map((c, i) => {
+    const r = facts.results.get(c.callId);
+    const st = facts.status.get(c.callId);
+    const err = (r && normStatus(r.status)) || normStatus(st);
+    return {
+      step_id: i + 1,
+      action_type: "tool",
+      action_name: stripToolPrefix(String(c.tool || "")),
+      action_input: c.input && typeof c.input === "object" ? c.input : {},
+      observation: r && r.result != null ? String(r.result) : "",
+      error: err,
+      final_answer: null,
+    };
+  });
+  return {
+    case_id: `${systemDir(meta.system)}/${meta.category}/${meta.case}`,
+    system: meta.system,
+    category: meta.category,
+    model,
+    stop_reason: "submit",
+    final_answer: extractFinalAnswerFromText(facts.finalText),
+    steps,
+  };
 }
 
 /** ndjson/tool 状态 → error 文本（成功值 → null；实测成功值 = "completed"） */
@@ -157,18 +208,20 @@ const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manife
 
 for (const runDir of runDirs) {
   const meta = readMeta(runDir);
-  const { sessionId, status } = readNdjsonFacts(runDir);
-  const logPath = findSessionLog(DSH_HOME, sessionId);
-  if (!logPath) {
-    console.error(`[ERR] 找不到会话日志（dshHome=${DSH_HOME} session=${sessionId}）——${runDir}`);
-    process.exit(1);
+  const facts = readNdjsonFacts(runDir);
+  const logPath = findSessionLog(DSH_HOME, facts.sessionId);
+  let trace;
+  if (logPath) {
+    const records = zstdDecodeFrames(fs.readFileSync(logPath))
+      .split("\n").filter(Boolean)
+      .map((l) => { try { return JSON.parse(l); } catch { return null; } })
+      .filter(Boolean);
+    trace = buildTrace(records, meta, facts.status);
+  } else {
+    // 非 dsh 宿主（AgentScope / JiuwenSwarm）：无 dsh 会话日志，但归一后的 ndjson 带全文 result
+    trace = buildTraceFromNdjson(facts, meta);
+    console.log(`[convert] 无 dsh 会话日志（session=${facts.sessionId}）→ 由 ndjson 构轨迹: ${runDir}`);
   }
-  const records = zstdDecodeFrames(fs.readFileSync(logPath))
-    .split("\n").filter(Boolean)
-    .map((l) => { try { return JSON.parse(l); } catch { return null; } })
-    .filter(Boolean);
-
-  const trace = buildTrace(records, meta, status);
   const sysDir = systemDir(meta.system);
   const outDir = path.join(scoreRoot, sysDir, model, meta.category, meta.case);
   fs.mkdirSync(outDir, { recursive: true });
