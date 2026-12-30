@@ -1,4 +1,4 @@
-"""DLR 多宿主公共工具：路径 / 端口 / 子进程 / 环境（由 scripts/dlr-env.sh 导出的变量驱动）。"""
+"""DLR 多宿主公共工具：路径 / 端口 / 子进程 / 环境（由 TSM Host Core/dlr-env.sh 导出的变量驱动）。"""
 from __future__ import annotations
 
 import os
@@ -9,8 +9,8 @@ import sys
 import time
 from pathlib import Path
 
-# 仓库根：scripts/dlr_py/common.py → parents[2]
-ROOT = Path(__file__).resolve().parents[2]
+# 根目录：DLR_ROOT env > 由 core 位置推导（仓库内 = 仓库根；npm 安装态 = 项目根）
+ROOT = Path(os.environ.get("DLR_ROOT") or Path(__file__).resolve().parents[2])
 
 
 def env(name: str, default: str = "") -> str:

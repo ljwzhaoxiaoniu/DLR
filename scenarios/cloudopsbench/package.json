@@ -10,6 +10,7 @@
     "directory": "scenarios/cloudopsbench"
   },
   "files": [
+    "AGENTS.md",
     "tsm-scenario.json",
     "sources/configs/DLR",
     "sources/consensus",

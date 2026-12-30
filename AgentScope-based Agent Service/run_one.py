@@ -7,7 +7,7 @@ AgentScope Agent 上跑一题，产出与 dsh 同形状的 ndjson（tsm grade �
 不修改 AgentScope 任何源码：只用公开 API（Agent / OpenAIChatModel / Toolkit / MCPClient /
 FunctionTool / reply_stream 事件流）。
 
-用法（先由 run_one.sh 经 scripts/dlr-env.sh 导出场景环境变量）:
+用法（先由 run_one.sh 经 TSM Host Core/dlr-env.sh 导出场景环境变量）:
   run_one.py --scenario birdminidev --qid 11 [--out <round_dir>]
   run_one.py --scenario dataagentbench --dataset bookreview --qid 1 [--out <root>]
   run_one.py --scenario cloudopsbench --system boutique --category runtime --case 1 [--out <round_dir>]
@@ -30,8 +30,20 @@ import traceback
 from pathlib import Path
 
 HOST = "agentscope"
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def _core_dir() -> Path:
+    """共享层 tsm-host-core 目录：env > 仓库内 TSM Host Core > npm hoisted/nested。"""
+    for c in (os.environ.get("DLR_CORE_DIR"), ROOT / "TSM Host Core", ROOT / "tsm-host-core",
+              HERE / "node_modules" / "tsm-host-core"):
+        if c and (Path(c) / "dlr_py").is_dir():
+            return Path(c)
+    raise SystemExit("[ERR] 找不到 tsm-host-core（dlr_py）；设 DLR_CORE_DIR 或 npm i tsm-host-core")
+
+
+sys.path.insert(0, str(_core_dir()))
 
 from dlr_py import common, emit, scenario  # noqa: E402
 
@@ -148,7 +160,7 @@ async def _run_agent(spec: scenario.Spec, args: argparse.Namespace, native: Nati
 
     api_key = common.env("AGENTSCOPE_API_KEY") or common.env("DEEPSEEK_API_KEY")
     if not api_key:
-        raise SystemExit("[agentscope] 缺 API key（AGENTSCOPE_API_KEY / DEEPSEEK_API_KEY；检查 scripts/dlr-env.sh）")
+        raise SystemExit("[agentscope] 缺 API key（AGENTSCOPE_API_KEY / DEEPSEEK_API_KEY；检查 TSM Host Core/dlr-env.sh）")
     base_url = common.env("AGENTSCOPE_BASE_URL", "https://api.deepseek.com")
     model_name = common.env("AGENTSCOPE_MODEL", "deepseek-flash")
     ctx_window = int(common.env("DLR_CONTEXT_WINDOW", "1048576"))

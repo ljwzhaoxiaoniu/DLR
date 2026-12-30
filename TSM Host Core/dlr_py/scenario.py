@@ -7,7 +7,7 @@ run 目录布局，并让评测入口（tsm grade / DAB score.py / COB grade.sh�
   dataagentbench <out>/<dataset>/query<qid>/<stamp>_<key>/       → score.py（WSL）→ score.json
   cloudopsbench  <round>/raw/<stamp>_<key>/{meta.yml,*.ndjson}   → tsm grade --run <round>
 
-环境变量来自 scripts/dlr-env.sh（先 source 再跑宿主）。
+环境变量来自 TSM Host Core/dlr-env.sh（先 source 再跑宿主）。
 """
 from __future__ import annotations
 
@@ -49,6 +49,29 @@ class Spec:
     @property
     def prompt(self) -> str:
         return f"Question: {self.question}"
+
+
+def _scenario_dir(name: str) -> Path:
+    """场景目录：TSM_SCENARIO_DIR（dlr-env 解析：仓库目录或已安装场景包）> 仓库内 scenarios/<name>。"""
+    d = common.env("TSM_SCENARIO_DIR")
+    if d and Path(d).is_dir():
+        return Path(d)
+    return ROOT / "scenarios" / name
+
+
+def _dab_file(rel_env: str, default_rel: str) -> Path:
+    """DAB 场景包内文件（eval/*.py）：env 覆盖 > 场景目录 > 仓库相对路径。"""
+    v = common.env(rel_env)
+    if v:
+        p = Path(v)
+        if p.is_absolute() and p.exists():
+            return p
+        p2 = ROOT / v
+        if p2.exists():
+            return p2
+    sd = _scenario_dir("dataagentbench")
+    p3 = sd / default_rel
+    return p3 if p3.exists() else ROOT / "scenarios" / "dataagentbench" / default_rel
 
 
 def _read(path: Path) -> str:
@@ -179,8 +202,8 @@ def _prepare_dab(host: str, qid: str, out: str, dataset: str, stamp: str, profil
 
     distro = common.env("DAB_WSL_DISTRO", "Ubuntu-22.04")
     py_wsl = common.env("DAB_PY_WSL", "/opt/miniconda3/envs/dabench/bin/python")
-    server_wsl = common.to_wsl(ROOT / common.env("DAB_MCP_SERVER_REL", "scenarios/dataagentbench/eval/dab_mcp_server.py"))
-    yaml_wsl = common.to_wsl(ROOT / "scenarios" / "dataagentbench" / "sources" / "configs" / "DLR" / f"{ds_lc}.yaml")
+    server_wsl = common.to_wsl(_dab_file("DAB_MCP_SERVER_REL", "eval/dab_mcp_server.py"))
+    yaml_wsl = common.to_wsl(_scenario_dir("dataagentbench") / "sources" / "configs" / "DLR" / f"{ds_lc}.yaml")
     run_config = {
         "dataset": ds_lc, "query_id": int(qid), "query_dir_wsl": common.to_wsl(qdir),
         "dab_dir_wsl": common.to_wsl(dab_dir), "dlr_yaml_wsl": yaml_wsl,
@@ -218,7 +241,7 @@ def _prepare_dab(host: str, qid: str, out: str, dataset: str, stamp: str, profil
 
 def dab_score(spec: Spec) -> tuple[int, dict[str, Any] | None]:
     """WSL 上游 validate.py 判分 → score.json（与 dsh_dab/run_one.sh 同口径、同参数）。"""
-    score_py_wsl = common.to_wsl(ROOT / common.env("DAB_SCORE_REL", "scenarios/dataagentbench/eval/score.py"))
+    score_py_wsl = common.to_wsl(_dab_file("DAB_SCORE_REL", "eval/score.py"))
     rd_wsl = common.to_wsl(spec.run_dir)
     cmd = [
         "wsl.exe", "-d", spec.meta["distro"], "-e", spec.meta["py_wsl"], score_py_wsl,

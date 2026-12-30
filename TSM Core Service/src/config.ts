@@ -44,10 +44,17 @@ export const ROOT = process.env.TSM_ROOT ?? path.resolve(SERVICE_DIR, "..");
  *  ① `TSM_SCENARIO` 是路径样式（./ ../ / \ 盘符）→ 直接解析；
  *  ② 否则按 **npm 包名**解析（`<ref>/package.json`，即 `npm i tsm-scenario-xxx` 后的用法）；
  *  ③ 还失败但同名目录存在 → 当相对路径；再失败 → 报错（提示装包）；
- *  ④ 未设 `TSM_SCENARIO` → 仓库内默认 `scenarios/birdminidev`（source=fallback）。 */
+ *  ④ 未设 `TSM_SCENARIO` → 仅仓库检出内默认 `scenarios/birdminidev`（source=default，兼容旧用法）；
+ *     安装态（无 scenarios/ 目录）→ 报错：core 不内置任何场景，必须显式设置 TSM_SCENARIO。 */
 function resolveScenario(): { dir: string; source: "env-path" | "env-package" | "fallback" | "default" } {
   const ref = process.env.TSM_SCENARIO;
-  if (!ref) return { dir: path.join(ROOT, "scenarios", "birdminidev"), source: "default" };
+  if (!ref) {
+    const repoDefault = path.join(ROOT, "scenarios", "birdminidev");
+    if (fs.existsSync(repoDefault)) return { dir: repoDefault, source: "default" };
+    throw new Error(
+      "TSM_SCENARIO 未设置：请设置场景（场景包名如 tsm-scenario-birdmini，或场景目录路径）；TSM Core Service 不内置任何场景",
+    );
+  }
   const looksPath = /^[.\\/]/.test(ref) || /^[A-Za-z]:[\\/]/.test(ref) || path.isAbsolute(ref);
   if (looksPath) return { dir: path.resolve(ref), source: "env-path" };
   try {

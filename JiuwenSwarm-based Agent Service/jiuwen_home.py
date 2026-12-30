@@ -4,7 +4,7 @@
 profile/agent/workspace/AGENT.md 操作层）+ 官方入口（jiuwenswarm-init · jiuwenswarm-start · jiuwenswarm chat）。
 
 布局：
-  场景 base home  = $JIUWEN_DATA_DIR（scripts/dlr-env.sh 导出 = .jiuwen-home/<场景>/）
+  场景 base home  = $JIUWEN_DATA_DIR（TSM Host Core/dlr-env.sh 导出 = .jiuwen-home/<场景>/）
       jiuwenswarm-init 只在 base 里跑一次；不启动服务，保持干净（无会话/无锁残留）。
   每题 run home   = <base>/runs/<stamp>_<key>[_slotN]/
       从 base 拷贝（~3MB，<1s）；写入本题的：
@@ -39,14 +39,14 @@ _BOOT_NAMES = {"agent_server": "AGENT_SERVER_PORT", "web": "WEB_PORT", "gateway"
 def py() -> str:
     p = common.env("JIUWEN_PY", r"D:/ProgramData/anaconda3/envs/jiuwen/python.exe")
     if not Path(p).exists():
-        raise SystemExit(f"[jiuwen] 找不到解释器: {p}（见 config/dlr.env 的 JIUWEN_PY）")
+        raise SystemExit(f"[jiuwen] 找不到解释器: {p}（见 TSM Host Core/config/dlr.env 的 JIUWEN_PY）")
     return p
 
 
 def base_home() -> Path:
     h = common.env("JIUWEN_DATA_DIR")
     if not h:
-        raise SystemExit("[jiuwen] 缺 JIUWEN_DATA_DIR（先 source scripts/dlr-env.sh <场景>）")
+        raise SystemExit("[jiuwen] 缺 JIUWEN_DATA_DIR（先 source "TSM Host Core/dlr-env.sh" <场景>）")
     return Path(h)
 
 

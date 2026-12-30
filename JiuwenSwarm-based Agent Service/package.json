@@ -1,0 +1,30 @@
+{
+  "name": "jiuwen-tsm-agent",
+  "version": "0.1.0",
+  "description": "JiuwenSwarm host adapter for TSM/DLR: per-scenario/per-run data home, AGENTS.md + TSM MCP semantic tools on JiuwenSwarm chat --jsonl, normalized to dsh-shaped ndjson for tsm grade.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "run_one.sh",
+    "run_batch.sh",
+    "run_one.py",
+    "jiuwen_home.py",
+    "to_dsh_ndjson.py"
+  ],
+  "dependencies": {
+    "tsm-host-core": "^0.1.0"
+  },
+  "keywords": [
+    "tsm",
+    "dlr",
+    "semantic-layer",
+    "mcp",
+    "jiuwen",
+    "jiuwenswarm",
+    "host"
+  ]
+}

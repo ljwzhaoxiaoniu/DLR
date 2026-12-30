@@ -5,5 +5,8 @@
   "sop": "sources/sop.md",
   "sopBase": "sources/sop_base.md",
   "fixturesDir": "fixtures",
-  "excludeTools": ["execute_sql"]
+  "excludeTools": [
+    "execute_sql"
+  ],
+  "agents": "AGENTS.md"
 }

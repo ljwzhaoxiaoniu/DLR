@@ -19,15 +19,20 @@ ROOT="$(cd "$HERE/.." && pwd -W 2>/dev/null)" || ROOT="$(cd "$HERE/.." && pwd)"
 SCEN="${1:-${DLR_SCENARIO:-}}"
 [ -n "$SCEN" ] || { echo "用法: run_one.sh <birdminidev|dataagentbench|cloudopsbench> ...args" >&2; exit 2; }
 shift
+DLR_CORE=""
+for c in "${DLR_CORE_DIR:-}" "$ROOT/TSM Host Core" "$ROOT/tsm-host-core" "$HERE/node_modules/tsm-host-core"; do
+  [ -n "$c" ] && [ -f "$c/dlr-env.sh" ] && { DLR_CORE="$c"; break; }
+done
+[ -n "$DLR_CORE" ] || { echo "[ERR] 找不到 tsm-host-core（dlr-env.sh）；设 DLR_CORE_DIR 或 npm i tsm-host-core" >&2; exit 2; }
+export DLR_CORE_DIR="$DLR_CORE"
 # shellcheck disable=SC1091
-source "$ROOT/scripts/dlr-env.sh" "$SCEN" || exit 1
+source "$DLR_CORE/dlr-env.sh" "$SCEN" || exit 1
 
 PY="${JIUWEN_PY:-D:/ProgramData/anaconda3/envs/jiuwen/python.exe}"
-[ -f "$PY" ] || { echo "[ERR] 找不到 JiuwenSwarm 解释器: $PY（见 config/dlr.env 的 JIUWEN_PY）" >&2; exit 2; }
+[ -f "$PY" ] || { echo "[ERR] 找不到 JiuwenSwarm 解释器: $PY（见 TSM Host Core/config/dlr.env 的 JIUWEN_PY）" >&2; exit 2; }
 
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
-  (cd "$ROOT/TSM Core Service" && npx tsx src/verify/precheck.ts "$TSM_MCP_URL" \
-     --expect-tools "$DLR_TOOLS" --exact-tools --expect-scenario "$SCEN") || {
+  dlr_precheck "$TSM_MCP_URL" --expect-tools "$DLR_TOOLS" --exact-tools --expect-scenario "$SCEN" || {
     echo "[ERR] 语义后端不可达或工具面不符（场景=$SCEN 期望=$DLR_TOOLS）: $TSM_MCP_URL" >&2
     exit 3
   }

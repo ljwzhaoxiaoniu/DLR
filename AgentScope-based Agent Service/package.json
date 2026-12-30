@@ -1,0 +1,28 @@
+{
+  "name": "agentscope-tsm-agent",
+  "version": "0.1.0",
+  "description": "AgentScope host adapter for TSM/DLR: runs a scenario's AGENTS.md + TSM MCP semantic tools on an AgentScope agent and emits dsh-shaped ndjson for tsm grade.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "run_one.sh",
+    "run_batch.sh",
+    "run_one.py",
+    "normalize.py"
+  ],
+  "dependencies": {
+    "tsm-host-core": "^0.1.0"
+  },
+  "keywords": [
+    "tsm",
+    "dlr",
+    "semantic-layer",
+    "mcp",
+    "agentscope",
+    "host"
+  ]
+}

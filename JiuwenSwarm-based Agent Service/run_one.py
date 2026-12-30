@@ -27,7 +27,18 @@ from pathlib import Path
 HOST = "jiuwen"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+
+
+def _core_dir() -> Path:
+    """共享层 tsm-host-core 目录：env > 仓库内 TSM Host Core > npm hoisted/nested。"""
+    for c in (os.environ.get("DLR_CORE_DIR"), ROOT / "TSM Host Core", ROOT / "tsm-host-core",
+              HERE / "node_modules" / "tsm-host-core"):
+        if c and (Path(c) / "dlr_py").is_dir():
+            return Path(c)
+    raise SystemExit("[ERR] 找不到 tsm-host-core（dlr_py）；设 DLR_CORE_DIR 或 npm i tsm-host-core")
+
+
+sys.path.insert(0, str(_core_dir()))
 sys.path.insert(0, str(HERE))
 
 from dlr_py import common, scenario  # noqa: E402

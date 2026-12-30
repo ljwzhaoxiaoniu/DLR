@@ -3,5 +3,6 @@
   "yamlDir": "sources/configs/DLR",
   "consensusDir": "sources/consensus",
   "sop": "sources/sop.md",
-  "fixturesDir": "fixtures"
+  "fixturesDir": "fixtures",
+  "agents": "AGENTS.md"
 }

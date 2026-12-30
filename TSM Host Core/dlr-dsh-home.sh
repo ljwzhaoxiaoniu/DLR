@@ -20,6 +20,7 @@ ROOT="$(cd "$HERE/.." && pwd -W 2>/dev/null)" || ROOT="$(cd "$HERE/.." && pwd)"
 SCEN="${1:?用法: dlr-dsh-home.sh <scenario> [--force]}"
 FORCE="${2:-}"
 source "$HERE/dlr-env.sh" "$SCEN" || exit 1
+ROOT="${DLR_ROOT:-$ROOT}"
 
 SRC="$(cd "$ROOT/DSH-based Agent Service/.dsh-home" 2>/dev/null && pwd -W)" || { echo "[ERR] 缺少基线 dsh home: DSH-based Agent Service/.dsh-home" >&2; exit 1; }
 DST="$DSH_HOME"

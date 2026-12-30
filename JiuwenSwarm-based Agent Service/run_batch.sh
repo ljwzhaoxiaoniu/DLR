@@ -17,8 +17,14 @@ ROOT="$(cd "$HERE/.." && pwd -W 2>/dev/null)" || ROOT="$(cd "$HERE/.." && pwd)"
 
 SCEN="${1:-${DLR_SCENARIO:-}}"; [ $# -gt 0 ] && shift
 [ -n "$SCEN" ] || { echo "用法: run_batch.sh <birdminidev|dataagentbench|cloudopsbench> ..." >&2; exit 2; }
+DLR_CORE=""
+for c in "${DLR_CORE_DIR:-}" "$ROOT/TSM Host Core" "$ROOT/tsm-host-core" "$HERE/node_modules/tsm-host-core"; do
+  [ -n "$c" ] && [ -f "$c/dlr-env.sh" ] && { DLR_CORE="$c"; break; }
+done
+[ -n "$DLR_CORE" ] || { echo "[ERR] 找不到 tsm-host-core（dlr-env.sh）；设 DLR_CORE_DIR 或 npm i tsm-host-core" >&2; exit 2; }
+export DLR_CORE_DIR="$DLR_CORE"
 # shellcheck disable=SC1091
-source "$ROOT/scripts/dlr-env.sh" "$SCEN" || exit 1
+source "$DLR_CORE/dlr-env.sh" "$SCEN" || exit 1
 
 JOBS="${JOBS:-4}"
 MIN_FREE_MB="${MIN_FREE_MB:-700}"
@@ -90,8 +96,7 @@ TOTAL=$(wc -l < "$TASKS_FILE" | tr -d ' ')
 echo "[batch] host=jiuwen scenario=$SCEN 共 $TOTAL 题 → $OUT（并发 $JOBS；波次槽位）"
 
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then
-  (cd "$ROOT/TSM Core Service" && npx tsx src/verify/precheck.ts "$TSM_MCP_URL" \
-     --expect-tools "$DLR_TOOLS" --exact-tools --expect-scenario "$SCEN") || { echo "[ERR] 语义后端预检失败: $TSM_MCP_URL" >&2; exit 3; }
+  dlr_precheck "$TSM_MCP_URL" --expect-tools "$DLR_TOOLS" --exact-tools --expect-scenario "$SCEN" || { echo "[ERR] 语义后端预检失败: $TSM_MCP_URL" >&2; exit 3; }
 fi
 
 mapfile -t LINES < "$TASKS_FILE"

@@ -22,7 +22,7 @@ DLR 三宿主之一：用 **JiuwenSwarm（openjiuwen）** 跑场景题——操�
 
 ```bash
 # 首次：base home 会在 run_one 里自动 init（也可手动）
-#   source scripts/dlr-env.sh birdminidev && JIUWENSWARM_DATA_DIR="$JIUWEN_DATA_DIR" \
+#   source "TSM Host Core/dlr-env.sh" birdminidev && JIUWENSWARM_DATA_DIR="$JIUWEN_DATA_DIR" \
 #     /d/ProgramData/anaconda3/envs/jiuwen/python -m jiuwenswarm.init_workspace
 
 bash "JiuwenSwarm-based Agent Service/run_one.sh" birdminidev --qid 11 [--out <round_dir>] [--slot N]

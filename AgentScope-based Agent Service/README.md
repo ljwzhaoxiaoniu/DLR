@@ -7,7 +7,7 @@ DLR 三宿主之一：把场景「操作层（AGENTS.md）+ 三级语义知识�
 ## 用法
 
 ```bash
-# 单题（场景由第一个参数选；环境由 scripts/dlr-env.sh 一次导出）
+# 单题（场景由第一个参数选；环境由 TSM Host Core/dlr-env.sh 一次导出）
 bash "AgentScope-based Agent Service/run_one.sh" birdminidev --qid 11 [--out <round_dir>]
 bash "AgentScope-based Agent Service/run_one.sh" dataagentbench --dataset bookreview --qid 1 [--out <root>]
 bash "AgentScope-based Agent Service/run_one.sh" cloudopsbench --system boutique --category runtime --case 1 [--out <round_dir>]
@@ -19,7 +19,7 @@ bash "AgentScope-based Agent Service/run_batch.sh" cloudopsbench --cases "boutiq
 ```
 
 前置：对应场景的 TSM 语义后端已在跑（bird `:28795` / DAB `:28798` / COB `:28796`）。
-配置全部来自 `scripts/dlr-env.sh <场景>`（读 `TSM Core Service/.env` + `dsh_dlr/.env` + `config/dlr.env` + `config/scenarios/<场景>.env`）。
+配置全部来自 `TSM Host Core/dlr-env.sh <场景>`（读 `TSM Core Service/.env` + `dsh_dlr/.env` + `TSM Host Core/config/dlr.env` + `TSM Host Core/config/scenarios/<场景>.env`；场景 AGENTS.md 由场景包的 `tsm-scenario.json` 的 `agents` 字段解析）。
 
 ## 产物（与 dsh 同布局 → 评测入口原样可用）
 
@@ -31,7 +31,7 @@ bash "AgentScope-based Agent Service/run_batch.sh" cloudopsbench --cases "boutiq
 
 每题另存：`native/<stamp>_<qid>_agentscope.jsonl`（宿主中间事件：session / step_start / thinking /
 tool_call / tool_result / step_end(usage) / final）+ `manifest.json`。
-`normalize.py <native.jsonl> <out.ndjson>` 可离线重归一（`scripts/dlr_py/emit.py`）。
+`normalize.py <native.jsonl> <out.ndjson>` 可离线重归一（`TSM Host Core/dlr_py/emit.py`）。
 
 ## 设计要点
 

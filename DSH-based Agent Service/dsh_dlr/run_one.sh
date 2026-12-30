@@ -23,7 +23,7 @@ QUESTION="${2:?用法: run_one.sh <qid> \"<question>\" [out_dir]}"
 OUT_DIR="${3:-$ROOT/tmp_scripts/dsh_smoke}"
 
 # ── $DSH_HOME 指到仓库内：切断 ~/.dsh 的 user-global 引导，会话日志可取证可删 ──
-# 已由 scripts/dlr-env.sh 导出场景专属 home（.dsh-homes/<场景>）时沿用；否则回退共享 home
+# 已由 TSM Host Core/dlr-env.sh 导出场景专属 home（.dsh-homes/<场景>）时沿用；否则回退共享 home
 export DSH_HOME="${DSH_HOME:-$SVC_DIR/.dsh-home}"
 # headless profile 必须装有 dsh-tsm-agent bundle（mcp-semantic-core 行来自它；缺则语义工具静默缺席）
 if ! node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.exit((j.dsh?.profile?.bundles||[]).includes("dsh-tsm-agent")?0:1)' \
