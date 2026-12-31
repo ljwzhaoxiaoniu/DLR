@@ -23,18 +23,31 @@ DLR 三宿主之一：用 **JiuwenSwarm（openjiuwen）** 跑场景题——操�
 ## 用法
 
 ```bash
-# 首次：base home 会在 run_one 里自动 init（也可手动）
+# 首次：base home 会在 run_one 里自动 init（也可手动；并发首次调用有目录锁 .init.lock，只 init 一次）
 #   source "TSM Host Core/dlr-env.sh" birdminidev && JIUWENSWARM_DATA_DIR="$JIUWEN_DATA_DIR" \
-#     /d/ProgramData/anaconda3/envs/jiuwen/python -m jiuwenswarm.init_workspace
+#     "$JIUWEN_PY" -m jiuwenswarm.init_workspace
 
 bash "JiuwenSwarm-based Agent Service/run_one.sh" birdminidev --qid 11 [--out <round_dir>] [--slot N]
 bash "JiuwenSwarm-based Agent Service/run_one.sh" dataagentbench --dataset bookreview --qid 1 [--out <root>]
 bash "JiuwenSwarm-based Agent Service/run_one.sh" cloudopsbench --system boutique --category runtime --case 1 [--out <round_dir>]
 
-bash "JiuwenSwarm-based Agent Service/run_batch.sh" birdminidev --qids 11,12 --jobs 4
+bash "JiuwenSwarm-based Agent Service/run_batch.sh" birdminidev --qids 11,12 --jobs 4            # 断点续跑；--force 重跑
 bash "JiuwenSwarm-based Agent Service/run_batch.sh" dataagentbench --datasets bookreview --qids 1,2
 bash "JiuwenSwarm-based Agent Service/run_batch.sh" cloudopsbench --cases "boutique/runtime/1"   # 串行（基准 MCP 单端口）
 ```
+
+## 健壮性
+
+- **429 限流重试**：dsh / AgentScope 的退避在模型客户端里；jiuwenswarm 的模型客户端不暴露重试配置 →
+  宿主侧按题重试兜底：stderr 或 `chat.error` 帧出现 429 / rate limit / quota 时整题重跑，最多
+  `DLR_LLM_MAX_RETRIES`（默认 8）次，第 n 次失败后等 `n × DLR_LLM_RETRY_DELAY`（默认 15s）；
+  失败尝试的帧另存 `<key>_jiuwen.frames.tryN.jsonl`，过程记进 `.err`。
+- **初始化锁**：base home 首次 `jiuwenswarm-init` 用目录锁（`.init.lock`，原子 `mkdir`）跨进程串行，
+  只 init 一次；陈锁 15 分钟回收，异常路径也释放。
+- **断点续跑**：每题结束写按题状态文件（`raw/<qid>.state.json` 等，`done=true` = rc 0 且产物落盘）；
+  同一 `--out` 再跑 `run_batch.sh` 自动跳过已完成题，`--force` 强制重跑；失败/中断的题照常重试。
+- **解释器路径**：`JIUWEN_PY` 只在 config（`TSM Host Core/config/dlr.env` / `dlr.local.env`），代码不写死；
+  manifest 的 `model` 三宿主统一取 `DLR_MODEL`。
 
 ## 产物与归一
 

@@ -28,7 +28,8 @@ export DLR_CORE_DIR="$DLR_CORE"
 # shellcheck disable=SC1091
 source "$DLR_CORE/dlr-env.sh" "$SCEN" || exit 1
 
-PY="${JIUWEN_PY:-D:/ProgramData/anaconda3/envs/jiuwen/python.exe}"
+PY="${JIUWEN_PY:-}"
+[ -n "$PY" ] || { echo "[ERR] 未配置 JIUWEN_PY（在 TSM Host Core/config/dlr.env 或 dlr.local.env 设 JIUWEN_PY=<JiuwenSwarm 环境解释器绝对路径>）" >&2; exit 2; }
 [ -f "$PY" ] || { echo "[ERR] 找不到 JiuwenSwarm 解释器: $PY（见 TSM Host Core/config/dlr.env 的 JIUWEN_PY）" >&2; exit 2; }
 
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then

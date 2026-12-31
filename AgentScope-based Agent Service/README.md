@@ -14,7 +14,7 @@ bash "AgentScope-based Agent Service/run_one.sh" birdminidev --qid 11 [--out <ro
 bash "AgentScope-based Agent Service/run_one.sh" dataagentbench --dataset bookreview --qid 1 [--out <root>]
 bash "AgentScope-based Agent Service/run_one.sh" cloudopsbench --system boutique --category runtime --case 1 [--out <round_dir>]
 
-# 跑批（并发 / 波次；输出目录默认 tmp_scripts/agentscope_runs/...）
+# 跑批（并发 / 波次；输出目录默认 tmp_scripts/agentscope_runs/...；断点续跑：已完成题自动跳过，--force 强制重跑）
 bash "AgentScope-based Agent Service/run_batch.sh" birdminidev --qids 11,12 --jobs 4
 bash "AgentScope-based Agent Service/run_batch.sh" dataagentbench --datasets bookreview --qids 1,2
 bash "AgentScope-based Agent Service/run_batch.sh" cloudopsbench --cases "boutique/runtime/1"   # 串行
@@ -32,7 +32,9 @@ bash "AgentScope-based Agent Service/run_batch.sh" cloudopsbench --cases "boutiq
 | cloudopsbench | `<round>/raw/<stamp>_<key>/{meta.yml, *_dlr.ndjson}` | `TSM_SCENARIO=scenarios/cloudopsbench node "TSM Core Service/bin/tsm.mjs" grade --run <round>` |
 
 每题另存：`native/<stamp>_<qid>_agentscope.jsonl`（宿主中间事件：session / step_start / thinking /
-tool_call / tool_result / step_end(usage) / final）+ `manifest.json`。
+tool_call / tool_result / step_end(usage) / final）+ `manifest.json`（`model` 统一取 `DLR_MODEL`）+
+按题状态文件 `raw/<qid>.state.json`（DAB：`<out>/<dataset>/query<qid>/<dataset>-q<qid>.state.json`；COB：`raw/<sys_dir>-<category>-<case>.state.json`），
+`done=true` = rc 0 且产物落盘（DAB 另需 `score.json`）。
 `normalize.py <native.jsonl> <out.ndjson>` 可离线重归一（`TSM Host Core/dlr_py/emit.py`）。
 
 ## 设计要点
@@ -49,3 +51,8 @@ tool_call / tool_result / step_end(usage) / final）+ `manifest.json`。
   （`InjectionConfig(inject_runtime_state=False)`）。
 - **数据面**：DAB 的 `dab-tools` 走 `wsl.exe -d Ubuntu-22.04 -e <dabench python> dab_mcp_server.py --run-config …`（stdio，一题一进程）；
   COB 的 `cloudops-tools` 走基准诊断 MCP（`:8000`，一题一进程，随 run 起停）。
+- **429 退避**：`OpenAIChatModel(max_retries=DLR_LLM_MAX_RETRIES, retry_delay=DLR_LLM_RETRY_DELAY)`（默认 8 次 × 15s 起；
+  配额窗口 30 成功 + 40 请求/分钟，贴着重试会自我锁死）。
+- **断点续跑**：每题结束写按题状态文件；同一 `--out` 再跑 `run_batch.sh` 自动跳过 `done=true` 的题，
+  `--force` 强制重跑；失败/中断（`done=false` 或无状态）的题照常重试。并发用显式 PID 队列（`wait <pid>`），
+  不用 bash `wait -n`（MSYS/Git-Bash 的 SIGCHLD 不可靠）。

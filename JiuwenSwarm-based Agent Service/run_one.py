@@ -17,7 +17,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -61,8 +63,57 @@ def parse_args() -> argparse.Namespace:
     return ap.parse_args()
 
 
+# 限流信号（429 / 配额窗口）：只认 stderr 与 chat.error 帧，避免把回答正文里的数字误判
+_RATE_LIMIT_RE = re.compile(
+    r"(\b429\b|rate[\s_-]?limit|too many requests|insufficient_quota|quota exceeded|exceeded .*quota|"
+    r"tokens per min|requests per min|\bTPM\b|\bRPM\b)",
+    re.IGNORECASE,
+)
+
+
+def _is_rate_limited(stdout_text: str, stderr_text: str) -> bool:
+    if stderr_text and _RATE_LIMIT_RE.search(stderr_text):
+        return True
+    for line in (stdout_text or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            fr = json.loads(line)
+        except Exception:
+            continue
+        ev = fr.get("event") or fr.get("type") or ""
+        if ev == "chat.error":
+            payload = fr.get("payload")
+            if _RATE_LIMIT_RE.search(json.dumps(payload, ensure_ascii=False)):
+                return True
+    return False
+
+
+def _chat_once(cmd: list[str], env: dict, spec, timeout_s: int) -> tuple[int, str, str]:
+    try:
+        r = subprocess.run(
+            cmd, env=env, cwd=str(spec.run_dir), stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", errors="replace", timeout=timeout_s + 120,
+        )
+        return int(r.returncode), r.stdout or "", r.stderr or ""
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
+        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
+        common.append_err(spec.err_path, f"[jiuwen] chat 超时（{timeout_s}s）")
+        return 124, out or "", err or ""
+
+
 def run_chat(spec, home: Path, ports: dict, frames_path: Path) -> int:
+    """跑一题 `chat --jsonl`；遇限流（429）整题重试：最多 DLR_LLM_MAX_RETRIES 次，第 n 次失败后等 n×DLR_LLM_RETRY_DELAY。
+
+    dsh / AgentScope 的 429 退避在模型客户端里；jiuwenswarm 的模型客户端不暴露重试配置 →
+    宿主侧按题重试兜底（失败尝试的帧另存 <frames>.tryN.jsonl 取证）。
+    """
     timeout_s = int(common.env("TIMEOUT", common.env("DLR_TIMEOUT", "600")))
+    max_retries = max(0, int(common.env("DLR_LLM_MAX_RETRIES", "8")))
+    retry_delay = float(common.env("DLR_LLM_RETRY_DELAY", "15.0"))
     env = os.environ.copy()
     env["JIUWENSWARM_DATA_DIR"] = str(home)
     env["GATEWAY_PORT"] = str(ports["gateway"])
@@ -73,23 +124,29 @@ def run_chat(spec, home: Path, ports: dict, frames_path: Path) -> int:
         "--timeout", str(timeout_s),
         spec.prompt,
     ]
-    try:
-        r = subprocess.run(
-            cmd, env=env, cwd=str(spec.run_dir), stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, encoding="utf-8", errors="replace", timeout=timeout_s + 120,
-        )
-        frames_path.parent.mkdir(parents=True, exist_ok=True)
-        frames_path.write_text(r.stdout or "", encoding="utf-8")
-        if r.stderr:
-            common.append_err(spec.err_path, r.stderr[-4000:])
-        return int(r.returncode)
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
-        frames_path.parent.mkdir(parents=True, exist_ok=True)
-        frames_path.write_text(out or "", encoding="utf-8")
-        common.append_err(spec.err_path, f"[jiuwen] chat 超时（{timeout_s}s）")
-        return 124
+    frames_path.parent.mkdir(parents=True, exist_ok=True)
+    attempt = 0
+    while True:
+        rc, out, err = _chat_once(cmd, env, spec, timeout_s)
+        limited = rc != 124 and _is_rate_limited(out, err)
+        if limited and attempt < max_retries:
+            attempt += 1
+            try_path = frames_path.with_name(frames_path.stem + f".try{attempt}.jsonl")
+            try_path.write_text(out, encoding="utf-8")
+            wait_s = retry_delay * attempt
+            last = (err.strip().splitlines() or [""])[-1][:300]
+            common.append_err(
+                spec.err_path,
+                f"[jiuwen] 429/限流（第 {attempt} 次失败，rc={rc}）；{wait_s:.0f}s 后重试 {last}",
+            )
+            time.sleep(wait_s)
+            continue
+        frames_path.write_text(out, encoding="utf-8")
+        if err:
+            common.append_err(spec.err_path, err[-4000:])
+        if limited:
+            common.append_err(spec.err_path, f"[jiuwen] 限流重试耗尽（已重试 {attempt} 次）")
+        return rc
 
 
 def main() -> int:
@@ -145,7 +202,7 @@ def main() -> int:
             extra["reason"] = score.get("reason", "")
 
     scenario.write_manifest(
-        spec, host=HOST, model=common.env("MODEL_NAME", "deepseek-flash"),
+        spec, host=HOST, model=common.env("DLR_MODEL", "deepseek-flash"),
         rc=rc, score_rc=score_rc, timeout_sec=int(common.env("TIMEOUT", common.env("DLR_TIMEOUT", "600"))),
         extra=extra,
     )

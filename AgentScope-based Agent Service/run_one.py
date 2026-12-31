@@ -164,14 +164,17 @@ async def _run_agent(spec: scenario.Spec, args: argparse.Namespace, native: Nati
     base_url = common.env("AGENTSCOPE_BASE_URL", "https://api.deepseek.com")
     model_name = common.env("AGENTSCOPE_MODEL", "deepseek-flash")
     ctx_window = int(common.env("DLR_CONTEXT_WINDOW", "1048576"))
+    # 429 退避：必须大退避（配额窗口 30 成功 + 40 请求/分钟，贴着重试 = 自我锁死）；默认 8 次 × 15s 起
+    max_retries = int(common.env("DLR_LLM_MAX_RETRIES", "8"))
+    retry_delay = float(common.env("DLR_LLM_RETRY_DELAY", "15.0"))
 
     credential = OpenAICredential(api_key=api_key, base_url=base_url)
     model = OpenAIChatModel(
         credential=credential,
         model=model_name,
         stream=True,
-        max_retries=2,
-        retry_delay=2.0,
+        max_retries=max_retries,
+        retry_delay=retry_delay,
         context_size=ctx_window,
         client_kwargs={"timeout": 600.0},
     )
@@ -338,7 +341,7 @@ def main() -> int:
                 extra["is_valid"] = bool(score.get("is_valid"))
 
     scenario.write_manifest(
-        spec, host=HOST, model=common.env("AGENTSCOPE_MODEL", "deepseek-flash"),
+        spec, host=HOST, model=common.env("DLR_MODEL", "deepseek-flash"),
         rc=rc, score_rc=score_rc, timeout_sec=int(common.env("TIMEOUT", common.env("DLR_TIMEOUT", "600"))),
         extra=extra,
     )

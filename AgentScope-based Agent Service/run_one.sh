@@ -27,7 +27,8 @@ export DLR_CORE_DIR="$DLR_CORE"
 # shellcheck disable=SC1091
 source "$DLR_CORE/dlr-env.sh" "$SCEN" || exit 1
 
-PY="${AGENTSCOPE_PY:-D:/ProgramData/anaconda3/envs/agentscope/python.exe}"
+PY="${AGENTSCOPE_PY:-}"
+[ -n "$PY" ] || { echo "[ERR] 未配置 AGENTSCOPE_PY（在 TSM Host Core/config/dlr.env 或 dlr.local.env 设 AGENTSCOPE_PY=<AgentScope 环境解释器绝对路径>）" >&2; exit 2; }
 [ -f "$PY" ] || { echo "[ERR] 找不到 AgentScope 解释器: $PY（见 TSM Host Core/config/dlr.env 的 AGENTSCOPE_PY）" >&2; exit 2; }
 
 if [ "${SKIP_PRECHECK:-0}" != "1" ]; then

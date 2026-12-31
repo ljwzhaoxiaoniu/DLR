@@ -37,7 +37,12 @@ _BOOT_NAMES = {"agent_server": "AGENT_SERVER_PORT", "web": "WEB_PORT", "gateway"
 
 
 def py() -> str:
-    p = common.env("JIUWEN_PY", r"D:/ProgramData/anaconda3/envs/jiuwen/python.exe")
+    """JiuwenSwarm 解释器：只从配置读（JIUWEN_PY），代码不写死路径。"""
+    p = common.env("JIUWEN_PY")
+    if not p:
+        raise SystemExit(
+            "[jiuwen] 未配置 JIUWEN_PY（在 TSM Host Core/config/dlr.env 或 dlr.local.env 设 JIUWEN_PY=<解释器绝对路径>）"
+        )
     if not Path(p).exists():
         raise SystemExit(f"[jiuwen] 找不到解释器: {p}（见 TSM Host Core/config/dlr.env 的 JIUWEN_PY）")
     return p
@@ -46,7 +51,7 @@ def py() -> str:
 def base_home() -> Path:
     h = common.env("JIUWEN_DATA_DIR")
     if not h:
-        raise SystemExit("[jiuwen] 缺 JIUWEN_DATA_DIR（先 source "TSM Host Core/dlr-env.sh" <场景>）")
+        raise SystemExit('[jiuwen] 缺 JIUWEN_DATA_DIR（先 source "TSM Host Core/dlr-env.sh" <场景>）')
     return Path(h)
 
 
@@ -59,20 +64,45 @@ def _env_for_home(home: Path, extra: dict | None = None) -> dict:
 
 
 def ensure_base_home() -> Path:
-    """场景 base home：没初始化过就跑一次 jiuwenswarm-init（幂等）。"""
+    """场景 base home：没初始化过就跑一次 jiuwenswarm-init（幂等）；并发首次调用用目录锁串行（只 init 一次）。"""
     home = base_home()
     marker = home / "config" / "config.yaml"
     if marker.exists():
         return home
     home.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run(
-        [py(), "-m", "jiuwenswarm.init_workspace"],
-        input="yes\n", env=_env_for_home(home),
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
-    )
-    if not marker.exists():
-        raise SystemExit(f"[jiuwen] init 失败（{home}）:\n{r.stdout[-800:]}\n{r.stderr[-800:]}")
-    return home
+    lock = home / ".init.lock"
+    deadline = time.time() + 900
+    while True:
+        try:
+            os.mkdir(lock)  # 原子：跨进程互斥（目录已存在 = 别人在 init）
+            break
+        except FileExistsError:
+            if marker.exists():
+                return home  # 别的进程刚 init 完
+            try:
+                stale = time.time() - lock.stat().st_mtime > 900
+            except OSError:
+                stale = False
+            if stale:  # 上一个 init 进程崩了留下的陈锁
+                shutil.rmtree(lock, ignore_errors=True)
+                continue
+            if time.time() > deadline:
+                raise SystemExit(f"[jiuwen] 等待 base home 初始化锁超时（{lock}）")
+            time.sleep(1.0)
+    try:
+        (lock / "pid").write_text(str(os.getpid()), encoding="utf-8")
+        if marker.exists():
+            return home
+        r = subprocess.run(
+            [py(), "-m", "jiuwenswarm.init_workspace"],
+            input="yes\n", env=_env_for_home(home),
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
+        )
+        if not marker.exists():
+            raise SystemExit(f"[jiuwen] init 失败（{home}）:\n{r.stdout[-800:]}\n{r.stderr[-800:]}")
+        return home
+    finally:
+        shutil.rmtree(lock, ignore_errors=True)
 
 
 def ports_for_slot(slot: int = 0) -> dict[str, int]:
@@ -182,7 +212,7 @@ def make_run_home(spec, slot: int = 0) -> Path:
         shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(
         base, dst, symlinks=True,
-        ignore=shutil.ignore_patterns("runs", "logs", ".gateway.lock*", ".migration.lock"),
+        ignore=shutil.ignore_patterns("runs", "logs", ".gateway.lock*", ".migration.lock", ".init.lock*"),
     )
     for d in ("logs", "run"):
         (dst / d).mkdir(parents=True, exist_ok=True)

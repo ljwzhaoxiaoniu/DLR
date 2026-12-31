@@ -40,6 +40,7 @@ class Spec:
     ndjson_path: Path             # 归一后的 dsh 形状 ndjson
     native_path: Path             # 宿主原生事件日志（取证 / 可重归一）
     err_path: Path
+    state_path: Path              # 按题状态文件（断点续跑：done=true 的题批跑跳过）
     mcp_url: str                  # 语义 MCP 端点（COB 按系统绑定）
     semantic_tools: list[str]
     data_tools: dict[str, Any] | None   # 数据面 MCP 连接描述（宿主按此建客户端）
@@ -104,6 +105,39 @@ def _default_out_root(host: str, scenario: str) -> Path:
     return ROOT / "tmp_scripts" / f"{host}_runs" / scenario / f"{common.stamp_now()}_{scenario}"
 
 
+def state_path_of(scenario: str, out: str | Path, *, qid: str = "", dataset: str = "",
+                  system: str = "", category: str = "", case: str = "") -> Path:
+    """按题状态文件路径（不依赖 prepare；批跑器断点续跑用）。与各 _prepare_* 的 state_path 一致。
+
+    birdminidev    <out>/raw/<qid>.state.json
+    dataagentbench <out>/<dataset>/query<qid>/<dataset>-q<qid>.state.json
+    cloudopsbench  <out>/raw/<sys_dir>-<category>-<case>.state.json
+    """
+    out_dir = Path(out).resolve()
+    if scenario == "birdminidev":
+        if not qid:
+            raise SystemExit("[scenario] birdminidev 需要 qid")
+        return out_dir / "raw" / f"{qid}.state.json"
+    if scenario == "dataagentbench":
+        if not dataset or not qid:
+            raise SystemExit("[scenario] dataagentbench 需要 dataset 与 qid")
+        ds_lc = dataset.lower()
+        return out_dir / ds_lc / f"query{qid}" / f"{ds_lc}-q{qid}.state.json"
+    if scenario == "cloudopsbench":
+        if not system or not category or not (case or qid):
+            raise SystemExit("[scenario] cloudopsbench 需要 system / category / case")
+        _, sys_dir = normalize_cob_system(system)
+        return out_dir / "raw" / f"{sys_dir}-{category}-{case or qid}.state.json"
+    raise SystemExit(f"[scenario] 不支持的场景: {scenario}")
+
+
+def _write_json_atomic(path: Path, obj: Any) -> None:
+    tmp = path.parent / (path.name + ".tmp")
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def prepare(
     scenario: str,
     *,
@@ -159,6 +193,7 @@ def _prepare_bird(host: str, qid: str, out: str, stamp: str, profile: str,
         question=str(q.get("question", "")), system_prompt=agents,
         run_dir=round_dir, round_dir=round_dir, ndjson_path=ndjson, native_path=native,
         err_path=raw / f"{stamp}_{qid}_dlr.err",
+        state_path=raw / f"{qid}.state.json",
         mcp_url=mcp_url, semantic_tools=tools, data_tools=None,
         meta={"db_id": q.get("db_id", ""), "question_file": str(qfile)}, stamp=stamp,
     )
@@ -200,8 +235,13 @@ def _prepare_dab(host: str, qid: str, out: str, dataset: str, stamp: str, profil
         n += 1
     run_dir.mkdir(parents=True)
 
-    distro = common.env("DAB_WSL_DISTRO", "Ubuntu-22.04")
-    py_wsl = common.env("DAB_PY_WSL", "/opt/miniconda3/envs/dabench/bin/python")
+    distro = common.env("DAB_WSL_DISTRO")
+    py_wsl = common.env("DAB_PY_WSL")
+    if not distro or not py_wsl:
+        raise SystemExit(
+            "[scenario] 缺 DAB_WSL_DISTRO / DAB_PY_WSL（在 TSM Host Core/config/scenarios/dataagentbench.env "
+            "或 dlr.local.env 配置 WSL 发行版名与其中 DAB 的 python 路径）"
+        )
     server_wsl = common.to_wsl(_dab_file("DAB_MCP_SERVER_REL", "eval/dab_mcp_server.py"))
     yaml_wsl = common.to_wsl(_scenario_dir("dataagentbench") / "sources" / "configs" / "DLR" / f"{ds_lc}.yaml")
     run_config = {
@@ -230,6 +270,7 @@ def _prepare_dab(host: str, qid: str, out: str, dataset: str, stamp: str, profil
         ndjson_path=run_dir / f"{key}_dlr.ndjson",
         native_path=run_dir / f"{key}_{host}.native.jsonl",
         err_path=run_dir / f"{key}_dlr.err",
+        state_path=base / f"{key}.state.json",
         mcp_url=mcp_url, semantic_tools=tools, data_tools=data_tools,
         meta={"dataset": ds_lc, "query_id": int(qid), "query_dir": str(qdir),
               "dab_dir": str(dab_dir), "distro": distro, "py_wsl": py_wsl,
@@ -265,12 +306,23 @@ def dab_score(spec: Spec) -> tuple[int, dict[str, Any] | None]:
 
 
 # ── cloudopsbench ───────────────────────────────────────────────────────
+def _cob_py() -> str:
+    """COB 运行期解释器（cloudopsbench_mcp / runtime.contracts）：只从配置读，代码不写死路径。"""
+    py = common.env("COB_PY")
+    if not py:
+        raise SystemExit(
+            "[scenario] 未配置 COB_PY（在 TSM Host Core/config/scenarios/cloudopsbench.env 或 dlr.local.env "
+            "设 COB_PY=<解释器绝对路径>）"
+        )
+    if not Path(py).exists():
+        raise SystemExit(f"[scenario] 找不到 COB_PY 解释器: {py}（见 TSM Host Core/config/scenarios/cloudopsbench.env）")
+    return py
+
+
 def cob_instructions(agents_md: Path, sys_name: str) -> str:
     """静态 AGENTS.md + 上游答案契约原文（逐字）+ 本环境提交适配（同 dsh_cob/run_one.sh）。"""
     cob_dir = Path(common.env("COB_DIR"))
-    py = common.env("COB_PY", r"D:/ProgramData/anaconda3/envs/lepe_som/python.exe")
-    if not Path(py).exists():
-        raise SystemExit(f"[scenario] 找不到 COB_PY 解释器: {py}")
+    py = _cob_py()
     r = common.run(
         [py, "-c", f"from runtime.contracts import build_expected_output; print(build_expected_output('{sys_name}'))"],
         cwd=cob_dir / "agents" / "cloudops_agent", timeout=120,
@@ -338,6 +390,7 @@ def _prepare_cob(host: str, qid: str, out: str, system: str, category: str, case
         run_dir=run_dir, round_dir=round_dir, ndjson_path=run_dir / f"{key}_dlr.ndjson",
         native_path=run_dir / f"{key}_{host}.native.jsonl",
         err_path=run_dir / f"{key}_dlr.err",
+        state_path=round_dir / "raw" / f"{key}.state.json",
         mcp_url=bound_url, semantic_tools=tools, data_tools=data_tools,
         meta={"system": sys_name, "sys_dir": sys_dir, "category": category, "case": str(case_id),
               "ns": ns, "query": query, "case_dir": str(case_dir),
@@ -353,7 +406,7 @@ def cob_bench_mcp(spec: Spec, *, timeout_s: float = 25.0) -> Iterator[None]:
     if common.port_open(port):
         raise SystemExit(f"[scenario] 端口 {port} 被占用（多为上一题未收尸的基准 MCP）")
     cob_dir = Path(common.env("COB_DIR"))
-    py = common.env("COB_PY", r"D:/ProgramData/anaconda3/envs/lepe_som/python.exe")
+    py = _cob_py()
     log = (spec.run_dir / "bench_mcp.log").open("w", encoding="utf-8")
     env = {
         "CLOUDOPSBENCH_CASE_PATH": spec.meta["case_dir"],
@@ -395,6 +448,18 @@ def write_cob_meta(spec: Spec, rc: int) -> None:
     _write_text(spec.run_dir / "meta.yml", text)
 
 
+def is_done(spec: Spec, rc: int, score_rc: int = -1) -> bool:
+    """该题是否「跑完且可用」：rc==0 + 产物落盘（DAB 另需 score.json）。断点续跑只跳过 done=true 的题。"""
+    if rc != 0:
+        return False
+    if spec.scenario == "dataagentbench":
+        return score_rc == 0 and (spec.run_dir / "score.json").exists()
+    try:
+        return spec.ndjson_path.exists() and spec.ndjson_path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def write_manifest(spec: Spec, *, host: str, model: str, rc: int, score_rc: int = -1,
                    timeout_sec: int = 0, extra: dict[str, Any] | None = None) -> None:
     man = {
@@ -413,4 +478,10 @@ def write_manifest(spec: Spec, *, host: str, model: str, rc: int, score_rc: int 
         dest = spec.native_path.parent / f"{spec.native_path.stem}.manifest.json"
     else:
         dest = spec.run_dir / "manifest.json"
-    _write_json(dest, man)
+    done = is_done(spec, rc, score_rc)
+    man["done"] = done
+    _write_json_atomic(dest, man)
+    # 按题状态文件（批跑断点续跑读它）：一题一份、按 qid/key 命名，不随 stamp 变
+    state = dict(man)
+    state["state_path"] = str(spec.state_path)
+    _write_json_atomic(spec.state_path, state)
