@@ -24,7 +24,7 @@ TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
 
 | 宿主 | 版本 | 已验证 | 备注 |
 |---|---|---|---|
-| dsh | `@deepseek-ai/dsh@0.4.0-rc.2`（npm `latest`，2027-01-01） | 2027-01-01 冒烟：`--dump-config` 对 `dsh_dlr` / `dsh_cob` / `dsh_dab` 三个 patch 零告警（`dsh_dlr/dsh-web.patch.yml` 也是）；bird q11 端到端 rc=0（7 步 · 9 次工具调用 · 44 行事件 · final completed）；后端起来时 `dsh-eval doctor` 11/11 | dsh ≥ 0.4 走 **Messages（Anthropic 兼容）协议**：`DEEPSEEK_BASE_URL` 必须是 Messages 根 —— `https://api.deepseek.com/anthropic`（`TSM Host Core/config/dlr.env` 的 `DLR_DSH_BASE_URL`；写成 OpenAI 根会 HTTP 404）。**未在该版本上重跑成绩**：500 题跑批产出于 `0.1.7-alpha.1`，12 月 dlr-v2 重跑于 `0.3.0-rc.4`。 |
+| dsh | `@deepseek-ai/dsh@0.4.0-rc.2`（npm `latest`，2027-01-01） | 2027-01-01 冒烟：`--dump-config` 对 `dsh_dlr` / `dsh_cob` / `dsh_dab` 三个 patch 零告警（`dsh_dlr/dsh-web.patch.yml` 也是）；bird q11 端到端 rc=0（7 步 · 9 次工具调用 · 44 行事件 · final completed）；`dsh-eval doctor` 宿主侧检查在 0.4.0-rc.2 上全过（后端停着时 9/11，2 项失败只是后端/MCP 可达性探测） | dsh ≥ 0.4 走 **Messages（Anthropic 兼容）协议**：`DEEPSEEK_BASE_URL` 必须是 Messages 根 —— `https://api.deepseek.com/anthropic`（`TSM Host Core/config/dlr.env` 的 `DLR_DSH_BASE_URL`；写成 OpenAI 根会 HTTP 404）。**未在该版本上重跑成绩**：500 题跑批产出于 `0.1.7-alpha.1`，12 月 dlr-v2 重跑于 `0.3.0-rc.4`。 |
 | AgentScope | 2.0.13 | 2026-12-30 冒烟：bird q11 PASS；DAB `bookreview` q1 `is_valid`；COB `boutique/runtime/1` JRA 1.0 | `agentscope-tsm-agent`；模型客户端按 `DLR_LLM_MAX_RETRIES` × `DLR_LLM_RETRY_DELAY` 做 429 退避 |
 | JiuwenSwarm | openjiuwen 0.1.23.post1 | 2026-12-30 冒烟：bird q11 PASS；DAB `bookreview` q1 `is_valid`；COB `boutique/runtime/1` MC/EOC/ECR 判 1.0（模型漏写最终 JSON 契约 → CA/FA/JRA 0） | `jiuwen-tsm-agent`；宿主侧 429 重试 |
 
