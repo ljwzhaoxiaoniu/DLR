@@ -76,3 +76,6 @@ TSM Host Core/config/.env
 JiuwenSwarm-based Agent Service/.jiuwen-home/
 AgentScope-based Agent Service/.home/
 DSH-based Agent Service/.dsh-homes/
+
+# 论文工作区（不随仓库跟踪；本地保留）
+docs/paper/
