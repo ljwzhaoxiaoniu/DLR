@@ -160,7 +160,7 @@ A `dlr-state` scenario exposes only 3 tools (`state_model_query` + the two searc
 **1) Install dsh (the host, first)**
 
 ```bash
-npm i -g @deepseek-ai/dsh@0.2.0-rc.2 pnpm
+npm i -g @deepseek-ai/dsh@0.4.0-rc.2 pnpm
 dsh --help            # should print the CLI usage
 ```
 

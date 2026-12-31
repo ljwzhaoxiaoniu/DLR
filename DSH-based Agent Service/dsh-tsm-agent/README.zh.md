@@ -92,7 +92,7 @@ MCP 端点默认 `http://127.0.0.1:28795/mcp`，可用环境变量 `TSM_MCP_URL`
 ## 已知限制与待办
 
 - 本包依赖 `tsm-core-dlr`（装本包会连带装服务包及其原生依赖，约 200 MB）。服务仍需**单独起**（`tsm serve --http 28795`，或检出里的 `scripts/start_backend.sh`）——端点不可达时激活会响亮失败（`failOnStartupError: true`）。
-- dsh 是 alpha；本包已对 `@deepseek-ai/dsh@0.2.0-rc.2` 核过（配置组合 / 引用插件包名 / 客户端契约 / headless `--json` 四项探测全过）。500 题跑批早于该验证、产出于 `0.1.7-alpha.1`，**结果未重跑**。任何升级后先 `--dump-config` 核行。
+- dsh 是 alpha；本包已对 `@deepseek-ai/dsh@0.4.0-rc.2` 核过（配置组合 / 引用插件包名 / 客户端契约 / headless `--json` 四项探测全过；2027-01-01 bird 冒烟题端到端跑通）。500 题跑批早于该验证、产出于 `0.1.7-alpha.1`，**结果未重跑**。任何升级后先 `--dump-config` 核行。dsh ≥0.4 走 Messages 协议：端点必须是 Messages 兼容根（`DEEPSEEK_BASE_URL=https://api.deepseek.com/anthropic`，OpenAI 根会 HTTP 404）。
 - 语义后端不在包内：后端没起时激活失败（`failOnStartupError: true`）。
 - 默认模型与凭据是 profile 层的事（`dsh_dlr/` 的 patch + `.env`），不属于本包。
 

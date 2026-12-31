@@ -92,7 +92,7 @@ Tools register as `mcp__semantic-core__<tool>` (the `dlr` surface below; `dlr-v2
 ## Known Limitations and Deferred Work
 
 - The bundle depends on `tsm-core-dlr` (installing it pulls the service package and its native dependencies, ~200 MB). The service still has to be **started** separately (`tsm serve --http 28795`, or `scripts/start_backend.sh` in a checkout) — bundle activation fails loudly (`failOnStartupError: true`) when the MCP endpoint is unreachable.
-- dsh is alpha; this package is verified against `@deepseek-ai/dsh@0.2.0-rc.2` (profile composition, referenced plugin packages, the client-half contract and headless `--json` were all checked). The 500-question benchmark run predates that verification and was produced on `0.1.7-alpha.1` — **results were not re-run**. Re-check patch rows with `--dump-config` after any upgrade.
+- dsh is alpha; this package is verified against `@deepseek-ai/dsh@0.4.0-rc.2` (profile composition, referenced plugin packages, the client-half contract and headless `--json` were all checked; a bird smoke question ran end-to-end on 2027-01-01). The 500-question benchmark run predates that verification and was produced on `0.1.7-alpha.1` — **results were not re-run**. Re-check patch rows with `--dump-config` after any upgrade. dsh ≥0.4 speaks the Messages API: the endpoint must be a Messages-compatible root (`DEEPSEEK_BASE_URL=https://api.deepseek.com/anthropic`; the OpenAI root returns HTTP 404).
 - The semantic backend is out of scope: without it, activation fails (`failOnStartupError: true`).
 - Default model and API credentials are profile-level concerns (`dsh_dlr/` patches + `.env`), not part of the bundle.
 

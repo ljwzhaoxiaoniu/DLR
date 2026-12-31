@@ -113,7 +113,7 @@ Ledgers, question by question with evidence: [birdminidev](scenarios/birdminidev
 | Neo4j 5.x | Local instance (zip + portable JDK) or any Bolt endpoint — set `NEO4J_HOME` (or `NEO4J_URI`) |
 | ONNX encoder | `bash "TSM Core Service/scripts/fetch-model.sh"` (~95 MB, from hf-mirror) |
 | Dataset | BIRD mini-dev → unpack into `MINIDEV_sqlite/` (gitignored); may live outside the repo — point `TSM_DATASET_DIR` at its parent; upstream: [bird-bench/mini_dev](https://github.com/bird-bench/mini_dev) |
-| dsh | `@deepseek-ai/dsh@0.2.0-rc.2` (alpha preview; the 500-question run was produced on `0.1.7-alpha.1` and was **not re-run**; re-check patch rows with `--dump-config` after any upgrade) |
+| dsh | `@deepseek-ai/dsh@0.4.0-rc.2` (alpha preview, smoke-tested 2027-01-01; the 500-question run was produced on `0.1.7-alpha.1`, the December dlr-v2 reruns on `0.3.0-rc.4`, and **results were not re-run** on 0.4.0-rc.2; re-check patch rows with `--dump-config` after any upgrade) |
 | API key | `cp "DSH-based Agent Service/dsh_dlr/.env.example" "DSH-based Agent Service/dsh_dlr/.env"`, fill `DEEPSEEK_API_KEY` |
 | Service env | `cd "TSM Core Service" && npm install && cp .env.example .env` (fill `NEO4J_PASSWORD`) |
 
@@ -241,6 +241,7 @@ DLR Proj/                          # branch 2.0
 | Run (backend, questions, web, status, troubleshooting) | [docs/run.md](docs/run.md) |
 | Evaluate (exam paper + harness) | [docs/eval.md](docs/eval.md) |
 | Portability and extension boundary | [docs/roadmap.md](docs/roadmap.md) |
+| Releases (npm package status, host compatibility, recent changes) | [RELEASES.md](RELEASES.md) |
 
 <a id="troubleshooting"></a>
 ## Troubleshooting
@@ -249,7 +250,7 @@ DLR Proj/                          # branch 2.0
 |---|---|
 | A question burns its whole timeout with no tool calls | Backend not up: run `start_backend.sh` (the launcher prechecks and stops early) |
 | Web UI fails with `EADDRINUSE 3080` | Stale instance: `netstat -ano \| grep :3080` → `taskkill //F //PID <pid>` |
-| Tool names unknown to the model after a dsh upgrade | re-check patch rows with `--dump-config` (the bundle is verified on `0.2.0-rc.2`) |
+| Tool names unknown to the model after a dsh upgrade | re-check patch rows with `--dump-config` (the bundle is verified on `0.4.0-rc.2`; dsh ≥0.4 speaks the Messages API — `DEEPSEEK_BASE_URL` must be `https://api.deepseek.com/anthropic`, an OpenAI-style root gives HTTP 404) |
 | `tsm grade` appears stuck | Pathological agent SQL is bounded by a 20 s subprocess timeout; slow gold queries are disk-cached (`TSM_GOLD_NO_CACHE=1` bypasses) |
 | More rows | [docs/run.md](docs/run.md) troubleshooting table |
 

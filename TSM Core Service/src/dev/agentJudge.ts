@@ -11,7 +11,8 @@
  *   - 只处理 `ruling == PENDING` 且 `verdict == UNCERTAIN` 且 final 文本非空的行（跑挂为空的不裁）。
  *   - 开关：`TSM_AGENT_JUDGE=0` 或命令行 `--no-judge` 关闭；无 API key 自动跳过（不报错）。
  *   - 配置：key ← `TSM_AGENT_JUDGE_KEY` | `DEEPSEEK_API_KEY` | `DSH-based Agent Service/dsh_dlr/.env`；
- *     base ← `TSM_AGENT_JUDGE_BASE_URL` | `DEEPSEEK_BASE_URL` | `DLR_API_BASE` | https://api.deepseek.com；
+ *     base ← `TSM_AGENT_JUDGE_BASE_URL` | `DLR_API_BASE` | https://api.deepseek.com（OpenAI 兼容端点；
+ *       刻意不读 `DEEPSEEK_BASE_URL` —— dsh 0.4+ 里它是 Messages 协议的 /anthropic 根，拿来打 chat/completions 会 404）；
  *     model ← `TSM_AGENT_JUDGE_MODEL` | `DLR_MODEL` | deepseek-flash。
  */
 import * as fs from "node:fs";
@@ -56,7 +57,7 @@ function readDshApiKey(): string {
 
 export function agentJudgeConfig(): AgentJudgeConfig {
   const key = process.env.TSM_AGENT_JUDGE_KEY || process.env.AGENT_JUDGE_API_KEY || process.env.DEEPSEEK_API_KEY || readDshApiKey();
-  const base = process.env.TSM_AGENT_JUDGE_BASE_URL || process.env.DEEPSEEK_BASE_URL || process.env.DLR_API_BASE || "https://api.deepseek.com";
+  const base = process.env.TSM_AGENT_JUDGE_BASE_URL || process.env.DLR_API_BASE || "https://api.deepseek.com";
   const model = process.env.TSM_AGENT_JUDGE_MODEL || process.env.DLR_MODEL || "deepseek-flash";
   const off = process.env.TSM_AGENT_JUDGE === "0" || process.argv.includes("--no-judge");
   return { key, base, model, timeoutMs: Number(process.env.TSM_AGENT_JUDGE_TIMEOUT_MS || 120000), enabled: !off && !!key };

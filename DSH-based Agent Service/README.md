@@ -41,7 +41,7 @@ DSH-based Agent Service/
 
 | Item | Value |
 |---|---|
-| dsh | `@deepseek-ai/dsh@0.2.0-rc.2` (current target; the 500-question run was produced on `0.1.7-alpha.1` and was **not re-run**; re-check `--dump-config` rows before upgrading) |
+| dsh | `@deepseek-ai/dsh@0.4.0-rc.2` (current target, smoke-tested 2027-01-01; the 500-question run was produced on `0.1.7-alpha.1`, the December dlr-v2 reruns on `0.3.0-rc.4`, and **results were not re-run** on 0.4.0-rc.2; dsh ≥0.4 speaks the Messages API — `DEEPSEEK_BASE_URL` must be `https://api.deepseek.com/anthropic`; re-check `--dump-config` rows before upgrading) |
 | Semantic backend | `TSM Core Service/` (`src/mcp/server.ts --http 28795`; Neo4j running) |
 | Neo4j | any local Bolt endpoint (dev-machine reference: no-install zip + portable JDK under a path of your choosing, not a Windows service) |
 

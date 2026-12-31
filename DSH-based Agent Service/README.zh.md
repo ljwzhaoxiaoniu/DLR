@@ -41,7 +41,7 @@ DSH-based Agent Service/
 
 | 项 | 值 |
 |---|---|
-| dsh | `@deepseek-ai/dsh@0.2.0-rc.2`（当前适配版；500 题跑批产出于 `0.1.7-alpha.1`、**未重跑**；升级前重跑 `--dump-config` 核行 id） |
+| dsh | `@deepseek-ai/dsh@0.4.0-rc.2`（当前适配版，2027-01-01 冒烟；500 题跑批产出于 `0.1.7-alpha.1`、12 月 dlr-v2 重跑于 `0.3.0-rc.4`、**未在 0.4.0-rc.2 上重跑**；dsh ≥0.4 走 Messages 协议——`DEEPSEEK_BASE_URL` 须为 `https://api.deepseek.com/anthropic`；升级前重跑 `--dump-config` 核行 id） |
 | 语义后端 | `TSM Core Service/`（`src/mcp/server.ts --http 28795`，需 Neo4j 在跑） |
 | Neo4j | 任意本地 bolt 端点（开发机参考：免安装 zip + 便携 JDK，路径自定，非 Windows 服务） |
 

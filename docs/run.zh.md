@@ -161,7 +161,7 @@ curl -s http://127.0.0.1:28795/status
 **1) 装 dsh（宿主，第一步）**
 
 ```bash
-npm i -g @deepseek-ai/dsh@0.2.0-rc.2 pnpm
+npm i -g @deepseek-ai/dsh@0.4.0-rc.2 pnpm
 dsh --help            # 应打印 CLI 用法
 ```
 

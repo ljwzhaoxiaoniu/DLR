@@ -1,0 +1,54 @@
+# 发布记录（Releases）
+
+TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
+最后更新：2027-01-01。（English: [RELEASES.md](RELEASES.md)）
+
+状态说明：**published** = npm 上已发布该版本 · **local ahead** = 仓库在已发布版本之后还有改动（下一版待发） · **pack-ready** = 从未发布。
+
+## npm 包
+
+| 包 | 目录 | npm | 本地 | 状态 | 说明 / 下一版 |
+|---|---|---|---|---|---|
+| `tsm-core-dlr` | `TSM Core Service/` | 1.1.3 | 1.1.3 | local ahead | 1.1.3 之后：`agentJudge`（`PENDING`/`UNCERTAIN` 行的 LLM 仲裁 → `agent_judge` / `judge_reason` 两列；`TSM_AGENT_JUDGE=0` / `--no-judge` 关）、安装态默认场景规则（检出不带 `scenarios/` 时必须显式 `TSM_SCENARIO`）→ 下一版 **1.1.4** |
+| `tsm-scenario-birdmini` | `scenarios/birdminidev/` | 1.0.6 | 1.0.6 | local ahead | 1.0.6 之后：场景包自带 `AGENTS.md` + `tsm-scenario.json` 的 `agents` 字段 → 下一版 **1.0.7** |
+| `tsm-scenario-cloudopsbench` | `scenarios/cloudopsbench/` | 0.1.6 | 0.1.6 | local ahead | 0.1.6 之后：`AGENTS.md` + `agents` 字段、`eval/convert.mjs` 的 ndjson 轨迹回退 + `meta.yml` 仅按 LF 解析 → 下一版 **0.1.7** |
+| `tsm-scenario-dataagentbench` | `scenarios/dataagentbench/` | 0.2.1 | 0.2.1 | local ahead | 0.2.1 之后：`agents` 字段 + README → 下一版 **0.2.2** |
+| `tsm-scenario-bizagentbench` | `scenarios/bizagentbench/` | 0.1.2 | 0.1.2 | published · 同步 | — |
+| `dsh-tsm-agent` | `DSH-based Agent Service/dsh-tsm-agent/` | 0.2.7 | 0.2.7 | local docs ahead | bundle 代码未变；README 已按 dsh `0.4.0-rc.2` 复核 → 下一版 **0.2.8**（仅文档，可选） |
+| `dsh-tsm-eval` | `DSH-based Agent Service/dsh-tsm-eval/` | 0.1.3 | 0.1.3 | published · 同步 | — |
+| `tsm-host-core` | `TSM Host Core/` | — | 0.1.0 | pack-ready（未发布） | 共享宿主层：场景准备、dsh 形状 ndjson 写出/归一、按题状态 + 批跑续跑、429 退避配置、按场景 `dlr-env.sh`、按场景隔离的宿主 home |
+| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | — | 0.1.0 | pack-ready（未发布） | AgentScope 2.x 宿主：一题一进程一 `AgentState`、PID 队列批跑、429 退避、`--force` 续跑 |
+| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | — | 0.1.0 | pack-ready（未发布） | JiuwenSwarm 宿主：每题 run home + 端口槽位、base home 初始化锁、429 重试、`--force` 续跑 |
+
+## 宿主框架兼容性
+
+| 宿主 | 版本 | 已验证 | 备注 |
+|---|---|---|---|
+| dsh | `@deepseek-ai/dsh@0.4.0-rc.2`（npm `latest`，2027-01-01） | 2027-01-01 冒烟：`--dump-config` 对 `dsh_dlr` / `dsh_cob` / `dsh_dab` 三个 patch 零告警（`dsh_dlr/dsh-web.patch.yml` 也是）；bird q11 端到端 rc=0（7 步 · 9 次工具调用 · 44 行事件 · final completed）；后端起来时 `dsh-eval doctor` 11/11 | dsh ≥ 0.4 走 **Messages（Anthropic 兼容）协议**：`DEEPSEEK_BASE_URL` 必须是 Messages 根 —— `https://api.deepseek.com/anthropic`（`TSM Host Core/config/dlr.env` 的 `DLR_DSH_BASE_URL`；写成 OpenAI 根会 HTTP 404）。**未在该版本上重跑成绩**：500 题跑批产出于 `0.1.7-alpha.1`，12 月 dlr-v2 重跑于 `0.3.0-rc.4`。 |
+| AgentScope | 2.0.13 | 2026-12-30 冒烟：bird q11 PASS；DAB `bookreview` q1 `is_valid`；COB `boutique/runtime/1` JRA 1.0 | `agentscope-tsm-agent`；模型客户端按 `DLR_LLM_MAX_RETRIES` × `DLR_LLM_RETRY_DELAY` 做 429 退避 |
+| JiuwenSwarm | openjiuwen 0.1.23.post1 | 2026-12-30 冒烟：bird q11 PASS；DAB `bookreview` q1 `is_valid`；COB `boutique/runtime/1` MC/EOC/ECR 判 1.0（模型漏写最终 JSON 契约 → CA/FA/JRA 0） | `jiuwen-tsm-agent`；宿主侧 429 重试 |
+
+冒烟跑是宿主适配的集成检查，不是基准成绩。
+
+## 近期变更
+
+### 2027-01-01 — dsh 0.4.0-rc.2 兼容
+- `TSM Host Core/dlr-env.sh`：`DEEPSEEK_BASE_URL` 改由新的 `DLR_DSH_BASE_URL`（`TSM Host Core/config/dlr.env`）默认导出 `https://api.deepseek.com/anthropic`。dsh 0.4.0-rc.2 的 `deepseek-official` 路由走 Messages 协议，旧的 OpenAI 根会 `HTTP_404`。AgentScope / Jiuwen 仍用 OpenAI 兼容的 `DLR_API_BASE`。
+- dsh patch（`dsh_dlr`、`dsh_cob`、`dsh_dab`）：删去 3 个上游已移除的 id（`tool-subagent-list-agents` 自 0.2.1-rc.2；`tool-workflow` / `workflow-ptc` 自 0.3.0-rc.3），并禁掉 `agent-team` / `tool-agent-team`；0.4.0-rc.2 上 `--dump-config` 零告警。
+- `agentJudge` 不再回退读 `DEEPSEEK_BASE_URL`（它现在是 Messages 根）：`TSM_AGENT_JUDGE_BASE_URL` | `DLR_API_BASE` | `https://api.deepseek.com`。
+- 文档：dsh 版本引用从 `0.2.0-rc.2` 更新为 `0.4.0-rc.2`；`dsh_dlr/.env.example` 注明 Messages 根。
+
+### 2026-12-31 — 多宿主健壮性加固
+- 429 退避配置 `DLR_LLM_MAX_RETRIES=8` / `DLR_LLM_RETRY_DELAY=15.0`（AgentScope 传给 `OpenAIChatModel`；Jiuwen 遇 429/配额信号按题重试，失败帧另存 `.tryN.jsonl`）。
+- 按题状态文件（`raw/<qid>.state.json` 等；`done` = rc 0 且产物落盘）+ 批跑续跑：同 `--out` 跳过已完成题，`--force` 重跑；AgentScope 批跑改显式 PID 队列（不用 bash `wait -n`）；Jiuwen base home 初始化锁。
+- manifest 的 `model` 统一取 `DLR_MODEL`；解释器路径（`AGENTSCOPE_PY` / `JIUWEN_PY` / `COB_PY` / `DAB_PY_WSL`）只从配置读。
+
+### 2026-12-30 — 多宿主层、npm 打包、agentJudge
+- 新包 `tsm-host-core`、`agentscope-tsm-agent`、`jiuwen-tsm-agent`（pack-ready 0.1.0）；`AGENTS.md` 归场景包（`tsm-scenario.json` → `agents`）；按场景隔离的 `DSH_HOME` / Jiuwen data home。
+- `tsm grade` 接入 `agentJudge`（bird）；COB `convert.mjs` 增加无会话日志时的 ndjson 轨迹回退。
+- `docs/paper/` 取消仓库跟踪（本地保留）。
+
+## 发布方式
+
+版本号 bump 后在各包目录走 npm staged publish：`npm stage publish` → `npm stage approve`（2FA）。
+先发 `tsm-host-core` —— 两个宿主适配包依赖 `tsm-host-core`（`^0.1.0`）。

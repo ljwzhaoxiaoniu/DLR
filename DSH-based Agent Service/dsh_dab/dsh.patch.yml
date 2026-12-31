@@ -83,7 +83,11 @@
 - id: web-search-deepseek
   disabled: true
 
-# 2.3 任务管理 / 规划 / 子 agent / 工作流
+# 2.3 任务管理 / 规划 / 子 agent / 工作流 / 队伍（team）
+# 核对于 @deepseek-ai/dsh 0.4.0-rc.2（--dump-config 零 not-found）：
+#   - 删去上游已移除的 id：tool-subagent-list-agents（0.2.1-rc.2 起）、tool-workflow / workflow-ptc（0.3.0-rc.3 起）；
+#   - 新增 agent-team / tool-agent-team（0.4.0-rc.2 仍随 base 分发；team_task_* 工具不属于 DLR 组合，
+#     subagent 已禁时二者只会 pending 告警）→ 显式禁掉。
 - id: tool-todo
   disabled: true
 - id: plan-mode
@@ -102,17 +106,15 @@
   disabled: true
 - id: tool-subagent-control
   disabled: true
-- id: tool-subagent-list-agents
-  disabled: true
 - id: subagent
   disabled: true
 - id: subagent-spawn-in-process
   disabled: true
 - id: subagent-fork-in-process
   disabled: true
-- id: tool-workflow
+- id: agent-team
   disabled: true
-- id: workflow-ptc
+- id: tool-agent-team
   disabled: true
 - id: ptc-runtime
   disabled: true
