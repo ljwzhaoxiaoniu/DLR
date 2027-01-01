@@ -8,16 +8,16 @@
 
 项目跑在**三级语义建模（TSM）**框架下——**L1 `dlr`**（数据源级）/ **L2 `consensus`**（领域共识级）/ **L3 `sop`**（业务逻辑级）；一条知识进哪一级，**准入判据即治理线**。详见 [docs/02-concept.zh.md](docs/02-concept.zh.md)。同一套 `dlr-v2` 统一建模模板覆盖下面全部四个场景（表型与状态型物理实体）。
 
-一份检出 = **七个 npm 包**（语义服务 · dsh bundle · 考试系统 · 四个开箱即用的场景包）+ 一层可插拔的场景机制。**多宿主层**另含三个已就绪打包（0.1.0）的包：`tsm-host-core`（共享层：场景准备 / ndjson 归一 / 一次导出配置）与每个额外宿主一个适配器包——`agentscope-tsm-agent`、`jiuwen-tsm-agent`；dsh 沿用 `dsh-tsm-agent` / `dsh-tsm-eval`。按需装：用哪个宿主装哪个：
+一份检出 = **七个 npm 包**（语义服务 · dsh bundle · 考试系统 · 四个开箱即用的场景包）+ 一层可插拔的场景机制。**多宿主层**另含三个包（0.1.0，已上 npm）：`tsm-host-core`（共享层：场景准备 / ndjson 归一 / 一次导出配置）与每个额外宿主一个适配器包——`agentscope-tsm-agent`、`jiuwen-tsm-agent`；dsh 沿用 `dsh-tsm-agent` / `dsh-tsm-eval`。按需装：用哪个宿主装哪个：
 
 | 部分 · npm 包 | 是什么 |
 |---|---|
 | `TSM Core Service/` · [`tsm-core-dlr`](https://www.npmjs.com/package/tsm-core-dlr) | 语义服务（TypeScript）：LanceDB 向量 + 图后端（内存图或 Neo4j）+ ONNX 编码器，经 streamable-http 暴露 **7 个 MCP 工具**（`dlr`；`dlr-v2` 为 8 个，含 `get_pas_relation`；state profile（如 Cloud-OpsBench/BizAgentBench）为 3 个） |
 | `DSH-based Agent Service/dsh-tsm-agent/` · [`dsh-tsm-agent`](https://www.npmjs.com/package/dsh-tsm-agent) | **dsh bundle**：MCP 语义网关 + 场景无关的范式技能 + TSM 状态浮层 + agent 规则（启动器在 `DSH-based Agent Service/` 下） |
 | `DSH-based Agent Service/dsh-tsm-eval/` · [`dsh-tsm-eval`](https://www.npmjs.com/package/dsh-tsm-eval) | **考试系统**：把场景的考卷经 dsh headless 跑一遍、`tsm grade` 采分、产出可回放报告（结果 + 过程 + 会话日志取证） |
-| `TSM Host Core/` · `tsm-host-core` *（打包就绪 0.1.0）* | 共享**宿主层**：场景准备（题目 / 操作层 `AGENTS.md` / run 目录布局）、dsh 形状 ndjson 归一、`dlr-env.sh` 一次导出三宿主环境。`AGENTS.md` 归场景包（`tsm-scenario.json` 的 `agents` 字段声明） |
-| `AgentScope-based Agent Service/` · `agentscope-tsm-agent` *（打包就绪 0.1.0）* | **AgentScope 宿主**：场景 `AGENTS.md` + TSM MCP 工具（与 dsh 同名）挂到 AgentScope 2.x；产出 dsh 形状 ndjson 给 `tsm grade`（一题一进程一 `AgentState`） |
-| `JiuwenSwarm-based Agent Service/` · `jiuwen-tsm-agent` *（打包就绪 0.1.0）* | **JiuwenSwarm 宿主**：按场景 data home + 每题 run home；`AGENTS.md` + MCP 工具经 `jiuwenswarm chat --jsonl` 跑题，归一为 dsh 形状 ndjson 给 `tsm grade` |
+| `TSM Host Core/` · [`tsm-host-core`](https://www.npmjs.com/package/tsm-host-core) | 共享**宿主层**：场景准备（题目 / 操作层 `AGENTS.md` / run 目录布局）、dsh 形状 ndjson 归一、`dlr-env.sh` 一次导出三宿主环境。`AGENTS.md` 归场景包（`tsm-scenario.json` 的 `agents` 字段声明） |
+| `AgentScope-based Agent Service/` · [`agentscope-tsm-agent`](https://www.npmjs.com/package/agentscope-tsm-agent) | **AgentScope 宿主**：场景 `AGENTS.md` + TSM MCP 工具（与 dsh 同名）挂到 AgentScope 2.x；产出 dsh 形状 ndjson 给 `tsm grade`（一题一进程一 `AgentState`） |
+| `JiuwenSwarm-based Agent Service/` · [`jiuwen-tsm-agent`](https://www.npmjs.com/package/jiuwen-tsm-agent) | **JiuwenSwarm 宿主**：按场景 data home + 每题 run home；`AGENTS.md` + MCP 工具经 `jiuwenswarm chat --jsonl` 跑题，归一为 dsh 形状 ndjson 给 `tsm grade` |
 | `scenarios/birdminidev/` · [`tsm-scenario-birdmini`](https://www.npmjs.com/package/tsm-scenario-birdmini) | 场景包 —— BIRD mini-dev（11 库 / 500 题）：三层源 + 考卷 + 跑批结果。**500/500 评定正确**（426 与 gold 完全一致 + 74 处按 L3 节口径裁定的数据集缺陷） |
 | `scenarios/cloudopsbench/` · [`tsm-scenario-cloudopsbench`](https://www.npmjs.com/package/tsm-scenario-cloudopsbench) | 场景包 —— Cloud-OpsBench（K8s 根因诊断，754 例）：三层源 + 上游评分器适配 + 跑批结果。全量 754 例 **JRA 744/754（98.67%）**（统一构建最终台账） |
 | `scenarios/bizagentbench/` · [`tsm-scenario-bizagentbench`](https://www.npmjs.com/package/tsm-scenario-bizagentbench) | 场景包 —— BizAgentBench（支付运营，50 道长程题）：三层源 + DLR 检索桥 + 跑批结果。**strict 45/50（90%）** |

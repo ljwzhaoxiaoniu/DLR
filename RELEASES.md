@@ -6,20 +6,22 @@ Last updated: 2027-01-01. (中文对照：[RELEASES.zh.md](RELEASES.zh.md))
 Status legend: **published** = on npm at that version · **local ahead** = the repo has changes
 after the published version (next version pending) · **pack-ready** = never published.
 
+Current release: **[v2.1.0](https://github.com/ljwzhaoxiaoniu/DLR/releases/tag/v2.1.0)** (2027-01-01) — GitHub Release notes are the v2.1.0 section under Recent changes.
+
 ## npm packages
 
 | Package | Directory | npm | Local | Status | Notes / next version |
 |---|---|---|---|---|---|
-| `tsm-core-dlr` | `TSM Core Service/` | 1.1.3 | **1.1.4** | local ahead · v2.1.0 publish pending | 1.1.4: `agentJudge` (LLM arbitration of `PENDING`/`UNCERTAIN` rows → `agent_judge` / `judge_reason` columns; `TSM_AGENT_JUDGE=0` / `--no-judge` opts out), install-mode default-scenario rule (`TSM_SCENARIO` required when the checkout ships no `scenarios/`) |
-| `tsm-scenario-birdmini` | `scenarios/birdminidev/` | 1.0.6 | **1.0.7** | local ahead · v2.1.0 publish pending | 1.0.7: scenario-owned `AGENTS.md` + `tsm-scenario.json` → `agents` field |
-| `tsm-scenario-cloudopsbench` | `scenarios/cloudopsbench/` | 0.1.6 | **0.1.7** | local ahead · v2.1.0 publish pending | 0.1.7: `AGENTS.md` + `agents` field, `eval/convert.mjs` ndjson-trace fallback + LF-only `meta.yml` parsing |
-| `tsm-scenario-dataagentbench` | `scenarios/dataagentbench/` | 0.2.1 | **0.2.2** | local ahead · v2.1.0 publish pending | 0.2.2: `agents` field + README |
+| `tsm-core-dlr` | `TSM Core Service/` | 1.1.4 | 1.1.4 | published · in sync | 1.1.4: `agentJudge` v2 — optional LLM arbitration for `PENDING`/`UNCERTAIN` rows → `agent_judge` / `judge_reason` columns (tiers CORRECT/WRONG/UNCERTAIN/OVERTURNED; SOP `Expected` as ANSWER KEY; full answer up to 30 000 chars; per-run cache; `TSM_AGENT_JUDGE_APPLY=1` writes back to `ruling`; `TSM_AGENT_JUDGE=0` / `--no-judge` opts out), install-mode default-scenario rule (`TSM_SCENARIO` required when the checkout ships no `scenarios/`) |
+| `tsm-scenario-birdmini` | `scenarios/birdminidev/` | 1.0.7 | 1.0.7 | published · in sync | 1.0.7: scenario-owned `AGENTS.md` + `tsm-scenario.json` → `agents` field |
+| `tsm-scenario-cloudopsbench` | `scenarios/cloudopsbench/` | 0.1.7 | 0.1.7 | published · in sync | 0.1.7: `AGENTS.md` + `agents` field, `eval/convert.mjs` ndjson-trace fallback + LF-only `meta.yml` parsing |
+| `tsm-scenario-dataagentbench` | `scenarios/dataagentbench/` | 0.2.2 | 0.2.2 | published · in sync | 0.2.2: `agents` field + README |
 | `tsm-scenario-bizagentbench` | `scenarios/bizagentbench/` | 0.1.2 | 0.1.2 | published · in sync | — |
-| `dsh-tsm-agent` | `DSH-based Agent Service/dsh-tsm-agent/` | 0.2.7 | **0.2.8** | local docs ahead · v2.1.0 publish pending | 0.2.8: docs only — README re-verified on dsh `0.4.0-rc.2` (bundle code unchanged) |
+| `dsh-tsm-agent` | `DSH-based Agent Service/dsh-tsm-agent/` | 0.2.8 | 0.2.8 | published · in sync | 0.2.8: docs only — README re-verified on dsh `0.4.0-rc.2` (bundle code unchanged) |
 | `dsh-tsm-eval` | `DSH-based Agent Service/dsh-tsm-eval/` | 0.1.3 | 0.1.3 | published · in sync | — |
-| `tsm-host-core` | `TSM Host Core/` | — | 0.1.0 | pack-ready · v2.1.0 publish pending | shared host layer: scenario preparation, dsh-shaped ndjson emit/normalize, per-question state + batch resume, 429 retry config, per-scenario `dlr-env.sh`, scenario-isolated host homes |
-| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | — | 0.1.0 | pack-ready · v2.1.0 publish pending | AgentScope 2.x host: one question = one process = one `AgentState`, PID-queue batch, 429 backoff, `--force` resume |
-| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | — | 0.1.0 | pack-ready · v2.1.0 publish pending | JiuwenSwarm host: per-run home + port slot, base-home init lock, 429 retry, `--force` resume |
+| `tsm-host-core` | `TSM Host Core/` | 0.1.0 | 0.1.0 | published (new) | shared host layer: scenario preparation, dsh-shaped ndjson emit/normalize, per-question state + batch resume, 429 retry config, per-scenario `dlr-env.sh`, scenario-isolated host homes |
+| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | 0.1.0 | 0.1.0 | published (new) | AgentScope 2.x host: one question = one process = one `AgentState`, PID-queue batch, 429 backoff, `--force` resume |
+| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | 0.1.0 | 0.1.0 | published (new) | JiuwenSwarm host: per-run home + port slot, base-home init lock, 429 retry, `--force` resume |
 
 ## Host compatibility
 
@@ -76,7 +78,7 @@ Multi-host layer · `agentJudge` · robustness pass · dsh 0.4.0-rc.2 compatibil
 - manifest `model` unified to `DLR_MODEL`; interpreter paths (`AGENTSCOPE_PY` / `JIUWEN_PY` / `COB_PY` / `DAB_PY_WSL`) only from config.
 
 ### 2026-12-30 — multi-host layer, npm packaging, agentJudge
-- New pack-ready packages `tsm-host-core`, `agentscope-tsm-agent`, `jiuwen-tsm-agent`; scenario packages own `AGENTS.md` (`tsm-scenario.json` → `agents`); scenario-isolated `DSH_HOME` / Jiuwen data home.
+- New packages `tsm-host-core`, `agentscope-tsm-agent`, `jiuwen-tsm-agent` (published as 0.1.0 in v2.1.0); scenario packages own `AGENTS.md` (`tsm-scenario.json` → `agents`); scenario-isolated `DSH_HOME` / Jiuwen data home.
 - `agentJudge` in `tsm grade` (bird); shared `convert.mjs` ndjson-trace fallback for COB.
 - `docs/paper/` untracked from the repository (kept locally).
 

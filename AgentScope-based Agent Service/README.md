@@ -1,6 +1,6 @@
 # AgentScope-based Agent Service
 
-npm 包：`agentscope-tsm-agent`（依赖 `tsm-host-core`；打包就绪 0.1.0，未发布）。
+npm 包：`agentscope-tsm-agent@0.1.0`（依赖 `tsm-host-core`；已上 npm）。
 
 DLR 三宿主之一：把场景「操作层（AGENTS.md）+ 三级语义知识（TSM MCP 工具面）+ 数据面工具」
 挂到 **AgentScope 2.x** 的 `Agent` 上跑题，产出与 dsh 同形状的 ndjson，`tsm grade` 统一判定。
