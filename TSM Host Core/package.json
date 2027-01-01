@@ -1,6 +1,6 @@
 {
   "name": "tsm-host-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared host layer for TSM/DLR multi-host runs: scenario preparation (question/AGENTS.md/run-dir layout), dsh-shaped ndjson normalization, and one-switch env config for dsh / AgentScope / JiuwenSwarm.",
   "license": "MIT",
   "engines": {

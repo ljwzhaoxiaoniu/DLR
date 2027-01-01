@@ -1,6 +1,6 @@
 {
   "name": "jiuwen-tsm-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JiuwenSwarm host adapter for TSM/DLR: per-scenario/per-run data home, AGENTS.md + TSM MCP semantic tools on JiuwenSwarm chat --jsonl, normalized to dsh-shaped ndjson for tsm grade.",
   "license": "MIT",
   "engines": {

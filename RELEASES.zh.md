@@ -18,9 +18,9 @@ TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
 | `tsm-scenario-bizagentbench` | `scenarios/bizagentbench/` | 0.1.2 | 0.1.2 | published · 同步 | — |
 | `dsh-tsm-agent` | `DSH-based Agent Service/dsh-tsm-agent/` | 0.2.8 | 0.2.8 | published · 同步 | 0.2.8：仅文档 —— README 按 dsh `0.4.0-rc.2` 复核（bundle 代码未变） |
 | `dsh-tsm-eval` | `DSH-based Agent Service/dsh-tsm-eval/` | 0.1.3 | 0.1.3 | published · 同步 | — |
-| `tsm-host-core` | `TSM Host Core/` | 0.1.0 | 0.1.0 | published（新） | 共享宿主层：场景准备、dsh 形状 ndjson 写出/归一、按题状态 + 批跑续跑、429 退避配置、按场景 `dlr-env.sh`、按场景隔离的宿主 home |
-| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | 0.1.0 | 0.1.0 | published（新） | AgentScope 2.x 宿主：一题一进程一 `AgentState`、PID 队列批跑、429 退避、`--force` 续跑 |
-| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | 0.1.0 | 0.1.0 | published（新） | JiuwenSwarm 宿主：每题 run home + 端口槽位、base home 初始化锁、429 重试、`--force` 续跑 |
+| `tsm-host-core` | `TSM Host Core/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 待发 | 0.1.1：README 双语（英文主 `README.md` + `README.zh.md` + `README.i18n.yaml`）；共享宿主层：场景准备、dsh 形状 ndjson 写出/归一、按题状态 + 批跑续跑、429 退避配置、按场景 `dlr-env.sh`、按场景隔离的宿主 home |
+| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 待发 | 0.1.1：README 双语（同上）；AgentScope 2.x 宿主：一题一进程一 `AgentState`、PID 队列批跑、429 退避、`--force` 续跑 |
+| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 待发 | 0.1.1：README 双语（同上）；JiuwenSwarm 宿主：每题 run home + 端口槽位、base home 初始化锁、429 重试、`--force` 续跑 |
 
 ## 宿主框架兼容性
 
@@ -57,6 +57,10 @@ TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
 - **健壮性**：按题状态文件（`raw/<qid>.state.json` 等）+ 批跑续跑（`--force` 重跑）、429 退避（`DLR_LLM_MAX_RETRIES=8`、`DLR_LLM_RETRY_DELAY=15.0`）、显式 PID 队列并发、Jiuwen base home 初始化锁、解释器路径只在 config。
 - **dsh 0.4.0-rc.2 兼容**：`DEEPSEEK_BASE_URL` 默认改为 Messages（Anthropic 兼容）根 `https://api.deepseek.com/anthropic`（`DLR_DSH_BASE_URL`）；dsh patch 清理（`--dump-config` 零告警）。
 - 未在 dsh 0.4.0-rc.2 上重跑基准成绩：500 题跑批产出于 `0.1.7-alpha.1`，12 月 dlr-v2 重跑于 `0.3.0-rc.4`。
+
+### 2027-01-01 — 宿主层三包 0.1.1（README 双语化）
+
+- `tsm-host-core` / `agentscope-tsm-agent` / `jiuwen-tsm-agent` 0.1.1：README 改为双语 —— 英文主 `README.md` + `README.zh.md` + `README.i18n.yaml`（与 `dsh-tsm-agent` / `dsh-tsm-eval` 同约定）；`files` 含两侧 README；无代码改动。
 
 ### 2027-01-01 — agentJudge v2（档位 · ANSWER KEY · 不截断 · 缓存）
 

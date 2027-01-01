@@ -19,9 +19,9 @@ Current release: **[v2.1.0](https://github.com/ljwzhaoxiaoniu/DLR/releases/tag/v
 | `tsm-scenario-bizagentbench` | `scenarios/bizagentbench/` | 0.1.2 | 0.1.2 | published · in sync | — |
 | `dsh-tsm-agent` | `DSH-based Agent Service/dsh-tsm-agent/` | 0.2.8 | 0.2.8 | published · in sync | 0.2.8: docs only — README re-verified on dsh `0.4.0-rc.2` (bundle code unchanged) |
 | `dsh-tsm-eval` | `DSH-based Agent Service/dsh-tsm-eval/` | 0.1.3 | 0.1.3 | published · in sync | — |
-| `tsm-host-core` | `TSM Host Core/` | 0.1.0 | 0.1.0 | published (new) | shared host layer: scenario preparation, dsh-shaped ndjson emit/normalize, per-question state + batch resume, 429 retry config, per-scenario `dlr-env.sh`, scenario-isolated host homes |
-| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | 0.1.0 | 0.1.0 | published (new) | AgentScope 2.x host: one question = one process = one `AgentState`, PID-queue batch, 429 backoff, `--force` resume |
-| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | 0.1.0 | 0.1.0 | published (new) | JiuwenSwarm host: per-run home + port slot, base-home init lock, 429 retry, `--force` resume |
+| `tsm-host-core` | `TSM Host Core/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 publish pending | 0.1.1: bilingual README (English primary `README.md` + `README.zh.md` + `README.i18n.yaml`); shared host layer: scenario preparation, dsh-shaped ndjson emit/normalize, per-question state + batch resume, 429 retry config, per-scenario `dlr-env.sh`, scenario-isolated host homes |
+| `agentscope-tsm-agent` | `AgentScope-based Agent Service/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 publish pending | 0.1.1: bilingual README (as above); AgentScope 2.x host: one question = one process = one `AgentState`, PID-queue batch, 429 backoff, `--force` resume |
+| `jiuwen-tsm-agent` | `JiuwenSwarm-based Agent Service/` | 0.1.0 | **0.1.1** | local ahead · 0.1.1 publish pending | 0.1.1: bilingual README (as above); JiuwenSwarm host: per-run home + port slot, base-home init lock, 429 retry, `--force` resume |
 
 ## Host compatibility
 
@@ -58,6 +58,10 @@ Multi-host layer · `agentJudge` · robustness pass · dsh 0.4.0-rc.2 compatibil
 - **Robustness**: per-question state files (`raw/<qid>.state.json`, …) with batch resume (`--force` to rerun), 429 backoff (`DLR_LLM_MAX_RETRIES=8`, `DLR_LLM_RETRY_DELAY=15.0`), explicit PID-queue concurrency, Jiuwen base-home init lock, config-only interpreter paths.
 - **dsh 0.4.0-rc.2 compatibility**: `DEEPSEEK_BASE_URL` defaults to the Messages (Anthropic-compatible) root `https://api.deepseek.com/anthropic` (`DLR_DSH_BASE_URL`); dsh patches cleaned up (`--dump-config` warning-free).
 - Benchmark results were not re-run on dsh 0.4.0-rc.2: the 500-question run was produced on `0.1.7-alpha.1`, the December dlr-v2 reruns on `0.3.0-rc.4`.
+
+### 2027-01-01 — host-layer packages 0.1.1 (bilingual READMEs)
+
+- `tsm-host-core` / `agentscope-tsm-agent` / `jiuwen-tsm-agent` 0.1.1: README is now bilingual — English primary `README.md` + `README.zh.md` + `README.i18n.yaml` (same convention as `dsh-tsm-agent` / `dsh-tsm-eval`); package `files` include both READMEs; no code changes.
 
 ### 2027-01-01 — agentJudge v2 (tiers · ANSWER KEY · no-truncation · cache)
 
