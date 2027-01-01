@@ -9,6 +9,8 @@
   "files": [
     "LICENSE",
     "README.md",
+    "README.zh.md",
+    "README.i18n.yaml",
     "dlr_py",
     "dlr-env.sh",
     "dlr-dsh-home.sh",

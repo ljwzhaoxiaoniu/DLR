@@ -1,40 +1,32 @@
 # TSM Host Core (`tsm-host-core`)
 
-TSM/DLR 多宿主层的共享包：**场景准备 + 轨迹归一 + 统一配置**。三个宿主包
-（`dsh-tsm-agent` / `agentscope-tsm-agent` / `jiuwen-tsm-agent`）都只做「把工具挂到 harness」，
-其余都在这层：
+English | [中文](README.zh.md)
 
-- `dlr_py/scenario.py` — 三场景（birdminidev / dataagentbench / cloudopsbench）的题目解析、
-  操作层 AGENTS.md 解析、run 目录布局（与 dsh 同布局）、数据面 MCP 连接描述、DAB `score.py`（WSL）、COB 基准 MCP 起停；
-- `dlr_py/emit.py` — 宿主无关事件 → dsh `--json` 形状 ndjson（`tsm grade` 唯一认的形状）；
-- `dlr_py/state.py` — 按题状态文件（断点续跑：`raw/<qid>.state.json` 等，一题一份、不随 stamp 变；
-  `done=true` = rc 0 且产物落盘；`run_batch.sh` 据此跳过已完成题，`--force` 强制重跑）；
-- `dlr_py/common.py` — 路径 / WSL 路径 / 端口 / 子进程小工具；
-- `dlr-env.sh <场景>` — 一次导出三宿主原生变量（dsh `DEEPSEEK_*` / AgentScope `AGENTSCOPE_*` /
-  Jiuwen `API_* MODEL_*`）+ `TSM_MCP_URL` / `DLR_AGENTS_MD` / 场景隔离的 `DSH_HOME` / `JIUWEN_DATA_DIR`；
-  并定义 `dlr_precheck`（仓库内走 `TSM Core Service/bin/tsm.mjs`，安装态走 `tsm` CLI）；
-- `config/dlr.env` — 公共层（模型 / 429 退避 `DLR_LLM_MAX_RETRIES`·`DLR_LLM_RETRY_DELAY` / 解释器路径）；
-  `config/scenarios/<场景>.env` — 场景层（端口 / store / 工具面 / 数据面 / 宿主 patch）。
-  解释器与数据面路径（`AGENTSCOPE_PY` / `JIUWEN_PY` / `COB_PY` / `DAB_PY_WSL` / `DAB_WSL_DISTRO`）只从 config 读，代码不写死；
-- `dlr-dsh-home.sh` / `dlr-web.sh` — dsh 场景化 work home 预置与场景专属 web 启动。
+Shared package of the TSM / DLR multi-host layer: **scenario preparation + trace normalization + unified configuration**. The three host packages (`dsh-tsm-agent` / `agentscope-tsm-agent` / `jiuwen-tsm-agent`) only wire tools into their harness; everything else lives here:
 
-## 配置读取顺序（系统环境变量永不覆盖）
+- `dlr_py/scenario.py` — question parsing for the three scenarios (birdminidev / dataagentbench / cloudopsbench), operating-layer `AGENTS.md` resolution, run-directory layout (same as dsh), data-plane MCP connection descriptors, DAB `score.py` (WSL), COB benchmark MCP start/stop;
+- `dlr_py/emit.py` — host-agnostic events → dsh `--json`-shaped ndjson (the only shape `tsm grade` reads);
+- `dlr_py/state.py` — per-question state files (resume: `raw/<qid>.state.json`, etc.; one file per question, independent of the stamp; `done=true` = rc 0 and artifacts on disk; `run_batch.sh` skips finished questions, `--force` reruns);
+- `dlr_py/common.py` — path / WSL path / port / subprocess helpers;
+- `dlr-env.sh <scenario>` — exports the three hosts' native variables in one shot (dsh `DEEPSEEK_*` / AgentScope `AGENTSCOPE_*` / Jiuwen `API_* MODEL_*`) plus `TSM_MCP_URL` / `DLR_AGENTS_MD` / scenario-isolated `DSH_HOME` / `JIUWEN_DATA_DIR`, and defines `dlr_precheck` (repo: `TSM Core Service/bin/tsm.mjs`; installed: the `tsm` CLI);
+- `config/dlr.env` — common layer (model / 429 backoff `DLR_LLM_MAX_RETRIES`·`DLR_LLM_RETRY_DELAY` / interpreter paths); `config/scenarios/<scenario>.env` — scenario layer (ports / store / tool surface / data plane / host patches). Interpreter and data-plane paths (`AGENTSCOPE_PY` / `JIUWEN_PY` / `COB_PY` / `DAB_PY_WSL` / `DAB_WSL_DISTRO`) are read from config only — never hard-coded in code;
+- `dlr-dsh-home.sh` / `dlr-web.sh` — provision a scenario-scoped dsh work home and start a scenario-scoped dsh web.
 
-1. `$DLR_ROOT/TSM Core Service/.env`（机器路径，仓库内才有）
-2. `$DLR_ROOT/DSH-based Agent Service/dsh_dlr/.env`（`DEEPSEEK_API_KEY`，仓库内才有）
-3. `config/.env`（安装态本地凭据）/ `config/dlr.local.env`（本机覆盖，gitignored）
-4. `config/dlr.env`（公共层）
-5. `config/scenarios/<场景>.env`（场景层）
+## Configuration load order (existing environment variables are never overridden)
 
-## 场景与 AGENTS.md
+1. `$DLR_ROOT/TSM Core Service/.env` (machine paths; repo checkout only)
+2. `$DLR_ROOT/DSH-based Agent Service/dsh_dlr/.env` (`DEEPSEEK_API_KEY`; repo checkout only)
+3. `config/.env` (installed-mode local credentials) / `config/dlr.local.env` (local overrides, gitignored)
+4. `config/dlr.env` (common layer)
+5. `config/scenarios/<scenario>.env` (scenario layer)
 
-- 场景目录：仓库内 `scenarios/<场景>`；安装态按场景包 `DLR_SCENARIO_PKG`（如 `tsm-scenario-birdmini`，node 解析）。
-- 操作层 AGENTS.md 的解析顺序：`DLR_AGENTS_MD` 显式 env > 场景包 `tsm-scenario.json` 的 `agents` 字段
-  （缺省 `AGENTS.md`）> 场景 env 的 `DLR_AGENTS_MD_FALLBACK`（宿主包 / 仓库自带副本）。
-- 宿主 work home 按场景隔离：仓库内落 `DSH-based Agent Service/.dsh-homes/<场景>` /
-  `JiuwenSwarm-based Agent Service/.jiuwen-home/<场景>`；安装态落 `$TSM_DATA_DIR/hosts/…`（默认 `~/.tsm/hosts`）。
+## Scenarios and AGENTS.md
 
-## 用法（仓库内）
+- Scenario directory: `scenarios/<scenario>` in the repo; in installed mode resolved by the scenario package `DLR_SCENARIO_PKG` (e.g. `tsm-scenario-birdmini`, via node resolution).
+- Operating-layer `AGENTS.md` resolution order: explicit `DLR_AGENTS_MD` env > the scenario package's `tsm-scenario.json` `agents` field (default `AGENTS.md`) > the scenario env's `DLR_AGENTS_MD_FALLBACK` (a copy shipped with the host / repo).
+- Host work homes are isolated per scenario: in the repo under `DSH-based Agent Service/.dsh-homes/<scenario>` / `JiuwenSwarm-based Agent Service/.jiuwen-home/<scenario>`; in installed mode under `$TSM_DATA_DIR/hosts/…` (default `~/.tsm/hosts`).
+
+## Usage (in the repo)
 
 ```bash
 source "TSM Host Core/dlr-env.sh" birdminidev
