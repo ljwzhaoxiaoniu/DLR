@@ -41,7 +41,7 @@ Multi-host layer · `agentJudge` · robustness pass · dsh 0.4.0-rc.2 compatibil
 
 | Package | Version | Highlights |
 |---|---|---|
-| `tsm-core-dlr` | 1.1.4 | `agentJudge` — optional LLM arbitration for `PENDING`/`UNCERTAIN` rows in `tsm grade` (`agent_judge` / `judge_reason` columns; opt out with `TSM_AGENT_JUDGE=0` / `--no-judge`); install-mode default-scenario rule (`TSM_SCENARIO` required when the checkout ships no `scenarios/`) |
+| `tsm-core-dlr` | 1.1.4 | `agentJudge` — optional LLM arbitration for `PENDING`/`UNCERTAIN` rows in `tsm grade` (`agent_judge` / `judge_reason` columns; verdicts `CORRECT`/`WRONG`/`UNCERTAIN`/`OVERTURNED`; SOP `Expected` passed as ANSWER KEY; full answer up to 30 000 chars; per-run cache; `TSM_AGENT_JUDGE_APPLY=1` writes a verdict back to `ruling`; opt out with `TSM_AGENT_JUDGE=0` / `--no-judge`); install-mode default-scenario rule (`TSM_SCENARIO` required when the checkout ships no `scenarios/`) |
 | `tsm-host-core` | 0.1.0 (new) | Shared host layer: scenario preparation, dsh-shaped ndjson emit/normalize, per-question state files + batch resume, 429 retry config, per-scenario `dlr-env.sh`, scenario-isolated host homes |
 | `agentscope-tsm-agent` | 0.1.0 (new) | AgentScope 2.x host: one question = one process = one `AgentState`, PID-queue batch, 429 backoff, `--force` resume |
 | `jiuwen-tsm-agent` | 0.1.0 (new) | JiuwenSwarm host: per-run home + port slot, base-home init lock, 429 retry, `--force` resume |
@@ -56,6 +56,13 @@ Multi-host layer · `agentJudge` · robustness pass · dsh 0.4.0-rc.2 compatibil
 - **Robustness**: per-question state files (`raw/<qid>.state.json`, …) with batch resume (`--force` to rerun), 429 backoff (`DLR_LLM_MAX_RETRIES=8`, `DLR_LLM_RETRY_DELAY=15.0`), explicit PID-queue concurrency, Jiuwen base-home init lock, config-only interpreter paths.
 - **dsh 0.4.0-rc.2 compatibility**: `DEEPSEEK_BASE_URL` defaults to the Messages (Anthropic-compatible) root `https://api.deepseek.com/anthropic` (`DLR_DSH_BASE_URL`); dsh patches cleaned up (`--dump-config` warning-free).
 - Benchmark results were not re-run on dsh 0.4.0-rc.2: the 500-question run was produced on `0.1.7-alpha.1`, the December dlr-v2 reruns on `0.3.0-rc.4`.
+
+### 2027-01-01 — agentJudge v2 (tiers · ANSWER KEY · no-truncation · cache)
+
+- **No answer truncation**: the judge now sees the final answer up to 30 000 chars (was 6 000 with head/tail 7:3 — it cut mid-list items and turned correct list answers into WRONG); gold 4 000, SOP clause 6 000 (was 1 500).
+- **Tiers & caliber**: new `OVERTURNED` verdict; the SOP `Expected` is passed as the ANSWER KEY (authoritative; SOP caliber > gold); list questions require full enumeration; count / top-N questions are judged by the Expected (WRONG, not partial / UNCERTAIN).
+- **Cache**: `<run>/agent_judge_cache.json`, key `sha256(PROMPT_VERSION + model + SYSTEM_PROMPT + user prompt)`; re-grading the same run is free and reproducible; `TSM_AGENT_JUDGE_CACHE=0` disables it; `TSM_AGENT_JUDGE_CONCURRENCY` (default 3); failed calls are not cached.
+- **Summary & apply**: the "Agent 改判清单" table now reads `qid | 库 | gold 判定 | 原评定 | agent 裁定 | 理由`; `TSM_AGENT_JUDGE_APPLY=1` writes a non-`UNCERTAIN` verdict back to `ruling` (default: separate columns only).
 
 ### 2027-01-01 — dsh 0.4.0-rc.2 compatibility
 - `TSM Host Core/dlr-env.sh`: `DEEPSEEK_BASE_URL` now defaults to `https://api.deepseek.com/anthropic` via the new `DLR_DSH_BASE_URL` (`TSM Host Core/config/dlr.env`). dsh 0.4.0-rc.2's `deepseek-official` route uses the Messages API; the old OpenAI root produced `HTTP_404`. AgentScope / Jiuwen keep the OpenAI-compatible `DLR_API_BASE`.

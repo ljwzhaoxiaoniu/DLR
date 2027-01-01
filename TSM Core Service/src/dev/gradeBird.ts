@@ -22,7 +22,7 @@ export async function runBirdGrade(RUN_DIR: string): Promise<void> {
   }
   const SOP = sopByQid(); // L3 源：SOP 生效的题按 SOP 裁定（翻盘）
   const rows: Record<string, string>[] = [];
-  const pendingForJudge: JudgeInput[] = []; // agentJudge：PENDING+UNCERTAIN 的行（不改 verdict/ruling，结果单列）
+  const pendingForJudge: JudgeInput[] = []; // agentJudge：PENDING+UNCERTAIN 的行（默认不改 verdict/ruling，结果单列；APPLY=1 写回 ruling）
   for (const ev of readRunQuestions(RUN_DIR)) {
     const qid = Number(ev.qid);
     const q = byQid.get(qid);
@@ -109,6 +109,7 @@ export async function runBirdGrade(RUN_DIR: string): Promise<void> {
       question: q?.question ?? "",
       verdict,
       ruling,
+      ruling_orig: ruling, // 内部列（不进 CSV）：rule 链给出的原评定，APPLY 改 ruling 后 summary 仍能显示改前值
       agent_judge: "",
       judge_reason: "",
       precision,
@@ -132,26 +133,33 @@ export async function runBirdGrade(RUN_DIR: string): Promise<void> {
     if (ruling === "PENDING" && verdict === "UNCERTAIN" && ev.final.trim()) {
       pendingForJudge.push({
         qid: String(qid), question: q?.question ?? "", gold: gold.values,
-        goldEmpty: gold.empty, finalText: ev.final, sop: sec?.body,
+        goldEmpty: gold.empty, finalText: ev.final, sop: sec?.body, sopExpect: sec?.expect,
       });
     }
   }
 
   // ── agentJudge 仲裁（可选）：规则链判不动的 PENDING/UNCERTAIN 行交 LLM 裁；
-  //    只写 agent_judge / judge_reason 两列，不改 verdict / ruling；无 key 或 --no-judge 跳过。
+  //    默认只写 agent_judge / judge_reason 两列，不改 verdict / ruling；
+  //    TSM_AGENT_JUDGE_APPLY=1 时把非 UNCERTAIN 的仲裁裁定写回 ruling；结果按题缓存（<run>/agent_judge_cache.json）。
   const judgeCfg = agentJudgeConfig();
   if (pendingForJudge.length) {
     if (!judgeCfg.enabled) {
       console.error(`[agentJudge] 跳过 ${pendingForJudge.length} 条 PENDING（无 API key 或 TSM_AGENT_JUDGE=0 / --no-judge）`);
     } else {
-      const judged = await arbitratePending(pendingForJudge, judgeCfg);
+      const judged = await arbitratePending(pendingForJudge, judgeCfg, path.join(RUN_DIR, "agent_judge_cache.json"));
+      let applied = 0;
       for (const r of rows) {
         const j = judged.get(r.qid);
         if (j) {
           r.agent_judge = j.verdict;
           r.judge_reason = j.reason;
+          if (judgeCfg.apply && j.verdict !== "UNCERTAIN") {
+            r.ruling = j.verdict; // CORRECT / WRONG / OVERTURNED 与 ruling 取值同名
+            applied++;
+          }
         }
       }
+      if (judgeCfg.apply) console.error(`[agentJudge] APPLY=1：${applied} 条仲裁裁定写入 ruling`);
     }
   }
 
@@ -208,13 +216,15 @@ export async function runBirdGrade(RUN_DIR: string): Promise<void> {
         ]
       : ["无。"]),
     "",
-    "## Agent 仲裁（PENDING/UNCERTAIN → LLM；不改 verdict/ruling，单独列）",
+    `## Agent 改判清单（PENDING/UNCERTAIN → LLM；${judgeCfg.apply ? "APPLY=1：仲裁写回 ruling" : "默认只写 agent_judge / judge_reason，不改 verdict/ruling"}）`,
     "",
     ...(rows.some((r) => r.agent_judge)
       ? [
-          "| qid | gold 判定 | 仲裁 | 理由 |",
-          "|---|---|---|---|",
-          ...rows.filter((r) => r.agent_judge).map((r) => `| ${r.qid} | ${r.verdict} | ${r.agent_judge} | ${r.judge_reason} |`),
+          "| qid | 库 | gold 判定 | 原评定 | agent 裁定 | 理由 |",
+          "|---|---|---|---|---|---|",
+          ...rows
+            .filter((r) => r.agent_judge)
+            .map((r) => `| ${r.qid} | ${r.db} | ${r.verdict} | ${r.ruling_orig} | ${r.agent_judge} | ${r.judge_reason} |`),
         ]
       : [pendingForJudge.length ? `未执行（共 ${pendingForJudge.length} 条 PENDING/UNCERTAIN；无 API key 或 TSM_AGENT_JUDGE=0 / --no-judge）` : "无（无 PENDING/UNCERTAIN 行）"]),
     "",

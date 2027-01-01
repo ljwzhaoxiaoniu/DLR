@@ -40,7 +40,7 @@ TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
 
 | 包 | 版本 | 要点 |
 |---|---|---|
-| `tsm-core-dlr` | 1.1.4 | `agentJudge` —— `tsm grade` 对 `PENDING`/`UNCERTAIN` 行的可选 LLM 仲裁（`agent_judge` / `judge_reason` 两列；`TSM_AGENT_JUDGE=0` / `--no-judge` 关闭）；安装态默认场景规则（检出不带 `scenarios/` 时须显式 `TSM_SCENARIO`） |
+| `tsm-core-dlr` | 1.1.4 | `agentJudge` —— `tsm grade` 对 `PENDING`/`UNCERTAIN` 行的可选 LLM 仲裁（`agent_judge` / `judge_reason` 两列；档位 `CORRECT`/`WRONG`/`UNCERTAIN`/`OVERTURNED`；SOP `Expected` 以 ANSWER KEY 传入；最终回答上限 30000 字；每次 run 缓存；`TSM_AGENT_JUDGE_APPLY=1` 把裁定写回 `ruling`；`TSM_AGENT_JUDGE=0` / `--no-judge` 关闭）；安装态默认场景规则（检出不带 `scenarios/` 时须显式 `TSM_SCENARIO`） |
 | `tsm-host-core` | 0.1.0（新） | 共享宿主层：场景准备、dsh 形状 ndjson 写出/归一、按题状态文件 + 批跑续跑、429 退避配置、按场景 `dlr-env.sh`、按场景隔离的宿主 home |
 | `agentscope-tsm-agent` | 0.1.0（新） | AgentScope 2.x 宿主：一题一进程一 `AgentState`、PID 队列批跑、429 退避、`--force` 续跑 |
 | `jiuwen-tsm-agent` | 0.1.0（新） | JiuwenSwarm 宿主：每题 run home + 端口槽位、base home 初始化锁、429 重试、`--force` 续跑 |
@@ -55,6 +55,13 @@ TSM / DLR 各 npm 包的发布状态、宿主框架兼容性与近期变更。
 - **健壮性**：按题状态文件（`raw/<qid>.state.json` 等）+ 批跑续跑（`--force` 重跑）、429 退避（`DLR_LLM_MAX_RETRIES=8`、`DLR_LLM_RETRY_DELAY=15.0`）、显式 PID 队列并发、Jiuwen base home 初始化锁、解释器路径只在 config。
 - **dsh 0.4.0-rc.2 兼容**：`DEEPSEEK_BASE_URL` 默认改为 Messages（Anthropic 兼容）根 `https://api.deepseek.com/anthropic`（`DLR_DSH_BASE_URL`）；dsh patch 清理（`--dump-config` 零告警）。
 - 未在 dsh 0.4.0-rc.2 上重跑基准成绩：500 题跑批产出于 `0.1.7-alpha.1`，12 月 dlr-v2 重跑于 `0.3.0-rc.4`。
+
+### 2027-01-01 — agentJudge v2（档位 · ANSWER KEY · 不截断 · 缓存）
+
+- **答案不截断**：判分员看到最终回答上限 30 000 字（旧版 6000 头尾 7:3 截断会把列表题中段切掉 → 把对的判成 WRONG）；gold 4000、SOP 口径节 6000（原 1500）。
+- **档位与判据**：新增 `OVERTURNED` 档；SOP 的 `Expected` 以 ANSWER KEY 传入（权威依据，SOP 口径 > gold）；列表题要求全枚举；计数 / 取前 N 条类按 Expected 判 WRONG（不判部分对或 UNCERTAIN）。
+- **缓存**：`<run>/agent_judge_cache.json`，键 `sha256(PROMPT_VERSION + model + SYSTEM_PROMPT + user prompt)`；同一份 run 重判零调用、可复现；`TSM_AGENT_JUDGE_CACHE=0` 关；`TSM_AGENT_JUDGE_CONCURRENCY`（默认 3）；失败调用不缓存。
+- **清单与写回**：「Agent 改判清单」表改为 `qid | 库 | gold 判定 | 原评定 | agent 裁定 | 理由`；`TSM_AGENT_JUDGE_APPLY=1` 把非 `UNCERTAIN` 的裁定写回 `ruling`（默认只写旁证列）。
 
 ### 2027-01-01 — dsh 0.4.0-rc.2 兼容
 - `TSM Host Core/dlr-env.sh`：`DEEPSEEK_BASE_URL` 改由新的 `DLR_DSH_BASE_URL`（`TSM Host Core/config/dlr.env`）默认导出 `https://api.deepseek.com/anthropic`。dsh 0.4.0-rc.2 的 `deepseek-official` 路由走 Messages 协议，旧的 OpenAI 根会 `HTTP_404`。AgentScope / Jiuwen 仍用 OpenAI 兼容的 `DLR_API_BASE`。

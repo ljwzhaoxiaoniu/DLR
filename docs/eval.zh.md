@@ -73,6 +73,8 @@ cd "TSM Core Service" && node bin/tsm.mjs grade --run "<上一步目录>"   # �
 | ② 结果集比对（**只救假阴性**） | gold 判非 PASS 时，拿 agent 候选 SQL 与 gold SQL 比行集（原样 / 去 LIMIT / 共同列投影） | 列表题的安全网；只认"生成逻辑"，不认"结论表述" |
 | ③ SOP 裁定（评定） | 按 L3 节的 `Expected` / 数据集问题标签裁定 | 合节口径而 gold 不同 → 🔁 翻盘；节口径与 gold 同值命中 → ✅ 正确（**不记翻盘**）；两者都不合 → ❌ |
 
+**可选 LLM 仲裁（`agentJudge`，`src/dev/agentJudge.ts`）**：规则链判完仍是 `ruling = PENDING` 且 `verdict = UNCERTAIN`（final 非空）的行，可交 LLM 判分。结果单列 `agent_judge` / `judge_reason` 两列 + summary 的「Agent 改判清单」节——默认 `verdict` / `ruling` 保持原样；`TSM_AGENT_JUDGE_APPLY=1` 时才把非 `UNCERTAIN` 的裁定写回 `ruling`。`TSM_AGENT_JUDGE=0` / `--no-judge` 关闭；无 API key 自动跳过。档位：`CORRECT` / `WRONG` / `UNCERTAIN` / `OVERTURNED`（合 SOP 口径但与 gold 不一致——SOP 口径 > gold）。判分员看到完整最终回答（上限 30000 字；gold 4000、SOP 口径节 6000）与 SOP 的 `Expected`（ANSWER KEY）。每次 run 的调用结果缓存到 `<run>/agent_judge_cache.json`，键 = `sha256(PROMPT_VERSION + model + SYSTEM_PROMPT + user prompt)`：同一份 run 重判零调用、结果可复现；判据一改就 bump `PROMPT_VERSION`（缓存键变，旧条目自然不命中）。台账约定：重判导致 `agent_judge` 值变化时记 `rejudge_reason: cache_key_change | prompt_revision`，以免把缓存键变更当成口径修订；已不再送审的行上残留的旧 `agent_judge` 值作废。
+
 **COB 批跑（外部基准；`tsm grade` 委托 `eval/grade.sh` 走上游 scorer）**：
 
 ```bash
